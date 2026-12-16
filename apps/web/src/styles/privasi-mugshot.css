@@ -1,0 +1,520 @@
+/* =================================================================
+   HALAMAN PRIVASI MUGSHOT NOTULA (LIGHT & DARK MODE + INTERAKSI TAKUT)
+   ================================================================= */
+
+/* Panggung Mugshot Bebas Tanpa Box Card */
+.privasi-panggung-bebas {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+/* Area Panggung Foto Mugshot (Bebas Tanpa Border Box) */
+.privasi-area-foto {
+  position: relative;
+  min-height: 410px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.privasi-svg-pengukur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Kilatan Kamera & Stiker CEKREK! */
+.privasi-kilatan-kamera {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+[data-theme='dark'] .privasi-kilatan-kamera {
+  background: #e8e8e6;
+}
+
+.privasi-kilatan-kamera.jepret {
+  animation: privasiKilatFlash 0.42s ease-out;
+}
+
+@keyframes privasiKilatFlash {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.privasi-stiker-cekrek {
+  position: absolute;
+  top: 24px;
+  right: 34px;
+  z-index: 28;
+  background: var(--highlight-active);
+  color: var(--highlight-ink);
+  border: 2.2px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 var(--border-strong);
+  opacity: 0;
+  transform: rotate(6deg) scale(0.65);
+  pointer-events: none;
+}
+
+.privasi-stiker-cekrek.muncul {
+  animation: privasiPopCekrek 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes privasiPopCekrek {
+  0% {
+    opacity: 0;
+    transform: rotate(6deg) scale(0.65);
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1.08);
+  }
+  75% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-3deg) scale(0.92) translateY(-6px);
+  }
+}
+
+/* Tumpukan Papan Bekas di Sudut Kiri Bawah */
+.privasi-tumpukan-bekas {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  width: 196px;
+  height: 82px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.privasi-papan-bekas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 178px;
+  padding: 8px 11px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(-90px) rotate(-18deg) scale(0.85);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1.35, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.privasi-papan-bekas.tertumpuk-1 {
+  opacity: 1;
+  transform: translate(0px, 0px) rotate(-5deg) scale(1);
+}
+
+.privasi-papan-bekas.tertumpuk-2 {
+  opacity: 1;
+  transform: translate(12px, -16px) rotate(4deg) scale(1);
+}
+
+.privasi-papan-bekas.dibersihkan {
+  opacity: 0;
+  transform: translate(-150px, -10px) rotate(-14deg) scale(0.9);
+  transition:
+    transform 0.42s ease-in,
+    opacity 0.3s ease;
+}
+
+/* Karakter 1: Si Hitam + Papan Pengumuman Mugshot */
+.privasi-wadah-si-hitam {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 20px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.privasi-kepala-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.privasi-svg-si-hitam {
+  width: 174px;
+  height: 118px;
+  margin-bottom: -14px;
+  position: relative;
+  z-index: 7;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme='dark'] .privasi-svg-si-hitam {
+  filter: drop-shadow(0 0 1.2px rgba(232, 232, 230, 0.48));
+}
+
+.privasi-wadah-si-hitam.kaget .privasi-svg-si-hitam {
+  transform: translateY(-5px) scale(1.03);
+}
+
+.privasi-wadah-si-hitam.takut .privasi-svg-si-hitam {
+  animation: privasiGemetarTakut 0.24s infinite alternate;
+}
+
+@keyframes privasiGemetarTakut {
+  0% {
+    transform: translate(-1.2px, -1px) rotate(-1deg);
+  }
+  100% {
+    transform: translate(1.2px, 0px) rotate(1deg);
+  }
+}
+
+/* Balon Kata Alibi Saat Kursor Mengarah ke Kertas */
+.privasi-balon-alibi {
+  position: absolute;
+  top: 10px;
+  left: calc(100% - 14px);
+  width: max-content;
+  max-width: 210px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 3px 3px 0 var(--border-strong);
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.88);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.privasi-balon-alibi::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 18px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-left: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--border-strong);
+  transform: rotate(45deg);
+}
+
+.privasi-wadah-si-hitam.takut .privasi-balon-alibi {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Papan pengumuman yang dipegang kedua cakar Si Hitam */
+.privasi-papan-utama {
+  position: relative;
+  z-index: 9;
+  width: 100%;
+  background: var(--surface);
+  border: 2.6px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 7px 7px 0 var(--border-strong);
+  cursor: default;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+.privasi-papan-utama.dibuang {
+  transform: translate(-250px, 125px) rotate(-16deg) scale(0.45);
+  opacity: 0;
+}
+
+.privasi-papan-utama.masuk-kanan {
+  transform: translateX(260px) rotate(5deg) scale(0.94);
+  opacity: 0;
+  transition: none;
+}
+
+.privasi-cakar-kiri,
+.privasi-cakar-kanan {
+  position: absolute;
+  top: -11px;
+  width: 34px;
+  height: 20px;
+  background: #191918;
+  border: 2px solid var(--border-strong);
+  border-radius: 10px;
+  z-index: 12;
+  transition: transform 0.25s ease;
+}
+
+.privasi-cakar-kiri {
+  left: 48px;
+  transform: rotate(-6deg);
+}
+
+.privasi-cakar-kanan {
+  right: 48px;
+  transform: rotate(6deg);
+}
+
+.privasi-papan-utama.dibuang .privasi-cakar-kiri,
+.privasi-papan-utama.dibuang .privasi-cakar-kanan,
+.privasi-papan-utama.masuk-kanan .privasi-cakar-kiri,
+.privasi-papan-utama.masuk-kanan .privasi-cakar-kanan {
+  opacity: 0;
+}
+
+.privasi-header-papan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 9px;
+  border-bottom: 2px dashed var(--border);
+}
+
+.privasi-label-poin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--highlight);
+  border: 1.8px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--highlight-ink);
+}
+
+.privasi-kode-kasus {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.privasi-judul-papan {
+  font-size: clamp(19px, 2.3vw, 22px);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.privasi-isi-papan {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.62;
+}
+
+.privasi-kaki-si-hitam {
+  display: flex;
+  justify-content: center;
+  gap: 68px;
+  margin-top: -2px;
+  position: relative;
+  z-index: 6;
+}
+
+.privasi-sepatu-cakar {
+  width: 34px;
+  height: 15px;
+  background: #191918;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px 12px 6px 6px;
+}
+
+/* Karakter 2: Si Putih Asisten Penukar Papan */
+.privasi-aktor-si-putih {
+  position: absolute;
+  bottom: 34px;
+  right: -170px;
+  width: 138px;
+  height: 114px;
+  z-index: 20;
+  pointer-events: none;
+  transition: transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1);
+  filter: drop-shadow(3px 4px 0 rgba(25, 25, 24, 0.18));
+}
+
+.privasi-aktor-si-putih.masuk-bawa-papan {
+  transform: translateX(-310px) rotate(-4deg);
+}
+
+.privasi-aktor-si-putih.sapu-tumpukan {
+  transform: translateX(-820px) rotate(6deg);
+}
+
+/* Footer Pasif Tanpa Kotak & Tanpa Tombol */
+.privasi-footer-kartu {
+  padding: 16px 4px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 10;
+}
+
+.privasi-trek-progres {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.privasi-isi-progres {
+  height: 100%;
+  width: 0%;
+  background: var(--border-strong);
+  transition: width 0.08s linear;
+}
+
+.privasi-indikator-pasif {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privasi-lencana-pasif {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.6px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.privasi-lencana-pasif.aktif {
+  background: var(--action);
+  color: var(--action-contrast);
+  border-color: var(--border-strong);
+  font-weight: 700;
+}
+
+.privasi-petunjuk-hover {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Token Warna SVG */
+.privasi-svg-tinta {
+  fill: #191918;
+}
+.privasi-svg-putih {
+  fill: #ffffff;
+}
+.privasi-svg-garis-tinta {
+  stroke: #191918;
+}
+.privasi-svg-garis-putih {
+  stroke: #ffffff;
+}
+.privasi-svg-pipi {
+  fill: var(--danger-soft);
+}
+.privasi-svg-sorot {
+  fill: var(--highlight);
+}
+.privasi-svg-info {
+  fill: var(--info-soft);
+  stroke: var(--info);
+}
+.privasi-svg-garis-tema {
+  stroke: var(--border-strong);
+}
+.privasi-svg-isi-tema {
+  fill: var(--border-strong);
+}
+.privasi-svg-garis-halus {
+  stroke: var(--border);
+}
+.privasi-svg-teks-redup {
+  fill: var(--text-muted);
+}
+.privasi-svg-bayangan-lantai {
+  fill: var(--border);
+}
+
+@media (max-width: 720px) {
+  .privasi-area-foto {
+    min-height: 430px;
+  }
+  .privasi-tumpukan-bekas {
+    transform: scale(0.8);
+    transform-origin: left bottom;
+    left: 12px;
+    bottom: 10px;
+  }
+  .privasi-papan-utama {
+    padding: 16px;
+  }
+  .privasi-cakar-kiri {
+    left: 26px;
+  }
+  .privasi-cakar-kanan {
+    right: 26px;
+  }
+  .privasi-balon-alibi {
+    left: auto;
+    right: -12px;
+    top: -36px;
+  }
+  .privasi-balon-alibi::before {
+    display: none;
+  }
+  .privasi-petunjuk-hover {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privasi-lampu-rek,
+  .privasi-kilatan-kamera.jepret,
+  .privasi-stiker-cekrek.muncul,
+  .privasi-wadah-si-hitam.takut .privasi-svg-si-hitam {
+    animation: none;
+  }
+}
