@@ -46,6 +46,72 @@ export const TEKS_UI = {
     blok3Judul: 'Berbasis proyek & kalender',
     blok3Isi:
       'Kelompokkan komitmen tiap proyek, pantau jadwal terpadu, dan bagikan tautan baca ke kelompok.',
+    duaSumberJudul: 'Dua Sumber Masukan, Satu Alur Kerja',
+    duaSumberSubjudul:
+      'Semua bahan diskusi masuk lewat satu jalur yang rapi tanpa perlu menyusun format manual.',
+    sumberTeksJudul: 'Catatan Teks',
+    sumberTeksFormat: '.txt, .srt, .vtt, atau tempel chat',
+    sumberTeksIsi:
+      'Otomatis mengenali pola obrolan, melewati pesan sistem, dan menafsirkan tenggat lokal seperti "Jumat depan" atau "lusa".',
+    sumberSuaraJudul: 'Rekaman Suara',
+    sumberSuaraFormat: '.mp3, .wav, .m4a, .ogg, .webm',
+    sumberSuaraIsi:
+      'Diubah menjadi teks langsung di perangkatmu, disertai layar Pratinjau & Sunting Transkrip untuk membetulkan salah dengar nama sebelum diekstrak serta pengingat izin perekaman.',
+    sorotanJudul: 'Sorotan Fitur Utama',
+    sorotanSubjudul:
+      'Setiap langkah dirancang agar kamu memegang kendali penuh atas tugas dan bukti asalnya.',
+    sorotan1Judul: 'Meja Koreksi & Usulan Gabung Sisi-ke-Sisi',
+    sorotan1Isi:
+      'Draf baru (#NTL-001) selalu berdampingan dengan kutipan #002. Jika tugas serupa ditemukan di sumber lain, muncul perbandingan kiri-kanan untuk digabung atas persetujuanmu.',
+    sorotan2Judul: 'Satu Data, Tiga Tampilan + Kalender Universal',
+    sorotan2Isi:
+      'Pindah instan antara Papan Tugas, Kalender Proyek, dan Daftar, atau pantau seluruh tenggat lintas proyek di Kalender Universal.',
+    sorotan3Judul: 'Tanya Proyek Berbukti Kutipan',
+    sorotan3Isi:
+      'Ajukan pertanyaan seputar catatan proyek dan dapatkan jawaban yang menaut langsung ke baris segmen asalnya.',
+    sorotan4Judul: 'Privasi Terkendali & Retensi Otomatis',
+    sorotan4Isi:
+      'Pilih apakah naskah mentah langsung dihapus setelah diproses, disimpan 7 atau 30 hari, atau dipertahankan, sementara daftar tugas dan kutipan singkatnya tetap aman.',
+    tabelBandingJudul: 'Perbandingan yang Sepadan',
+    tabelBandingSubjudul: 'Membandingkan 3 cara menangani hasil diskusi dan rapat:',
+    tabelBandingKolom: [
+      'Aspek',
+      'Cara Manual (Scroll Chat & Ketik Ulang)',
+      'Bot Rapat Cloud Otomatis',
+      'Notula.',
+    ],
+    tabelBandingBaris: [
+      {
+        aspek: 'Cara mulai',
+        manual: 'Baca ulang ratusan baris chat dan salin manual ke dokumen',
+        bot: 'Wajib mengundang bot ke grup atau ruang rapat',
+        notula: 'Tempel teks atau unggah rekaman yang kamu pilih sendiri',
+      },
+      {
+        aspek: 'Kendali hasil',
+        manual: 'Akurat, tetapi lambat dan melelahkan',
+        bot: 'Sering langsung membuat tugas tanpa penyaringan',
+        notula: 'Meja Koreksi: semua jadi draf sampai kamu terima',
+      },
+      {
+        aspek: 'Jejak bukti',
+        manual: 'Mudah hilang saat tugas dipindah ke daftar',
+        bot: 'Bergantung pada ringkasan mesin',
+        notula: 'Selalu ada bukti: tiap tugas menaut ke baris #001',
+      },
+      {
+        aspek: 'Berbagi ke anggota',
+        manual: 'Kirim tangkapan layar atau paksa tim membuat akun',
+        bot: 'Anggota biasanya perlu akun di platform yang sama',
+        notula: 'Tautan tamu anonim (Hanya Lihat / Dapat Menyunting)',
+      },
+      {
+        aspek: 'Privasi naskah mentah',
+        manual: 'Teks tetap menumpuk di aplikasi chat',
+        bot: 'Seluruh rekaman dan teks dikirim ke server luar',
+        notula: 'Pemrosesan dasar di perangkat + opsi hapus naskah otomatis',
+      },
+    ],
     bandingJudul: 'Kapan pakai alat catatan biasa vs Notula',
     bandingCatatanJudul: 'Alat catatan & wiki pribadi (seperti Notion / Obsidian)',
     bandingCatatanIsi:
