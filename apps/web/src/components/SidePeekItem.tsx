@@ -298,7 +298,7 @@ export function SidePeekItem({
                         {m.segment_idx ? ` · #${String(m.segment_idx).padStart(3, '0')}` : ''}
                       </span>
                       <Link
-                        to={`/projects/${projectId}/sources/${m.source_id}`}
+                        to={`/projects/${projectId}/sources/${m.source_id}${m.segment_idx ? `?seg=${m.segment_idx}` : ''}`}
                         className="inline-flex items-center gap-1 font-medium text-[var(--info)] hover:underline"
                       >
                         <span>{TEKS_UI.sidePeek.lihatDiSumber}</span>

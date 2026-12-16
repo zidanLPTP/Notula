@@ -1,30 +1,92 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { SkeletonLayar } from '../components/SkeletonLayar.js';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
-import { HalamanTamuBerbagi } from '../features/beragi/HalamanTamuBerbagi.js';
-import { HalamanBeranda } from '../features/beranda/HalamanBeranda.js';
-import { HalamanKalenderUniversal } from '../features/kalender/HalamanKalenderUniversal.js';
-import { HalamanMejaKoreksi } from '../features/koreksi/HalamanMejaKoreksi.js';
-import { HalamanBuatProyek } from '../features/onboarding/HalamanBuatProyek.js';
-import { HalamanDaftarItem } from '../features/papan/HalamanDaftarItem.js';
-import { HalamanPapanTugas } from '../features/papan/HalamanPapanTugas.js';
-import { HalamanPemeriksaanLanjutan } from '../features/pengaturan/HalamanPemeriksaanLanjutan.js';
-import { HalamanPengaturan } from '../features/pengaturan/HalamanPengaturan.js';
-import { HalamanPrivasiAkun } from '../features/pengaturan/HalamanPrivasiAkun.js';
-import {
-  HalamanKalenderProyekPlaceholder,
-  HalamanPengaturanProyek,
-} from '../features/proyek/HalamanPlaceholderProyek.js';
-import { HalamanRuangProyek } from '../features/proyek/HalamanRuangProyek.js';
-import { HalamanTanyaProyek } from '../features/proyek/HalamanTanyaProyek.js';
-import { HalamanDetailSumber } from '../features/sumber/HalamanDetailSumber.js';
-import { HalamanTambahSumber } from '../features/sumber/HalamanTambahSumber.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
 import { HalamanTidakDitemukan } from '../features/publik/HalamanTidakDitemukan.js';
 import { HalamanUtama } from '../features/publik/HalamanUtama.js';
 import { useSesi } from '../hooks/useSesi.js';
 import { TEKS_UI } from '../strings/id.js';
+
+const HalamanTamuBerbagi = lazy(() =>
+  import('../features/berbagi/HalamanTamuBerbagi.js').then((m) => ({
+    default: m.HalamanTamuBerbagi,
+  })),
+);
+const HalamanBeranda = lazy(() =>
+  import('../features/beranda/HalamanBeranda.js').then((m) => ({ default: m.HalamanBeranda })),
+);
+const HalamanKalenderUniversal = lazy(() =>
+  import('../features/kalender/HalamanKalenderUniversal.js').then((m) => ({
+    default: m.HalamanKalenderUniversal,
+  })),
+);
+const HalamanMejaKoreksi = lazy(() =>
+  import('../features/koreksi/HalamanMejaKoreksi.js').then((m) => ({
+    default: m.HalamanMejaKoreksi,
+  })),
+);
+const HalamanBuatProyek = lazy(() =>
+  import('../features/onboarding/HalamanBuatProyek.js').then((m) => ({
+    default: m.HalamanBuatProyek,
+  })),
+);
+const HalamanDaftarItem = lazy(() =>
+  import('../features/papan/HalamanDaftarItem.js').then((m) => ({
+    default: m.HalamanDaftarItem,
+  })),
+);
+const HalamanPapanTugas = lazy(() =>
+  import('../features/papan/HalamanPapanTugas.js').then((m) => ({
+    default: m.HalamanPapanTugas,
+  })),
+);
+const HalamanPemeriksaanLanjutan = lazy(() =>
+  import('../features/pengaturan/HalamanPemeriksaanLanjutan.js').then((m) => ({
+    default: m.HalamanPemeriksaanLanjutan,
+  })),
+);
+const HalamanPengaturan = lazy(() =>
+  import('../features/pengaturan/HalamanPengaturan.js').then((m) => ({
+    default: m.HalamanPengaturan,
+  })),
+);
+const HalamanPrivasiAkun = lazy(() =>
+  import('../features/pengaturan/HalamanPrivasiAkun.js').then((m) => ({
+    default: m.HalamanPrivasiAkun,
+  })),
+);
+const HalamanKalenderProyek = lazy(() =>
+  import('../features/proyek/HalamanKalenderProyek.js').then((m) => ({
+    default: m.HalamanKalenderProyek,
+  })),
+);
+const HalamanPengaturanProyek = lazy(() =>
+  import('../features/proyek/HalamanKalenderProyek.js').then((m) => ({
+    default: m.HalamanPengaturanProyek,
+  })),
+);
+const HalamanRuangProyek = lazy(() =>
+  import('../features/proyek/HalamanRuangProyek.js').then((m) => ({
+    default: m.HalamanRuangProyek,
+  })),
+);
+const HalamanTanyaProyek = lazy(() =>
+  import('../features/proyek/HalamanTanyaProyek.js').then((m) => ({
+    default: m.HalamanTanyaProyek,
+  })),
+);
+const HalamanDetailSumber = lazy(() =>
+  import('../features/sumber/HalamanDetailSumber.js').then((m) => ({
+    default: m.HalamanDetailSumber,
+  })),
+);
+const HalamanTambahSumber = lazy(() =>
+  import('../features/sumber/HalamanTambahSumber.js').then((m) => ({
+    default: m.HalamanTambahSumber,
+  })),
+);
 
 function RuteTerlindungi({ children }: { children: ReactNode }) {
   const { data: profil, isLoading } = useSesi();
@@ -72,7 +134,8 @@ export function RuteAplikasi() {
   return (
     <>
       <IndikatorOffline />
-      <Routes>
+      <Suspense fallback={<SkeletonLayar />}>
+        <Routes>
         <Route path="/" element={<HalamanUtama />} />
         <Route path="/login" element={<HalamanMasuk />} />
         <Route path="/register" element={<HalamanDaftar />} />
@@ -163,7 +226,7 @@ export function RuteAplikasi() {
           path="/projects/:id/calendar"
           element={
             <RuteTerlindungi>
-              <HalamanKalenderProyekPlaceholder />
+              <HalamanKalenderProyek />
             </RuteTerlindungi>
           }
         />
@@ -225,7 +288,8 @@ export function RuteAplikasi() {
         />
 
         <Route path="*" element={<HalamanTidakDitemukan />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   );
 }

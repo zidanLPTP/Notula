@@ -27,5 +27,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('lottie-web') || id.includes('lottie-react')) return 'vendor-lottie';
+          if (id.includes('@phosphor-icons')) return 'vendor-ikon';
+          if (id.includes('react-dom') || id.includes('react-router')) return 'vendor-react';
+          if (id.includes('@tanstack') || id.includes('zod')) return 'vendor-data';
+          return undefined;
+        },
+      },
+    },
   },
 });

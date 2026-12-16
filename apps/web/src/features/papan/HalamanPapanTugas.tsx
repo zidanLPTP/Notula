@@ -4,6 +4,11 @@ import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import {
+  PilFilterCepatItem,
+  saringItemCepat,
+  type StateFilterCepat,
+} from '../../components/PilFilterCepatItem.js';
 import { SidePeekItem } from '../../components/SidePeekItem.js';
 import { SkeletonPapanTugas } from '../../components/SkeletonLayar.js';
 import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
@@ -28,8 +33,11 @@ export function HalamanPapanTugas() {
   const [cariDebounced, setCariDebounced] = useState('');
   const [filterJenis, setFilterJenis] = useState<ItemKind | ''>('');
   const [filterPj, setFilterPj] = useState('');
-  const [hanyaTanpaPj, setHanyaTanpaPj] = useState(false);
-  const [hanyaTerlambat, setHanyaTerlambat] = useState(false);
+  const [filterCepat, setFilterCepat] = useState<StateFilterCepat>({
+    tanpaPj: false,
+    terlambat: false,
+    mingguIni: false,
+  });
 
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -44,7 +52,11 @@ export function HalamanPapanTugas() {
     project_id: projectId,
     review_state: 'confirmed',
     ...(filterJenis ? { kind: filterJenis } : {}),
-    ...(hanyaTanpaPj ? { assignee: 'unassigned' } : filterPj ? { assignee: filterPj } : {}),
+    ...(filterCepat.tanpaPj
+      ? { assignee: 'unassigned' }
+      : filterPj
+        ? { assignee: filterPj }
+        : {}),
     ...(cariDebounced ? { q: cariDebounced } : {}),
   });
 
@@ -61,13 +73,10 @@ export function HalamanPapanTugas() {
     onGalatRollback: (msg) => setToast({ id: Date.now(), pesan: msg, jenis: 'galat' }),
   });
 
-  const sekarangIso = new Date().toISOString();
-  const itemTersaring = useMemo(() => {
-    if (!hanyaTerlambat) return daftarItem;
-    return daftarItem.filter((i) =>
-      Boolean(i.due_at && i.due_at < sekarangIso && i.work_state !== 'done'),
-    );
-  }, [daftarItem, hanyaTerlambat, sekarangIso]);
+  const itemTersaring = useMemo(
+    () => saringItemCepat(daftarItem, filterCepat),
+    [daftarItem, filterCepat],
+  );
 
   const pindahStatus = async (item: ItemDto, statusBaru: WorkState) => {
     if (item.work_state === statusBaru) return;
@@ -142,8 +151,8 @@ export function HalamanPapanTugas() {
 
             <select
               aria-label="Filter penanggung jawab"
-              value={hanyaTanpaPj ? '' : filterPj}
-              disabled={hanyaTanpaPj}
+              value={filterCepat.tanpaPj ? '' : filterPj}
+              disabled={filterCepat.tanpaPj}
               onChange={(e) => setFilterPj(e.target.value)}
               className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--text)] disabled:opacity-50"
             >
@@ -155,31 +164,7 @@ export function HalamanPapanTugas() {
               ))}
             </select>
 
-            <button
-              type="button"
-              aria-pressed={hanyaTanpaPj}
-              onClick={() => setHanyaTanpaPj((v) => !v)}
-              className={`min-h-[36px] rounded-full border px-3 text-xs font-medium ${
-                hanyaTanpaPj
-                  ? 'border-[var(--border-strong)] bg-[var(--action)] text-[var(--action-contrast)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
-              }`}
-            >
-              {TEKS_UI.papan.chipTanpaPj}
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={hanyaTerlambat}
-              onClick={() => setHanyaTerlambat((v) => !v)}
-              className={`min-h-[36px] rounded-full border px-3 text-xs font-medium ${
-                hanyaTerlambat
-                  ? 'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
-              }`}
-            >
-              {TEKS_UI.papan.chipTerlambat}
-            </button>
+            <PilFilterCepatItem filter={filterCepat} onUbah={setFilterCepat} />
           </div>
         </header>
 
@@ -230,6 +215,7 @@ export function HalamanPapanTugas() {
                   ) : (
                     <div className="space-y-2.5">
                       {isiKolom.map((item) => {
+                        const sekarangIso = new Date().toISOString();
                         const terlambat = Boolean(
                           item.due_at && item.due_at < sekarangIso && item.work_state !== 'done',
                         );

@@ -38,6 +38,9 @@ playwright-report/
 test-results/
 reports/
 
+# Model suara lokal opsional (jangan masukkan biner besar ke Git)
+apps/web/public/models/*.bin
+
 # Berkas sistem & log
 *.log
 .DS_Store

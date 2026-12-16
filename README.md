@@ -47,6 +47,8 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
    - Aplikasi Web: `http://localhost:5173`
    - API & Dokumentasi Interaktif OpenAPI: `http://localhost:3001/api/docs`
 
+> **Catatan Transkripsi Suara Lokal:** Jika ingin mengaktifkan transkripsi suara penuh di perangkat tanpa layanan eksternal, letakkan berkas bobot model secara manual di `apps/web/public/models/whisper-tiny-id.bin` (berkas `.bin` diabaikan oleh `.gitignore`). Tanpanya, aplikasi tetap berjalan normal lewat impor `.srt`/`.vtt`, pratinjau manual, atau layanan eksternal opsional.
+
 ---
 
 ## Deployment VPS Linux Kecil & Docker

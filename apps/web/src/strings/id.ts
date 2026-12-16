@@ -321,8 +321,9 @@ export const TEKS_UI = {
     cariPlaceholder: 'Cari judul atau deskripsi...',
     semuaJenis: 'Semua jenis',
     semuaPj: 'Semua PJ',
-    chipTanpaPj: 'Tanpa PJ',
-    chipTerlambat: 'Terlambat',
+    chipTanpaPj: 'Belum Ada PJ',
+    chipTerlambat: 'Lewat Tenggat',
+    chipMingguIni: 'Minggu Ini',
     kolomTodo: 'Perlu dikerjakan',
     kolomDoing: 'Dikerjakan',
     kolomDone: 'Selesai',
@@ -429,6 +430,11 @@ export const TEKS_UI = {
     kartuPanggilan: 'Jumlah pemeriksaan',
     kartuBiaya: 'Perkiraan biaya bulan ini',
     kartuRasioCache: 'Efisiensi cache',
+    judulCacheSuara: 'Cache suara di perangkat',
+    ketCacheSuara:
+      'Menghapus berkas model suara lokal yang tersimpan sementara di peramban agar dapat diunduh ulang bila diperlukan.',
+    tombolBersihkanCacheSuara: 'Bersihkan cache suara perangkat',
+    cacheSuaraTerhapus: 'Cache suara perangkat berhasil dibersihkan.',
   },
   privasiAkun: {
     tabPrivasi: 'Privasi & Akun',

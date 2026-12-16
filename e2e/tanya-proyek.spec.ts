@@ -38,6 +38,7 @@ test.describe('Tanya Proyek dengan Sitasi Segmen', () => {
     await expect(page.getByText('#001', { exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: 'Lihat sumber' }).first().click();
-    await expect(page).toHaveURL(/\/projects\/[a-zA-Z0-9-]+\/sources\/[a-zA-Z0-9-]+$/);
+    await expect(page).toHaveURL(/\/projects\/[a-zA-Z0-9-]+\/sources\/[a-zA-Z0-9-]+\?seg=1$/);
+    await expect(page.locator('#seg-1[data-tersorot="true"]')).toBeVisible();
   });
 });

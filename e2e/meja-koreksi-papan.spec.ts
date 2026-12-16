@@ -69,9 +69,12 @@ test.describe('Alur Meja Koreksi, Papan Tugas, Daftar, & Side Peek', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
-    // Cek tampilan Daftar/Tabel.
+    // Cek tampilan Daftar/Tabel & pil filter cepat.
     await page.getByRole('link', { name: 'Daftar' }).first().click();
     await expect(page).toHaveURL(/\/projects\/.+\/list/);
     await expect(page.getByText('#NTL-001')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lewat Tenggat' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Minggu Ini' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Belum Ada PJ' })).toBeVisible();
   });
 });

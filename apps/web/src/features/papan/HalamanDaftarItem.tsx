@@ -3,6 +3,11 @@ import { ArrowsDownUp, MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import type { ItemDto } from '@notula/shared';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import {
+  PilFilterCepatItem,
+  saringItemCepat,
+  type StateFilterCepat,
+} from '../../components/PilFilterCepatItem.js';
 import { SidePeekItem } from '../../components/SidePeekItem.js';
 import { SkeletonDaftarTabel } from '../../components/SkeletonLayar.js';
 import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
@@ -23,6 +28,11 @@ export function HalamanDaftarItem() {
   const [cariDebounced, setCariDebounced] = useState('');
   const [urutOleh, setUrutOleh] = useState<KunciUrut>('display_number');
   const [arahNaik, setArahNaik] = useState(true);
+  const [filterCepat, setFilterCepat] = useState<StateFilterCepat>({
+    tanpaPj: false,
+    terlambat: false,
+    mingguIni: false,
+  });
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [toast, setToast] = useState<DataToast | null>(null);
 
@@ -42,7 +52,7 @@ export function HalamanDaftarItem() {
   }, []);
 
   const dataTerurut = useMemo(() => {
-    const salinan = [...daftarItem];
+    const salinan = saringItemCepat(daftarItem, filterCepat);
     salinan.sort((a: ItemDto, b: ItemDto) => {
       let cmp = 0;
       if (urutOleh === 'display_number') {
@@ -55,7 +65,7 @@ export function HalamanDaftarItem() {
       return arahNaik ? cmp : -cmp;
     });
     return salinan;
-  }, [arahNaik, daftarItem, urutOleh]);
+  }, [arahNaik, daftarItem, filterCepat, urutOleh]);
 
   const ubahUrutan = (kunci: KunciUrut) => {
     if (urutOleh === kunci) {
@@ -99,19 +109,23 @@ export function HalamanDaftarItem() {
             </div>
           </div>
 
-          <div className="relative">
-            <MagnifyingGlass
-              size={15}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--text-muted)]"
-            />
-            <input
-              type="search"
-              value={cariMentah}
-              onChange={(e) => setCariMentah(e.target.value)}
-              placeholder={TEKS_UI.papan.cariPlaceholder}
-              aria-label={TEKS_UI.papan.cariPlaceholder}
-              className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] py-1.5 pr-3 pl-8 text-sm text-[var(--text)]"
-            />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative">
+              <MagnifyingGlass
+                size={15}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="search"
+                value={cariMentah}
+                onChange={(e) => setCariMentah(e.target.value)}
+                placeholder={TEKS_UI.papan.cariPlaceholder}
+                aria-label={TEKS_UI.papan.cariPlaceholder}
+                className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] py-1.5 pr-3 pl-8 text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <PilFilterCepatItem filter={filterCepat} onUbah={setFilterCepat} />
           </div>
         </header>
 

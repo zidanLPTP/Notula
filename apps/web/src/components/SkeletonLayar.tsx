@@ -1,3 +1,17 @@
+export function SkeletonLayar() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Memuat halaman"
+      className="mx-auto max-w-5xl space-y-5 px-4 py-10 sm:px-6"
+    >
+      <div className="h-7 w-52 rounded-lg bg-[var(--surface-hover)]" />
+      <div className="h-4 w-80 max-w-full rounded bg-[var(--surface-2)]" />
+      <SkeletonPapanTugas />
+    </div>
+  );
+}
+
 export function SkeletonMejaKoreksi() {
   return (
     <div aria-busy="true" aria-label="Memuat meja koreksi" className="grid gap-5 lg:grid-cols-12">

@@ -8,6 +8,7 @@ import {
   useStatistikKuota,
 } from '../../hooks/usePemeriksaanLanjutan.js';
 import { useDaftarProyek } from '../../hooks/useProyek.js';
+import { hapusCacheModelAudio } from '../../lib/cache-model-audio.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { TEKS_UI } from '../../strings/id.js';
 
@@ -23,6 +24,7 @@ export function HalamanPemeriksaanLanjutan() {
   const [baseUrl, setBaseUrl] = useState('');
   const [model, setModel] = useState('');
   const [apiKeyBaru, setApiKeyBaru] = useState('');
+  const [statusCacheSuara, setStatusCacheSuara] = useState<string | null>(null);
   const [anggaran, setAnggaran] = useState('5');
   const [redactPii, setRedactPii] = useState(true);
   const [tersimpan, setTersimpan] = useState(false);
@@ -255,6 +257,33 @@ export function HalamanPemeriksaanLanjutan() {
             >
               {TEKS_UI.pemeriksaan.tombolSimpan}
             </button>
+
+            <div className="border-t border-[var(--border)] pt-4">
+              <h2 className="text-sm font-semibold text-[var(--text)]">
+                {TEKS_UI.pemeriksaan.judulCacheSuara}
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                {TEKS_UI.pemeriksaan.ketCacheSuara}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void hapusCacheModelAudio().then(() => {
+                      setStatusCacheSuara(TEKS_UI.pemeriksaan.cacheSuaraTerhapus);
+                    });
+                  }}
+                  className="inline-flex min-h-[38px] items-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                >
+                  {TEKS_UI.pemeriksaan.tombolBersihkanCacheSuara}
+                </button>
+                {statusCacheSuara ? (
+                  <span role="status" className="text-xs text-[var(--success)]">
+                    {statusCacheSuara}
+                  </span>
+                ) : null}
+              </div>
+            </div>
           </form>
         ) : (
           <div className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">

@@ -15,7 +15,7 @@ import {
 } from '../../hooks/useProyek.js';
 import { TEKS_UI } from '../../strings/id.js';
 
-export function HalamanKalenderProyekPlaceholder() {
+export function HalamanKalenderProyek() {
   const { id: projectId } = useParams();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);

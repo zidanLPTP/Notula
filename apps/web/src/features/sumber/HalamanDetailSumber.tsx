@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowsClockwise, ShareNetwork, Trash } from '@phosphor-icons/react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import type { PeringatanDuplikatDto } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
@@ -49,6 +49,8 @@ function formatWaktuSegmen(
 
 export function HalamanDetailSumber() {
   const { id: projectId = '', sourceId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const segSorot = Number(searchParams.get('seg') || 0);
   const lokasi = useLocation();
   const duplicateWarning = (
     lokasi.state as { duplicateWarning?: PeringatanDuplikatDto | null } | null
@@ -62,6 +64,19 @@ export function HalamanDetailSumber() {
 
   const [modalHapusBuka, setModalHapusBuka] = useState(false);
   const [bagikanBuka, setBagikanBuka] = useState(false);
+
+  useEffect(() => {
+    if (!segSorot || !detail?.segments.length) return;
+    const target = document.getElementById(`seg-${segSorot}`);
+    if (!target) return;
+    const kurangiGerak =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView?.({
+      behavior: kurangiGerak ? 'auto' : 'smooth',
+      block: 'center',
+    });
+  }, [segSorot, detail?.segments.length]);
 
   if (isLoading) {
     return (
@@ -262,10 +277,15 @@ export function HalamanDetailSumber() {
               <ul className="divide-y divide-[var(--border)]">
                 {segments.map((seg) => {
                   const labelWaktu = formatWaktuSegmen(seg.ts, seg.start_ms, seg.end_ms);
+                  const tersorot = segSorot > 0 && seg.idx === segSorot;
                   return (
                     <li
+                      id={`seg-${seg.idx}`}
                       key={seg.id}
-                      className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-4"
+                      data-tersorot={tersorot ? 'true' : undefined}
+                      className={`flex flex-col gap-2 px-4 py-3 transition-colors sm:flex-row sm:items-start sm:gap-4 ${
+                        tersorot ? 'bg-[var(--highlight-active)] text-[var(--highlight-ink)]' : ''
+                      }`}
                     >
                       <span className="font-mono-notula shrink-0 pt-0.5 text-xs text-[var(--text-muted)]">
                         {formatNomorSegmen(seg.idx)}

@@ -150,7 +150,7 @@ export function HalamanTanyaProyek() {
                             ) : null}
                           </div>
                           <Link
-                            to={`/projects/${projectId}/sources/${sitasi.source_id}`}
+                            to={`/projects/${projectId}/sources/${sitasi.source_id}?seg=${sitasi.segment_idx}`}
                             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text)] underline-offset-4 hover:underline"
                           >
                             <span>{TEKS_UI.tanyaProyek.labelSumber}</span>
