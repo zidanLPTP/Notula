@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import chatHeroSvg from '../../aset/chat-hero.svg';
 import sumberAudioSvg from '../../aset/sumber-audio.svg';
 import sumberTextSvg from '../../aset/sumber-text.svg';
+import tipsTextSvg from '../../aset/tips-text.svg';
 import { DemoAlurNotula } from '../../components/DemoAlurNotula.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { SorotanFiturNotula } from '../../components/SorotanFiturNotula.js';
@@ -20,18 +21,6 @@ export function HalamanUtama() {
           >
             <MerekNotula />
           </Link>
-
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden items-center gap-6 text-sm text-[var(--text-muted)] md:flex"
-          >
-            <a href="#dua-sumber" className="hover:text-[var(--text)]">
-              {TEKS_UI.publik.tautanAlur}
-            </a>
-            <a href="#sorotan-fitur" className="hover:text-[var(--text)]">
-              {TEKS_UI.publik.tautanRuang}
-            </a>
-          </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <TombolTema />
@@ -108,6 +97,12 @@ export function HalamanUtama() {
                 className="w-full"
               />
             </div>
+
+            <img
+              src={tipsTextSvg}
+              alt="Tips untuk obrolan grup yang panjang: sisipkan memulai percakapan di awal topik dan akhiri percakapan di akhir"
+              className="mt-8 w-full"
+            />
           </div>
         </section>
 

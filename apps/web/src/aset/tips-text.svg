@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" width="960" height="256" role="img" aria-labelledby="judul-tips-obrolan desk-tips-obrolan">
+  <title id="judul-tips-obrolan">Tips untuk Obrolan Grup yang Panjang</title>
+  <desc id="desk-tips-obrolan">Kartu tips bergaya kartun dengan kucing putih dan bohlam ide yang menjelaskan cara mengapit bagian rapat menggunakan penanda memulai percakapan dan akhiri percakapan.</desc>
+
+  <defs>
+    <style>
+      .teks-sans { font-family: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .teks-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  
+  <g stroke="#191918" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M12 68 L4 62 M10 82 L2 84" />
+    <path d="M948 196 L956 190 M950 210 L958 212" />
+  </g>
+
+  
+  <rect x="26" y="48" width="912" height="190" rx="18" fill="#191918" />
+
+  
+  <rect x="18" y="40" width="912" height="190" rx="18" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" />
+
+  
+  <rect x="34" y="62" width="6" height="146" rx="3" fill="#FDE047" stroke="#191918" stroke-width="1.6" />
+
+  
+  <g transform="translate(46, 4)">
+    
+    <path d="M14 16 L13 3 L24 12 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" stroke-linejoin="round" />
+    
+    <path d="M32 12 L43 3 L42 16 Z" fill="#191918" stroke="#191918" stroke-width="2.2" stroke-linejoin="round" />
+
+    
+    <path d="M11 25 Q11 12 28 12 Q45 12 45 25 Q45 36 28 36 Q11 36 11 25 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.3" />
+
+    
+    <ellipse cx="16" cy="27" rx="2.6" ry="1.5" fill="#FDECEC" />
+    <ellipse cx="40" cy="27" rx="2.6" ry="1.5" fill="#FDECEC" />
+
+    
+    <circle cx="21" cy="23" r="2.6" fill="#191918" />
+    <circle cx="21.8" cy="22.1" r="0.9" fill="#FFFFFF" />
+    <circle cx="35" cy="23" r="2.6" fill="#191918" />
+    <circle cx="35.8" cy="22.1" r="0.9" fill="#FFFFFF" />
+
+    
+    <path d="M26.5 26.5 L29.5 26.5 L28 28.5 Z" fill="#191918" />
+    <path d="M24.5 29.5 Q26.2 31.5 28 29.5 Q29.8 31.5 31.5 29.5" fill="none" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+
+    
+    <path d="M6 23 L12 24 M5 27 L12 27 M44 24 L50 23 M44 27 L51 27" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  
+  <rect x="60" y="35" width="13" height="10" rx="5" fill="#FFFFFF" stroke="#191918" stroke-width="2" />
+  <rect x="78" y="35" width="13" height="10" rx="5" fill="#FFFFFF" stroke="#191918" stroke-width="2" />
+
+  
+  <g transform="translate(104, 5)">
+    
+    <g stroke="#191918" stroke-width="1.8" stroke-linecap="round">
+      <line x1="17" y1="0" x2="17" y2="3.5" />
+      <line x1="6" y1="4.5" x2="8.5" y2="7" />
+      <line x1="28" y1="4.5" x2="25.5" y2="7" />
+    </g>
+    
+    <path d="M10 15 A8.5 8.5 0 1 1 24 15 C24 18.8 21 20.5 21 23.5 L13 23.5 C13 20.5 10 18.8 10 15 Z" fill="#FEF08A" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
+    <path d="M14.5 15.5 Q17 18.5 19.5 15.5" fill="none" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+    
+    <rect x="13.5" y="23.5" width="7" height="5" rx="1.5" fill="#E6E6E2" stroke="#191918" stroke-width="1.6" />
+  </g>
+
+  
+  <g transform="translate(142, 24) rotate(-2.5)">
+    <rect x="2" y="2" width="102" height="26" rx="7" fill="#191918" />
+    <rect x="0" y="0" width="102" height="26" rx="7" fill="#FEF08A" stroke="#191918" stroke-width="2" />
+    <text x="51" y="17.5" text-anchor="middle" class="teks-mono" font-size="11.5" font-weight="700" letter-spacing="0.5" fill="#191918">TIPS CEPAT</text>
+  </g>
+
+  
+  <text x="56" y="88" class="teks-sans" font-size="20" font-weight="700" fill="#191918">Tips untuk obrolan grup yang panjang</text>
+
+  
+  <rect x="434" y="69" width="72" height="24" rx="12" fill="#F7F7F5" stroke="#191918" stroke-width="1.6" />
+  <text x="470" y="85" text-anchor="middle" class="teks-mono" font-size="11.5" font-weight="500" fill="#63635E">Opsional</text>
+
+  <text x="56" y="120" class="teks-sans" font-size="14.5" fill="#63635E">Chat grup menumpuk ribuan baris? Apit bagian rapatnya pakai</text>
+  <text x="56" y="143" class="teks-sans" font-size="14.5" fill="#63635E">dua penanda di kanan agar Notula fokus memeras intinya saja.</text>
+  <text x="56" y="175" class="teks-sans" font-size="14.5" font-weight="600" fill="#191918">Tanpa penanda ini pun, seluruh teks tetap diproses biasa.</text>
+
+  
+  <rect x="524" y="56" width="384" height="158" rx="14" fill="#F7F7F5" stroke="#191918" stroke-width="2" />
+
+  
+  <text x="716" y="77" text-anchor="middle" class="teks-mono" font-size="11.5" fill="#9B9A97">... obrolan santai sebelumnya dilewati ...</text>
+
+  
+  <path d="M542 103 L535 103 L535 178 L714 178" fill="none" stroke="#186A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" />
+
+  
+  <g transform="translate(544, 88)">
+    <rect x="2" y="2" width="188" height="30" rx="8" fill="#FDE047" />
+    <rect x="0" y="0" width="188" height="30" rx="8" fill="#FEF08A" stroke="#191918" stroke-width="2" />
+    
+    <path d="M13 8 L13 22 M13 9 L22 12 L13 15" fill="none" stroke="#191918" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="30" y="19.5" class="teks-mono" font-size="12" font-weight="700" fill="#191918">memulai percakapan</text>
+  </g>
+
+  
+  <rect x="556" y="124" width="336" height="33" rx="8" fill="#FFFFFF" stroke="#191918" stroke-width="1.8" />
+  <text x="570" y="145" class="teks-sans" font-size="13" fill="#191918">
+    <tspan font-weight="700">Zidan:</tspan> Besok kumpul jam 10 pagi ya
+  </text>
+
+  
+  <g transform="translate(716, 163)">
+    <rect x="0" y="0" width="176" height="30" rx="8" fill="#FFFFFF" stroke="#191918" stroke-width="2" />
+    
+    <path d="M12 15.5 L15.5 19 L22 11.5" fill="none" stroke="#186A42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="29" y="19.5" class="teks-mono" font-size="12" font-weight="600" fill="#191918">akhiri percakapan</text>
+  </g>
+
+  
+  <g transform="translate(866, 200)">
+    <path d="M8 24 L11 8 L22 16 Q31 14 40 16 L51 8 L54 24 Z" fill="#191918" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
+    <ellipse cx="31" cy="23" rx="22" ry="11" fill="#191918" />
+    <circle cx="23" cy="21" r="3" fill="#FFFFFF" />
+    <circle cx="22" cy="20.5" r="1.4" fill="#191918" />
+    <circle cx="39" cy="21" r="3" fill="#FFFFFF" />
+    <circle cx="38" cy="20.5" r="1.4" fill="#191918" />
+  </g>
+</svg>
