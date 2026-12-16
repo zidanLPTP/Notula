@@ -1,6 +1,7 @@
 import { FileText, CheckSquare, CalendarBlank, ArrowRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import chatHeroSvg from '../../aset/chat-hero.svg';
+import { DemoAlurNotula } from '../../components/DemoAlurNotula.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { TEKS_UI } from '../../strings/id.js';
@@ -78,11 +79,16 @@ export function HalamanUtama() {
 
         <section
           id="alur-kerja"
-          className="border-t border-[var(--border)] bg-[var(--surface-2)] py-14"
+          className="border-t border-[var(--border)] bg-[var(--surface-2)] py-16 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-xl font-semibold text-[var(--text)]">{TEKS_UI.publik.blokJudul}</h2>
-            <div id="fitur-kalender" className="mt-8 grid gap-5 md:grid-cols-3">
+            <DemoAlurNotula />
+
+            <div className="mt-16 border-t border-[var(--border)] pt-12">
+              <h2 className="text-xl font-semibold text-[var(--text)]">
+                {TEKS_UI.publik.blokJudul}
+              </h2>
+              <div id="fitur-kalender" className="mt-8 grid gap-5 md:grid-cols-3">
               <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
                 <FileText size={22} className="text-[var(--text)]" />
                 <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
@@ -112,6 +118,7 @@ export function HalamanUtama() {
                   {TEKS_UI.publik.blok3Isi}
                 </p>
               </article>
+            </div>
             </div>
           </div>
         </section>
