@@ -1,0 +1,90 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f5;
+  --surface-hover: #efefed;
+  --surface-active: #eaeae6;
+  --surface-contrast: #191918;
+  --ink-contrast: #f7f7f5;
+  --border: #e6e6e2;
+  --border-strong: #191918;
+  --text: #191918;
+  --text-muted: #63635e;
+  --action: #191918;
+  --action-hover: #2f2f2d;
+  --action-contrast: #ffffff;
+  --success: #186a42;
+  --success-soft: #e7f4ed;
+  --warning: #8a5a00;
+  --warning-soft: #fef5dc;
+  --danger: #b42318;
+  --danger-soft: #fdecec;
+  --info: #175cd3;
+  --info-soft: #ebf3fe;
+  --highlight: #fef08a;
+  --highlight-active: #fde047;
+  --highlight-ink: #191918;
+
+  /* 6 warna proyek terkalibrasi Light (WCAG AA >= 4,86:1) */
+  --proj-batu: #475569;
+  --proj-batu-soft: #f1f5f9;
+  --proj-laut: #0369a1;
+  --proj-laut-soft: #e0f2fe;
+  --proj-toska: #0f766e;
+  --proj-toska-soft: #ccfbf1;
+  --proj-nila: #3730a3;
+  --proj-nila-soft: #e0e7ff;
+  --proj-beri: #9d174d;
+  --proj-beri-soft: #fce7f3;
+  --proj-kayu: #6d4c41;
+  --proj-kayu-soft: #efebe9;
+
+  --font-sans: 'Onest', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #232322;
+  --surface-2: #202020;
+  --surface-hover: #2c2c2a;
+  --surface-active: #333330;
+  --surface-contrast: #121211;
+  --ink-contrast: #e8e8e6;
+  --border: #2f2f2d;
+  --border-strong: #e8e8e6;
+  --text: #e8e8e6;
+  --text-muted: #9b9a97;
+  --action: #e8e8e6;
+  --action-hover: #d4d4d0;
+  --action-contrast: #191919;
+  --success: #5ec295;
+  --success-soft: #172b21;
+  --warning: #f0ba52;
+  --warning-soft: #332711;
+  --danger: #f27970;
+  --danger-soft: #361918;
+  --info: #6da8f8;
+  --info-soft: #19273d;
+  --highlight: #473913;
+  --highlight-active: #614c14;
+  --highlight-ink: #fef3c7;
+
+  /* 6 warna proyek terkalibrasi Dark (WCAG AA >= 7,76:1) */
+  --proj-batu: #cbd5e1;
+  --proj-batu-soft: #282e36;
+  --proj-laut: #7dd3fc;
+  --proj-laut-soft: #132a38;
+  --proj-toska: #5eead4;
+  --proj-toska-soft: #132d2a;
+  --proj-nila: #a5b4fc;
+  --proj-nila-soft: #20223d;
+  --proj-beri: #f9a8d4;
+  --proj-beri-soft: #361a28;
+  --proj-kayu: #d7b4a5;
+  --proj-kayu-soft: #302521;
+}

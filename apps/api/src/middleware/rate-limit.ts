@@ -1,0 +1,18 @@
+import rateLimit from 'express-rate-limit';
+
+export function buatRateLimiterAuth(aktif: boolean = true) {
+  return rateLimit({
+    windowMs: 60_000,
+    max: aktif ? 20 : 1000,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'TERLALU_BANYAK_PERMINTAAN',
+          message: 'Terlalu banyak percobaan masuk. Tunggu satu menit lalu coba lagi.',
+        },
+      });
+    },
+  });
+}

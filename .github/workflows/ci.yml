@@ -1,0 +1,43 @@
+name: CI Notula
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  periksa:
+    name: Lint, Tipe, Uji, & E2E
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Pemeriksaan lint
+        run: npm run lint
+
+      - name: Pemeriksaan tipe TypeScript
+        run: npm run typecheck
+
+      - name: Uji unit dan integrasi
+        run: npm test
+
+      - name: Evaluasi placeholder / mesin NLP
+        run: npm run nlp:eval
+
+      - name: Pasang browser Playwright
+        run: npx playwright install chromium
+
+      - name: Uji E2E
+        run: npm run test:e2e

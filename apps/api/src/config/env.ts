@@ -1,0 +1,52 @@
+import { z } from 'zod';
+
+const skemaEnv = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  DATABASE_PATH: z.string().min(1).default('./data/notula.db'),
+  SESSION_SECRET: z
+    .string()
+    .min(32, 'SESSION_SECRET minimal 32 karakter')
+    .default('dev-notula-session-secret-ganti-di-produksi-32-chars'),
+  ENCRYPTION_KEY: z
+    .string()
+    .min(32)
+    .default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+  CORS_ORIGIN: z.string().default('http://127.0.0.1:5173,http://localhost:5173'),
+  TRUST_PROXY: z.string().default('false'),
+  WORKER_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
+  UPLOAD_MAX_TEXT_KB: z.coerce.number().int().min(1).max(10240).default(1024),
+  UPLOAD_MAX_AUDIO_MB: z.coerce.number().int().min(1).max(100).default(25),
+  ALLOW_LOCAL_LLM_URL: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
+  API_DOCS_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+});
+
+export type KonfigurasiEnv = z.infer<typeof skemaEnv>;
+
+export function muatKonfigurasi(sumber: NodeJS.ProcessEnv = process.env): KonfigurasiEnv {
+  const hasil = skemaEnv.safeParse(sumber);
+  if (!hasil.success) {
+    const rincian = hasil.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Konfigurasi lingkungan tidak valid: ${rincian}`);
+  }
+  return hasil.data;
+}
+
+export function uraiTrustProxy(nilai: string): boolean | number | string {
+  const bersih = nilai.trim().toLowerCase();
+  if (bersih === 'false' || bersih === '') return false;
+  if (bersih === 'true') return true;
+  const angka = Number(bersih);
+  if (Number.isInteger(angka) && angka >= 0) return angka;
+  return nilai.trim();
+}

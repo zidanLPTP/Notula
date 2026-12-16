@@ -1,0 +1,61 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { X } from '@phosphor-icons/react';
+
+export function ModalAksesibel({
+  terbuka,
+  judul,
+  onTutup,
+  children,
+}: {
+  terbuka: boolean;
+  judul: string;
+  onTutup: () => void;
+  children: ReactNode;
+}) {
+  const kotakRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!terbuka) return;
+    kotakRef.current?.focus();
+    const tanganiTombol = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onTutup();
+    };
+    window.addEventListener('keydown', tanganiTombol);
+    return () => window.removeEventListener('keydown', tanganiTombol);
+  }, [terbuka, onTutup]);
+
+  if (!terbuka) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-contrast)]/45 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onTutup();
+      }}
+    >
+      <div
+        ref={kotakRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-judul"
+        tabIndex={-1}
+        className="w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
+          <h2 id="modal-judul" className="text-lg font-semibold text-[var(--text)]">
+            {judul}
+          </h2>
+          <button
+            type="button"
+            onClick={onTutup}
+            aria-label="Tutup jendela"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="mt-4">{children}</div>
+      </div>
+    </div>
+  );
+}

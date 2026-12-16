@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+coverage
+playwright-report
+test-results
+docs
+Agent.md
+*.db
+*.db-wal
+*.db-shm
