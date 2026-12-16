@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import type { KoneksiBasisData } from '../../db/client.js';
 import { AntreanRepository } from './antrean.repository.js';
-import { eksekusiJob } from './pekerja-ekstraksi.js';
+import { eksekusiJob, type OpsiLapis1Worker } from './pekerja-ekstraksi.js';
 
 const FOLDER_INI = path.dirname(fileURLToPath(import.meta.url));
 const EXT_INI = path.extname(fileURLToPath(import.meta.url));
@@ -18,6 +18,7 @@ export class PengelolaWorker {
     private readonly koneksiDb: KoneksiBasisData,
     private readonly dbPath: string,
     private readonly enabled: boolean,
+    private readonly opsiLapis1?: OpsiLapis1Worker,
   ) {
     this.antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
   }
@@ -40,11 +41,11 @@ export class PengelolaWorker {
       `;
       this.worker = new Worker(bootstrap, {
         eval: true,
-        workerData: { dbPath: this.dbPath },
+        workerData: { dbPath: this.dbPath, opsiLapis1: this.opsiLapis1 },
       });
     } else {
       this.worker = new Worker(berkasWorker, {
-        workerData: { dbPath: this.dbPath },
+        workerData: { dbPath: this.dbPath, opsiLapis1: this.opsiLapis1 },
       });
     }
 
@@ -71,7 +72,7 @@ export class PengelolaWorker {
         const job = this.antreanRepo.ambilJobBerikutnya(sekarangIso);
         if (!job) break;
         try {
-          eksekusiJob(this.koneksiDb, job);
+          await eksekusiJob(this.koneksiDb, job, this.opsiLapis1);
           this.antreanRepo.tandaiSelesai(job.id);
           total += 1;
         } catch (err) {

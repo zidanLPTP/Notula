@@ -1,10 +1,11 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { bukaBasisData } from '../../db/client.js';
 import { AntreanRepository } from './antrean.repository.js';
-import { eksekusiJob } from './pekerja-ekstraksi.js';
+import { eksekusiJob, type OpsiLapis1Worker } from './pekerja-ekstraksi.js';
 
 interface DataWorker {
   dbPath: string;
+  opsiLapis1?: OpsiLapis1Worker;
 }
 
 const data = workerData as DataWorker;
@@ -14,7 +15,7 @@ const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
 let sedangBerjalan = false;
 let berhenti = false;
 
-function prosesSemuaAntreanSiap(): number {
+async function prosesSemuaAntreanSiap(): Promise<number> {
   if (sedangBerjalan || berhenti) return 0;
   sedangBerjalan = true;
   let jumlahDiproses = 0;
@@ -23,7 +24,7 @@ function prosesSemuaAntreanSiap(): number {
       const job = antreanRepo.ambilJobBerikutnya();
       if (!job) break;
       try {
-        eksekusiJob(koneksiDb, job);
+        await eksekusiJob(koneksiDb, job, data.opsiLapis1);
         antreanRepo.tandaiSelesai(job.id);
         jumlahDiproses += 1;
       } catch (err) {
@@ -38,13 +39,14 @@ function prosesSemuaAntreanSiap(): number {
 }
 
 const interval = setInterval(() => {
-  prosesSemuaAntreanSiap();
+  void prosesSemuaAntreanSiap();
 }, 400);
 
 parentPort?.on('message', (pesan: { type?: string; requestId?: string }) => {
   if (pesan?.type === 'tick') {
-    const diproses = prosesSemuaAntreanSiap();
-    parentPort?.postMessage({ type: 'tick_done', requestId: pesan.requestId, diproses });
+    void prosesSemuaAntreanSiap().then((diproses) => {
+      parentPort?.postMessage({ type: 'tick_done', requestId: pesan.requestId, diproses });
+    });
     return;
   }
   if (pesan?.type === 'stop') {

@@ -16,6 +16,7 @@ import {
   skemaMasuk,
   skemaMutasiTamu,
   skemaOrang,
+  skemaPengaturanPemeriksaan,
   skemaProfilSaya,
   skemaProposalItem,
   skemaProyek,
@@ -24,6 +25,8 @@ import {
   skemaResponBuatSumber,
   skemaResponShared,
   skemaShareLink,
+  skemaSimpanPengaturanPemeriksaan,
+  skemaStatistikKuota,
   skemaSumber,
   skemaSuntingItem,
   skemaSuntingOrang,
@@ -746,6 +749,62 @@ export function buatSpesifikasiOpenApi() {
       },
       400: responGalat[400],
       403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/settings/processing',
+    tags: ['Pengaturan'],
+    summary: 'Ambil pengaturan pemeriksaan lanjutan (kunci API tidak pernah dikembalikan)',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      200: {
+        description: 'Pengaturan pemeriksaan lanjutan',
+        content: {
+          'application/json': { schema: z.object({ settings: skemaPengaturanPemeriksaan }) },
+        },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'put',
+    path: '/api/v1/settings/processing',
+    tags: ['Pengaturan'],
+    summary: 'Simpan mode pemeriksaan lanjutan, validasi anti-SSRF base_url, & enkripsi kunci AES-256-GCM',
+    security: [{ cookieSesi: [] }],
+    request: {
+      body: { content: { 'application/json': { schema: skemaSimpanPengaturanPemeriksaan } } },
+    },
+    responses: {
+      200: {
+        description: 'Pengaturan tersimpan',
+        content: {
+          'application/json': { schema: z.object({ settings: skemaPengaturanPemeriksaan }) },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/usage',
+    tags: ['Pengaturan'],
+    summary: 'Ambil statistik pemakaian kuota bulanan dan rasio cache',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      200: {
+        description: 'Statistik kuota bulanan',
+        content: {
+          'application/json': { schema: z.object({ usage: skemaStatistikKuota }) },
+        },
+      },
+      401: responGalat[401],
     },
   });
 

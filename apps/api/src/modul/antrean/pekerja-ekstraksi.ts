@@ -25,6 +25,7 @@ import {
   users,
   workspaces,
 } from '../../db/schema.js';
+import { jalankanPemeriksaanLapis1 } from '../../llm/lapis1.js';
 import type { BarisJob } from './antrean.repository.js';
 
 function uraiMeta(rawMeta: string): MetaSumberDto {
@@ -51,10 +52,16 @@ function petakanTipeUsulanStatus(
   return 'status_drop';
 }
 
-export function jalankanEkstraksiSumber(
+export interface OpsiLapis1Worker {
+  encryptionKey: string;
+  allowLocalLlmUrl: boolean;
+}
+
+export async function jalankanEkstraksiSumber(
   koneksiDb: KoneksiBasisData,
   payload: { sourceId: string; mode?: 'initial' | 'reprocess' },
-): void {
+  opsiLapis1?: OpsiLapis1Worker,
+): Promise<void> {
   const { db, sqlite } = koneksiDb;
   const sourceRow = db.select().from(sources).where(eq(sources.id, payload.sourceId)).get();
   if (!sourceRow) return;
@@ -166,24 +173,44 @@ export function jalankanEkstraksiSumber(
         })(),
       }));
 
+    const proyekKonteks = projectRow
+      ? {
+          name: projectRow.name,
+          category: projectRow.category,
+          focusSummary: projectRow.focus_summary,
+          startDate: projectRow.start_date,
+          endDate: projectRow.end_date,
+        }
+      : undefined;
+
     const hasilEkstraksi = extract(hasilUrai, {
       people: daftarOrang,
       ownerName: ownerRow?.name ?? 'Pemilik',
       tz: ownerRow?.tz ?? 'Asia/Jakarta',
       occurredAt: sourceRow.occurred_at,
       anchorFallbackIso: sourceRow.created_at,
-      projectContext: projectRow
-        ? {
-            name: projectRow.name,
-            category: projectRow.category,
-            focusSummary: projectRow.focus_summary,
-            startDate: projectRow.start_date,
-            endDate: projectRow.end_date,
-          }
-        : undefined,
+      projectContext: proyekKonteks,
       mode: 'hybrid',
       model: MODEL_KLASIFIER_BAWAAN,
     });
+
+    const hasilLapis1 = opsiLapis1
+      ? await jalankanPemeriksaanLapis1({
+          db,
+          workspaceId: sourceRow.workspace_id,
+          encryptionKey: opsiLapis1.encryptionKey,
+          allowLocalLlmUrl: opsiLapis1.allowLocalLlmUrl,
+          itemsLapis0: hasilEkstraksi.items,
+          segmenList: hasilUrai.segments,
+          people: daftarOrang,
+          participants: hasilUrai.participants,
+          tz: ownerRow?.tz ?? 'Asia/Jakarta',
+          anchorIso: sourceRow.occurred_at ?? sourceRow.created_at,
+          projectContext: proyekKonteks,
+        })
+      : { items: hasilEkstraksi.items, llmCalls: 0, llmMs: 0, usedFallbackToRules: false };
+
+    const itemFinalUntukSimpan = hasilLapis1.items;
 
     db.update(sources)
       .set({ progress_step: 'Menyimpan draf hasil ekstraksi dan bukti...' })
@@ -215,7 +242,7 @@ export function jalankanEkstraksiSumber(
           .run();
       }
 
-      const jumlahItem = hasilEkstraksi.items.length;
+      const jumlahItem = itemFinalUntukSimpan.length;
       let nomorBerikutnya = 1;
       if (jumlahItem > 0) {
         const ws = db
@@ -238,8 +265,8 @@ export function jalankanEkstraksiSumber(
         dueAt: string | null;
       }> = [];
 
-      for (let i = 0; i < hasilEkstraksi.items.length; i += 1) {
-        const item = hasilEkstraksi.items[i]!;
+      for (let i = 0; i < itemFinalUntukSimpan.length; i += 1) {
+        const item = itemFinalUntukSimpan[i]!;
         const itemId = crypto.randomUUID();
         const displayNumber = nomorBerikutnya + i;
         const assigneePersonId = item.assignee?.personId ?? null;
@@ -265,7 +292,7 @@ export function jalankanEkstraksiSumber(
             confidence: item.confidence,
             needs_check: item.needsCheck,
             possibly_answered: Boolean(item.possiblyAnswered),
-            extractor_tier: item.tier,
+            extractor_tier: item.triggers.includes('lapis1') ? 'llm' : item.tier,
             canonical_id: null,
             created_at: sekarangIso,
             updated_at: sekarangIso,
@@ -421,6 +448,7 @@ export function jalankanEkstraksiSumber(
       const metaTerbaru: MetaSumberDto = {
         ...meta,
         nlp_ms: hasilEkstraksi.stats.ms,
+        llm_ms: hasilLapis1.llmMs,
       };
 
       const hapusSegera = sourceRow.retention === 'delete_after_processing';
@@ -516,12 +544,16 @@ export function jalankanSweepSessions(
   return resPemilik.changes + resTamu.changes;
 }
 
-export function eksekusiJob(koneksiDb: KoneksiBasisData, job: BarisJob): void {
+export async function eksekusiJob(
+  koneksiDb: KoneksiBasisData,
+  job: BarisJob,
+  opsiLapis1?: OpsiLapis1Worker,
+): Promise<void> {
   if (job.type === 'extract_source') {
     const sourceId = String(job.payload.sourceId ?? '');
     const mode = job.payload.mode === 'reprocess' ? 'reprocess' : 'initial';
     if (!sourceId) return;
-    jalankanEkstraksiSumber(koneksiDb, { sourceId, mode });
+    await jalankanEkstraksiSumber(koneksiDb, { sourceId, mode }, opsiLapis1);
     return;
   }
   if (job.type === 'sweep_retention') {

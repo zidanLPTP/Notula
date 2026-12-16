@@ -324,3 +324,39 @@ export const guestSessions = sqliteTable(
   },
   (tabel) => [index('idx_guest_sessions_link_expires').on(tabel.share_link_id, tabel.expires_at)],
 );
+
+export const aiSettings = sqliteTable('ai_settings', {
+  workspace_id: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: 'cascade' }),
+  mode: text('mode').notNull().default('off'),
+  base_url: text('base_url'),
+  model: text('model'),
+  api_key_enc: text('api_key_enc'),
+  monthly_budget_usd: real('monthly_budget_usd').notNull().default(5),
+  redact_pii: integer('redact_pii', { mode: 'boolean' }).notNull().default(true),
+  updated_at: text('updated_at').notNull(),
+});
+
+export const llmUsage = sqliteTable(
+  'llm_usage',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    day: text('day').notNull(),
+    calls: integer('calls').notNull().default(0),
+    tokens_in: integer('tokens_in').notNull().default(0),
+    tokens_out: integer('tokens_out').notNull().default(0),
+    cost_est_usd: real('cost_est_usd').notNull().default(0),
+    cache_hits: integer('cache_hits').notNull().default(0),
+  },
+  (tabel) => [uniqueIndex('uq_llm_usage_workspace_day').on(tabel.workspace_id, tabel.day)],
+);
+
+export const llmCache = sqliteTable('llm_cache', {
+  key: text('key').primaryKey(),
+  response: text('response').notNull(),
+  created_at: text('created_at').notNull(),
+});

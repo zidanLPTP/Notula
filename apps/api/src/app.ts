@@ -29,6 +29,8 @@ import { ItemRepository } from './modul/item/item.repository.js';
 import { ItemService } from './modul/item/item.service.js';
 import { buatRouterItem } from './modul/item/item.routes.js';
 import { buatRouterKalenderDanCari } from './modul/kalender/kalender.routes.js';
+import { PengaturanRepository } from './modul/pengaturan/pengaturan.repository.js';
+import { buatRouterPengaturan } from './modul/pengaturan/pengaturan.routes.js';
 import { OrangRepository } from './modul/orang/orang.repository.js';
 import { OrangService } from './modul/orang/orang.service.js';
 import { buatRouterOrang } from './modul/orang/orang.routes.js';
@@ -81,7 +83,10 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const rateLimiterAuth = buatRateLimiterAuth(env.NODE_ENV !== 'test');
 
   const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
-  const worker = new PengelolaWorker(koneksiDb, env.DATABASE_PATH, env.WORKER_ENABLED);
+  const worker = new PengelolaWorker(koneksiDb, env.DATABASE_PATH, env.WORKER_ENABLED, {
+    encryptionKey: env.ENCRYPTION_KEY,
+    allowLocalLlmUrl: env.ALLOW_LOCAL_LLM_URL,
+  });
   worker.mulai();
   const cacheLru = new CacheLruMemori();
 
@@ -103,6 +108,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const proposalService = new ProposalService(proposalRepo, proyekRepo);
 
   const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.sqlite);
+  const pengaturanRepo = new PengaturanRepository(koneksiDb.db);
 
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
@@ -148,6 +154,13 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
       db: koneksiDb.db,
       sqlite: koneksiDb.sqlite,
       cache: cacheLru,
+      wajibAuth,
+    }),
+  );
+  routerV1.use(
+    buatRouterPengaturan({
+      repo: pengaturanRepo,
+      env,
       wajibAuth,
     }),
   );
