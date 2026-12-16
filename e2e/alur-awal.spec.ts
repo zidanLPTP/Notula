@@ -54,8 +54,9 @@ test.describe('Alur fondasi Notula', () => {
     // Verifikasi halaman privasi UU PDP, blok perbandingan di Landing Page, dan halaman 404.
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Kapan pakai alat catatan biasa vs Notula' }),
+      page.getByRole('heading', { name: 'Dua Sumber Masukan, Satu Alur Kerja' }),
     ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Perbandingan yang Sepadan' })).toBeVisible();
 
     await page.goto('/privacy');
     await expect(page.getByRole('heading', { name: 'Pemberitahuan Privasi' })).toBeVisible();

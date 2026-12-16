@@ -49,14 +49,6 @@ export const TEKS_UI = {
     duaSumberJudul: 'Dua Sumber Masukan, Satu Alur Kerja',
     duaSumberSubjudul:
       'Semua bahan diskusi masuk lewat satu jalur yang rapi tanpa perlu menyusun format manual.',
-    sumberTeksJudul: 'Catatan Teks',
-    sumberTeksFormat: '.txt, .srt, .vtt, atau tempel chat',
-    sumberTeksIsi:
-      'Otomatis mengenali pola obrolan, melewati pesan sistem, dan menafsirkan tenggat lokal seperti "Jumat depan" atau "lusa".',
-    sumberSuaraJudul: 'Rekaman Suara',
-    sumberSuaraFormat: '.mp3, .wav, .m4a, .ogg, .webm',
-    sumberSuaraIsi:
-      'Diubah menjadi teks langsung di perangkatmu, disertai layar Pratinjau & Sunting Transkrip untuk membetulkan salah dengar nama sebelum diekstrak serta pengingat izin perekaman.',
     sorotanJudul: 'Sorotan Fitur Utama',
     sorotanSubjudul:
       'Setiap langkah dirancang agar kamu memegang kendali penuh atas tugas dan bukti asalnya.',
@@ -112,13 +104,6 @@ export const TEKS_UI = {
         notula: 'Pemrosesan dasar di perangkat + opsi hapus naskah otomatis',
       },
     ],
-    bandingJudul: 'Kapan pakai alat catatan biasa vs Notula',
-    bandingCatatanJudul: 'Alat catatan & wiki pribadi (seperti Notion / Obsidian)',
-    bandingCatatanIsi:
-      'Cocok bila kamu ingin membangun basis pengetahuan jangka panjang, dokumen bebas bertaut, atau wiki tim yang terstruktur dari nol.',
-    bandingNotulaJudul: 'Notula.',
-    bandingNotulaIsi:
-      'Cocok bila kamu punya tumpukan chat diskusi atau rekaman rapat dan ingin memerasnya menjadi daftar tugas, penanggung jawab, serta tenggat berbukti kutipan tanpa memaksa tamu membuat akun.',
     footerPrivasi: 'Privasi',
     footerDocs: 'Referensi API',
     footerHak: 'Notula · Ruang Kerja Proyek',

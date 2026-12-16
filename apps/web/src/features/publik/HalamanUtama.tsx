@@ -3,8 +3,6 @@ import {
   CalendarBlank,
   ChatCircleText,
   Check,
-  FileAudio,
-  FileText,
   GitMerge,
   Kanban,
   ListBullets,
@@ -12,6 +10,8 @@ import {
 } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import chatHeroSvg from '../../aset/chat-hero.svg';
+import sumberAudioSvg from '../../aset/sumber-audio.svg';
+import sumberTextSvg from '../../aset/sumber-text.svg';
 import { DemoAlurNotula } from '../../components/DemoAlurNotula.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
@@ -105,63 +105,16 @@ export function HalamanUtama() {
             </div>
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <article className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]">
-                      <FileText size={20} />
-                    </span>
-                    <span className="font-mono-notula rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
-                      {TEKS_UI.publik.sumberTeksFormat}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-[var(--text)]">
-                    {TEKS_UI.publik.sumberTeksJudul}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {TEKS_UI.publik.sumberTeksIsi}
-                  </p>
-                </div>
-
-                <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2 text-[var(--text-muted)]">
-                    <span>&ldquo;...dikumpulkan Jumat depan jam 10&rdquo;</span>
-                    <span className="font-mono-notula shrink-0 rounded bg-[var(--highlight)] px-2 py-0.5 font-medium text-[var(--highlight-ink)]">
-                      Jum, 25 Des · 10.00
-                    </span>
-                  </div>
-                </div>
-              </article>
-
-              <article className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]">
-                      <FileAudio size={20} />
-                    </span>
-                    <span className="font-mono-notula rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
-                      {TEKS_UI.publik.sumberSuaraFormat}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-[var(--text)]">
-                    {TEKS_UI.publik.sumberSuaraJudul}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {TEKS_UI.publik.sumberSuaraIsi}
-                  </p>
-                </div>
-
-                <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-notula text-[var(--text-muted)]">
-                      00:08 · Pratinjau Transkrip
-                    </span>
-                    <span className="rounded bg-[var(--success-soft)] px-2 py-0.5 font-medium text-[var(--success)]">
-                      Siap disunting sebelum ekstrak
-                    </span>
-                  </div>
-                </div>
-              </article>
+              <img
+                src={sumberTextSvg}
+                alt="Catatan Teks: kenali pola chat otomatis, lewati pesan sistem, dan ubah tenggat lokal menjadi tanggal pasti"
+                className="w-full"
+              />
+              <img
+                src={sumberAudioSvg}
+                alt="Rekaman Suara: transkrip langsung di perangkatmu dan sunting salah dengar nama sebelum diekstrak"
+                className="w-full"
+              />
             </div>
           </div>
         </section>
@@ -374,75 +327,49 @@ export function HalamanUtama() {
           </div>
         </section>
 
-        {/* 5. Perbandingan yang Sepadan (Apple-to-Apples) + Posisi Produk */}
+        {/* 5. Perbandingan yang Sepadan (Apple-to-Apples) */}
         <section className="border-t border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6">
-            <div>
-              <div className="max-w-2xl">
-                <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-3xl">
-                  {TEKS_UI.publik.tabelBandingJudul}
-                </h2>
-                <p className="mt-2 text-sm text-[var(--text-muted)] sm:text-base">
-                  {TEKS_UI.publik.tabelBandingSubjudul}
-                </p>
-              </div>
-
-              <div className="mt-8 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)]">
-                      <th className="px-4 py-3.5">{TEKS_UI.publik.tabelBandingKolom[0]}</th>
-                      <th className="px-4 py-3.5 text-[var(--text-muted)]">
-                        {TEKS_UI.publik.tabelBandingKolom[1]}
-                      </th>
-                      <th className="px-4 py-3.5 text-[var(--text-muted)]">
-                        {TEKS_UI.publik.tabelBandingKolom[2]}
-                      </th>
-                      <th className="border-l border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 font-display text-base">
-                        Notula<span className="text-[var(--brand-dot)]">.</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
-                    {TEKS_UI.publik.tabelBandingBaris.map((baris) => (
-                      <tr key={baris.aspek} className="align-top">
-                        <th scope="row" className="px-4 py-3.5 font-medium text-[var(--text)]">
-                          {baris.aspek}
-                        </th>
-                        <td className="px-4 py-3.5 text-[var(--text-muted)]">{baris.manual}</td>
-                        <td className="px-4 py-3.5 text-[var(--text-muted)]">{baris.bot}</td>
-                        <td className="border-l border-[var(--border)] bg-[var(--surface-2)]/50 px-4 py-3.5 font-medium text-[var(--text)]">
-                          {baris.notula}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-3xl">
+                {TEKS_UI.publik.tabelBandingJudul}
+              </h2>
+              <p className="mt-2 text-sm text-[var(--text-muted)] sm:text-base">
+                {TEKS_UI.publik.tabelBandingSubjudul}
+              </p>
             </div>
 
-            <div className="border-t border-[var(--border)] pt-12">
-              <h2 className="text-xl font-semibold text-[var(--text)]">
-                {TEKS_UI.publik.bandingJudul}
-              </h2>
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <h3 className="text-base font-semibold text-[var(--text)]">
-                    {TEKS_UI.publik.bandingCatatanJudul}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {TEKS_UI.publik.bandingCatatanIsi}
-                  </p>
-                </article>
-                <article className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-6">
-                  <h3 className="font-display text-lg font-semibold text-[var(--text)]">
-                    Notula<span className="text-[var(--brand-dot)]">.</span>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {TEKS_UI.publik.bandingNotulaIsi}
-                  </p>
-                </article>
-              </div>
+            <div className="mt-8 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)]">
+                    <th className="px-4 py-3.5">{TEKS_UI.publik.tabelBandingKolom[0]}</th>
+                    <th className="px-4 py-3.5 text-[var(--text-muted)]">
+                      {TEKS_UI.publik.tabelBandingKolom[1]}
+                    </th>
+                    <th className="px-4 py-3.5 text-[var(--text-muted)]">
+                      {TEKS_UI.publik.tabelBandingKolom[2]}
+                    </th>
+                    <th className="border-l border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 font-display text-base">
+                      Notula<span className="text-[var(--brand-dot)]">.</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {TEKS_UI.publik.tabelBandingBaris.map((baris) => (
+                    <tr key={baris.aspek} className="align-top">
+                      <th scope="row" className="px-4 py-3.5 font-medium text-[var(--text)]">
+                        {baris.aspek}
+                      </th>
+                      <td className="px-4 py-3.5 text-[var(--text-muted)]">{baris.manual}</td>
+                      <td className="px-4 py-3.5 text-[var(--text-muted)]">{baris.bot}</td>
+                      <td className="border-l border-[var(--border)] bg-[var(--surface-2)]/50 px-4 py-3.5 font-medium text-[var(--text)]">
+                        {baris.notula}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>

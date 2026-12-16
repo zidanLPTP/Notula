@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" role="img" aria-labelledby="judul-catatan-teks desk-catatan-teks">
+  <title id="judul-catatan-teks">Kartu Fitur Catatan Teks Notula</title>
+  <desc id="desk-catatan-teks">Ilustrasi bergaya kartun kartu Catatan Teks dengan kucing putih chibi bertelinga kanan hitam yang berlari ke arah kiri di bagian atas kartu.</desc>
+
+  <defs>
+    <style>
+      .teks-sans { font-family: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .teks-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  
+  <g stroke="#191918" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M14 78 L6 73 M12 90 L4 92" />
+    <path d="M584 282 L592 277 M586 294 L594 296" />
+  </g>
+
+  
+  <g transform="translate(412, 4)">
+    
+    <g stroke="#191918" stroke-width="2" stroke-linecap="round">
+      <line x1="92" y1="20" x2="108" y2="20" />
+      <line x1="95" y1="28" x2="114" y2="28" />
+      <line x1="90" y1="36" x2="104" y2="36" />
+    </g>
+    <circle cx="87" cy="44" r="2.2" fill="#FFFFFF" stroke="#191918" stroke-width="1.6" />
+    <circle cx="94" cy="42" r="1.5" fill="#FFFFFF" stroke="#191918" stroke-width="1.5" />
+
+    
+    <path d="M69 29 Q84 26 85 15 Q85 9 79 10 Q75 11 76 16 Q77 21 67 24 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.1" stroke-linejoin="round" />
+
+    
+    <path d="M64 37 Q76 42 81 45 Q84 44 82 40 Q77 35 68 32 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.1" stroke-linejoin="round" />
+    <path d="M57 39 Q68 45 73 48 Q76 47 74 43 Q69 38 61 35 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.1" stroke-linejoin="round" />
+
+    
+    <path d="M38 25 Q55 21 71 28 Q75 37 64 41 Q44 42 36 35 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.3" stroke-linejoin="round" />
+
+    
+    <path d="M44 36 Q35 42 34 46 Q35 49 40 48 Q45 45 49 39 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.1" stroke-linejoin="round" />
+    <path d="M37 33 Q25 36 22 41 Q21 45 26 45 Q32 44 40 38 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.1" stroke-linejoin="round" />
+
+    
+    <path d="M14 14 L13 2 L24 11 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" stroke-linejoin="round" />
+    
+    <path d="M32 11 L43 2 L42 14 Z" fill="#191918" stroke="#191918" stroke-width="2.2" stroke-linejoin="round" />
+
+    
+    <path d="M11 23 Q11 11 28 11 Q45 11 45 23 Q45 33 28 33 Q11 33 11 23 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.3" />
+
+    
+    <ellipse cx="15.5" cy="25" rx="2.6" ry="1.5" fill="#FDECEC" />
+    <ellipse cx="38.5" cy="25" rx="2.6" ry="1.5" fill="#FDECEC" />
+
+    
+    <circle cx="20" cy="21" r="2.7" fill="#191918" />
+    <circle cx="19.2" cy="20.1" r="0.9" fill="#FFFFFF" />
+    <circle cx="34" cy="21" r="2.7" fill="#191918" />
+    <circle cx="33.2" cy="20.1" r="0.9" fill="#FFFFFF" />
+
+    
+    <path d="M25.5 24.5 L28.5 24.5 L27 26.5 Z" fill="#191918" />
+    <path d="M23.5 27.5 Q25.2 29.5 27 27.5 Q28.8 29.5 30.5 27.5" fill="none" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+
+    
+    <path d="M6 21 L12 22 M5 25 L12 25 M44 22 L50 21 M44 25 L51 25" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  
+  <rect x="27" y="61" width="556" height="268" rx="18" fill="#191918" />
+
+  
+  <rect x="20" y="54" width="556" height="268" rx="18" fill="#FFFFFF" stroke="#191918" stroke-width="2.4" />
+
+  
+  <g transform="translate(44, 72)">
+    <rect x="0" y="0" width="40" height="40" rx="10" fill="#F7F7F5" stroke="#191918" stroke-width="2" />
+    <path d="M12 10 C12 9 13 8 14 8 L22 8 L28 14 L28 30 C28 31 27 32 26 32 L14 32 C13 32 12 31 12 30 Z" fill="#FFFFFF" stroke="#191918" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M22 8 L22 14 L28 14" fill="none" stroke="#191918" stroke-width="1.8" stroke-linejoin="round" />
+    <line x1="15.5" y1="20" x2="24.5" y2="20" stroke="#191918" stroke-width="1.7" stroke-linecap="round" />
+    <line x1="15.5" y1="25" x2="21.5" y2="25" stroke="#191918" stroke-width="1.7" stroke-linecap="round" />
+  </g>
+
+  <rect x="296" y="76" width="256" height="32" rx="16" fill="#F7F7F5" stroke="#191918" stroke-width="1.8" />
+  <text x="424" y="96" text-anchor="middle" class="teks-mono" font-size="12.5" font-weight="500" fill="#63635E">.txt · .srt · .vtt · tempel chat</text>
+
+  
+  <text x="44" y="146" class="teks-sans" font-size="22" font-weight="700" fill="#191918">Catatan Teks</text>
+  <text x="44" y="176" class="teks-sans" font-size="15" fill="#63635E">Kenali pola chat otomatis, lewati pesan sistem, dan ubah</text>
+  <text x="44" y="200" class="teks-sans" font-size="15" fill="#63635E">tenggat lokal seperti "Jumat depan" atau "lusa" jadi tanggal pasti.</text>
+
+  
+  <rect x="44" y="226" width="508" height="72" rx="12" fill="#F7F7F5" stroke="#191918" stroke-width="2" />
+  <text x="60" y="267" class="teks-mono" font-size="13.5" fill="#63635E">"...dikumpulkan Jumat depan jam 10"</text>
+
+  
+  <path d="M342 262 L358 262 M353 257 L359 262 L353 267" fill="none" stroke="#191918" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <rect x="371" y="247" width="166" height="36" rx="8" fill="#FDE047" />
+  <rect x="368" y="244" width="166" height="36" rx="8" fill="#FEF08A" stroke="#191918" stroke-width="2" />
+  <text x="451" y="266" text-anchor="middle" class="teks-mono" font-size="12.5" font-weight="700" fill="#191918">Jum, 25 Des · 10.00</text>
+</svg>
