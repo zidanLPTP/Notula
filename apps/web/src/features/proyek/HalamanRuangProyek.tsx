@@ -1,9 +1,11 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowRight, FileAudio, FileText, Plus } from '@phosphor-icons/react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { KategoriProyek } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { PenandaProyek } from '../../components/PenandaProyek.js';
 import { useArsipkanProyek, useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
+import { useDaftarSumber } from '../../hooks/useSumber.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanRuangProyek() {
@@ -11,6 +13,7 @@ export function HalamanRuangProyek() {
   const navigasi = useNavigate();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek, isLoading, isError } = useDetailProyek(id);
+  const { data: daftarSumber = [], isLoading: memuatSumber } = useDaftarSumber(id);
   const arsipkanProyek = useArsipkanProyek();
 
   if (isLoading) {
@@ -55,16 +58,26 @@ export function HalamanRuangProyek() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={async () => {
-              await arsipkanProyek.mutateAsync(proyek.id);
-              navigasi('/dashboard', { replace: true });
-            }}
-            className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
-          >
-            {TEKS_UI.beranda.arsipkan}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`/projects/${proyek.id}/sources/new`}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+            >
+              <Plus size={16} />
+              <span>{TEKS_UI.ruangProyek.tambahSumber.replace('+ ', '')}</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await arsipkanProyek.mutateAsync(proyek.id);
+                navigasi('/dashboard', { replace: true });
+              }}
+              className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+            >
+              {TEKS_UI.beranda.arsipkan}
+            </button>
+          </div>
         </header>
 
         <dl className="grid gap-4 sm:grid-cols-2">
@@ -84,14 +97,76 @@ export function HalamanRuangProyek() {
           </div>
         </dl>
 
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-          <AnimasiLottie jenis="catatan" label={TEKS_UI.ruangProyek.kotakAwalJudul} ukuran={80} />
-          <h2 className="mt-3 text-base font-semibold text-[var(--text)]">
-            {TEKS_UI.ruangProyek.kotakAwalJudul}
-          </h2>
-          <p className="mx-auto mt-2 max-w-[54ch] text-sm leading-relaxed text-[var(--text-muted)]">
-            {TEKS_UI.ruangProyek.kotakAwalIsi}
-          </p>
+        <section aria-labelledby="judul-daftar-sumber" className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 id="judul-daftar-sumber" className="text-base font-semibold text-[var(--text)]">
+              {TEKS_UI.ruangProyek.daftarSumberJudul}
+            </h2>
+          </div>
+
+          {memuatSumber ? (
+            <div className="h-28 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]" />
+          ) : daftarSumber.length === 0 ? (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+              <AnimasiLottie
+                jenis="catatan"
+                label={TEKS_UI.ruangProyek.sumberKosongJudul}
+                ukuran={80}
+              />
+              <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
+                {TEKS_UI.ruangProyek.sumberKosongJudul}
+              </h3>
+              <p className="mx-auto mt-2 max-w-[54ch] text-sm leading-relaxed text-[var(--text-muted)]">
+                {TEKS_UI.ruangProyek.sumberKosongIsi}
+              </p>
+              <Link
+                to={`/projects/${proyek.id}/sources/new`}
+                className="mt-5 inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+              >
+                <Plus size={16} />
+                <span>{TEKS_UI.ruangProyek.tambahSumber.replace('+ ', '')}</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {daftarSumber.map((sumber) => (
+                <Link
+                  key={sumber.id}
+                  to={`/projects/${proyek.id}/sources/${sumber.id}`}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 hover:bg-[var(--surface-hover)]"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="mt-0.5 rounded-lg bg-[var(--surface-2)] p-2 text-[var(--text)]">
+                      {sumber.type === 'audio' ? <FileAudio size={18} /> : <FileText size={18} />}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-[var(--text)]">
+                        {sumber.title}
+                      </h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                        <span>
+                          {sumber.type === 'audio'
+                            ? TEKS_UI.ruangProyek.jenisAudio
+                            : TEKS_UI.ruangProyek.jenisTeks}
+                        </span>
+                        <span>·</span>
+                        <span>{TEKS_UI.sumber.labelFormat[sumber.meta.detected_format]}</span>
+                        <span>·</span>
+                        <span className="font-mono-notula">
+                          {sumber.segment_count ?? 0} {TEKS_UI.ruangProyek.jumlahBarisSatuan}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text)]">
+                    <span>{TEKS_UI.ruangProyek.bukaDetailSumber}</span>
+                    <ArrowRight size={14} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </KerangkaSidebar>

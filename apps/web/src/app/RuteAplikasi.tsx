@@ -6,6 +6,8 @@ import { HalamanBeranda } from '../features/beranda/HalamanBeranda.js';
 import { HalamanBuatProyek } from '../features/onboarding/HalamanBuatProyek.js';
 import { HalamanPengaturan } from '../features/pengaturan/HalamanPengaturan.js';
 import { HalamanRuangProyek } from '../features/proyek/HalamanRuangProyek.js';
+import { HalamanDetailSumber } from '../features/sumber/HalamanDetailSumber.js';
+import { HalamanTambahSumber } from '../features/sumber/HalamanTambahSumber.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
 import { HalamanTidakDitemukan } from '../features/publik/HalamanTidakDitemukan.js';
 import { HalamanUtama } from '../features/publik/HalamanUtama.js';
@@ -85,6 +87,22 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanRuangProyek />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/sources/new"
+          element={
+            <RuteTerlindungi>
+              <HalamanTambahSumber />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/sources/:sourceId"
+          element={
+            <RuteTerlindungi>
+              <HalamanDetailSumber />
             </RuteTerlindungi>
           }
         />

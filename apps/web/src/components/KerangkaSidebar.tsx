@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FolderSimple, Gear, House, SignOut, Users } from '@phosphor-icons/react';
+import { FolderSimple, Gear, House, PlusCircle, SignOut, Users } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ProyekDto } from '@notula/shared';
 import { useKeluar } from '../hooks/useSesi.js';
@@ -75,10 +75,25 @@ export function KerangkaSidebar({
               <nav aria-label="Menu proyek" className="space-y-1 pt-1">
                 <Link
                   to={`/projects/${proyekAktif.id}`}
-                  className="flex min-h-[38px] items-center gap-2 rounded-lg bg-[var(--surface-active)] px-3 text-sm font-medium text-[var(--text)]"
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
                 >
                   <FolderSimple size={17} />
-                  <span>Ringkasan Proyek</span>
+                  <span>{TEKS_UI.ruangProyek.menuRingkasan}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/sources/new`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/sources/new`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <PlusCircle size={17} />
+                  <span>{TEKS_UI.ruangProyek.tambahSumber.replace('+ ', '')}</span>
                 </Link>
               </nav>
             </div>
