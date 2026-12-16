@@ -17,6 +17,7 @@ import {
   HalamanPengaturanProyek,
 } from '../features/proyek/HalamanPlaceholderProyek.js';
 import { HalamanRuangProyek } from '../features/proyek/HalamanRuangProyek.js';
+import { HalamanTanyaProyek } from '../features/proyek/HalamanTanyaProyek.js';
 import { HalamanDetailSumber } from '../features/sumber/HalamanDetailSumber.js';
 import { HalamanTambahSumber } from '../features/sumber/HalamanTambahSumber.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
@@ -163,6 +164,14 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanKalenderProyekPlaceholder />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/ask"
+          element={
+            <RuteTerlindungi>
+              <HalamanTanyaProyek />
             </RuteTerlindungi>
           }
         />

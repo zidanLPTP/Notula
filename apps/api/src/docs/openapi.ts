@@ -34,6 +34,8 @@ import {
   skemaSuntingProfil,
   skemaSuntingProyek,
   skemaSuntingShareLink,
+  skemaTanyaProyekInput,
+  skemaTanyaProyekRespon,
 } from '@notula/shared';
 import { z } from 'zod';
 
@@ -863,6 +865,34 @@ export function buatSpesifikasiOpenApi() {
       401: responGalat[401],
       403: responGalat[403],
       413: responGalat[400],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/projects/{projectId}/ask',
+    tags: ['Proyek'],
+    summary: 'Tanya jawab konteks proyek berdasarkan segmen terindeks beserta sitasi bukti',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ projectId: z.string() }),
+      body: {
+        content: {
+          'application/json': { schema: skemaTanyaProyekInput },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description: 'Ringkasan jawaban dan daftar sitasi segmen terkait',
+        content: {
+          'application/json': { schema: skemaTanyaProyekRespon },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: { description: 'Proyek tidak ditemukan' },
     },
   });
 

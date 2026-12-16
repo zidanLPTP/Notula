@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   CalendarBlank,
+  ChatCircleText,
   CheckSquareOffset,
   FolderSimple,
   Gear,
@@ -195,6 +196,17 @@ export function KerangkaSidebar({
                 >
                   <CalendarBlank size={17} />
                   <span>{TEKS_UI.ruangProyek.menuKalender}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/ask`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/ask`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <ChatCircleText size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuTanyaProyek}</span>
                 </Link>
                 <Link
                   to={`/projects/${proyekAktif.id}/sources/new`}

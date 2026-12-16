@@ -113,6 +113,7 @@ export const TEKS_UI = {
     menuMejaKoreksi: 'Meja Koreksi',
     menuPapanTugas: 'Papan Tugas',
     menuKalender: 'Kalender Proyek',
+    menuTanyaProyek: 'Tanya Proyek',
     menuDaftar: 'Daftar',
     menuPengaturanProyek: 'Pengaturan Proyek',
     tambahSumber: '+ Tambah Sumber',
@@ -442,5 +443,23 @@ export const TEKS_UI = {
     konfirmasiJudul: 'Yakin ingin menghapus akun secara permanen?',
     konfirmasiIsi: 'Tindakan ini tidak dapat dibatalkan dan seluruh data proyekmu akan dihapus.',
     konfirmasiYa: 'Ya, hapus akun saya',
+  },
+  tanyaProyek: {
+    judul: 'Tanya Proyek',
+    subjudul:
+      'Ajukan pertanyaan seputar diskusi proyek ini untuk menemukan jawaban lengkap dengan kutipan sumbernya.',
+    placeholderPertanyaan: 'Mis. Kapan jadwal pengumpulan revisi laporan atau siapa yang bertugas?',
+    tombolCari: 'Cari Jawaban',
+    sedangMencari: 'Mencari di catatan proyek...',
+    judulRingkasan: 'Ringkasan dari catatan proyek',
+    judulKutipan: 'Bukti segmen terkait',
+    labelSumber: 'Lihat sumber',
+    kosongJudul: 'Belum ada pertanyaan diajukan',
+    kosongIsi: 'Ketik pertanyaan di atas untuk menelusuri seluruh catatan dan transkrip proyek ini.',
+    contohPertanyaan: [
+      'Siapa yang bertugas mengirim laporan?',
+      'Kapan batas waktu pengumpulan?',
+      'Apa keputusan terakhir rapat?',
+    ],
   },
 } as const;

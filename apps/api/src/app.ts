@@ -42,12 +42,18 @@ import { ProyekService } from './modul/proyek/proyek.service.js';
 import { buatRouterProyek } from './modul/proyek/proyek.routes.js';
 import { SttService, type FungsiFetchStt } from './modul/stt/stt.service.js';
 import { buatRouterStt } from './modul/stt/stt.routes.js';
+import { BudgetLlmRepository } from './llm/budget.js';
+import type { FetchLlmFn } from './llm/adapter.js';
+import { TanyaRepository } from './modul/tanya/tanya.repository.js';
+import { TanyaService } from './modul/tanya/tanya.service.js';
+import { buatRouterTanya } from './modul/tanya/tanya.routes.js';
 import { SumberRepository } from './modul/sumber/sumber.repository.js';
 import { SumberService } from './modul/sumber/sumber.service.js';
 import { buatRouterSumber } from './modul/sumber/sumber.routes.js';
 
 export interface OpsiAplikasi {
   fetchStt?: FungsiFetchStt;
+  fetchLlm?: FetchLlmFn;
 }
 
 export function buatAplikasi(
@@ -120,6 +126,9 @@ export function buatAplikasi(
   const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.sqlite);
   const pengaturanRepo = new PengaturanRepository(koneksiDb.db);
   const sttService = new SttService(pengaturanRepo, env, opsi.fetchStt);
+  const budgetRepo = new BudgetLlmRepository(koneksiDb.db);
+  const tanyaRepo = new TanyaRepository(koneksiDb.db, koneksiDb.sqlite);
+  const tanyaService = new TanyaService(tanyaRepo, pengaturanRepo, budgetRepo, env, opsi.fetchLlm);
 
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
@@ -176,6 +185,7 @@ export function buatAplikasi(
     }),
   );
   routerV1.use(buatRouterStt(sttService, wajibAuth, rateLimiterSumber, env.UPLOAD_MAX_AUDIO_MB));
+  routerV1.use(buatRouterTanya({ service: tanyaService, wajibAuth, rateLimiterSumber }));
 
   app.use('/api/v1', routerV1);
 

@@ -7,3 +7,4 @@ export * from './kontrak-sumber.js';
 export * from './kontrak-item.js';
 export * from './kontrak-berbagi.js';
 export * from './kontrak-pemeriksaan.js';
+export * from './kontrak-tanya.js';
