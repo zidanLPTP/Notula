@@ -40,11 +40,21 @@ import { buatRouterProposal } from './modul/proposal/proposal.routes.js';
 import { ProyekRepository } from './modul/proyek/proyek.repository.js';
 import { ProyekService } from './modul/proyek/proyek.service.js';
 import { buatRouterProyek } from './modul/proyek/proyek.routes.js';
+import { SttService, type FungsiFetchStt } from './modul/stt/stt.service.js';
+import { buatRouterStt } from './modul/stt/stt.routes.js';
 import { SumberRepository } from './modul/sumber/sumber.repository.js';
 import { SumberService } from './modul/sumber/sumber.service.js';
 import { buatRouterSumber } from './modul/sumber/sumber.routes.js';
 
-export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
+export interface OpsiAplikasi {
+  fetchStt?: FungsiFetchStt;
+}
+
+export function buatAplikasi(
+  koneksiDb: KoneksiBasisData,
+  env: KonfigurasiEnv,
+  opsi: OpsiAplikasi = {},
+) {
   const app = express();
   const pencatat = buatLogger(env.LOG_LEVEL);
   const isProduksi = env.NODE_ENV === 'production';
@@ -109,6 +119,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
 
   const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.sqlite);
   const pengaturanRepo = new PengaturanRepository(koneksiDb.db);
+  const sttService = new SttService(pengaturanRepo, env, opsi.fetchStt);
 
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
@@ -164,6 +175,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
       wajibAuth,
     }),
   );
+  routerV1.use(buatRouterStt(sttService, wajibAuth, rateLimiterSumber, env.UPLOAD_MAX_AUDIO_MB));
 
   app.use('/api/v1', routerV1);
 

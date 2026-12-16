@@ -1,0 +1,136 @@
+[
+  {
+    "id": "wer-audio-01",
+    "judul": "Rapat Koordinasi Panitia Seminar",
+    "anchor": "2026-12-14T09:00:00.000Z",
+    "has_speakers": false,
+    "single_speaker_owner": false,
+    "people": [
+      { "id": "p-rina", "display_name": "Rina", "aliases": ["rin"] },
+      { "id": "p-budi", "display_name": "Budi", "aliases": [] }
+    ],
+    "referensi_verbatim": "Rina tolong kirim rundown acara ke panitia besok jam 10 pagi. Budi cek ketersediaan proyektor ruang aula sebelum Kamis. Sepakat tema seminar kita pakai judul Transformasi Digital Kampus.",
+    "transkrip_mentah_stt": "Rino tolong kirim randown acara ke panitia besuk jam sepuluh pagi. Budi cek ketersediaan proyektor ruang aula sebelum kami. Sepakat tema seminar kita pakai judul Transformasi Digital Kampus.",
+    "transkrip_sunting_manusia": "Rina tolong kirim rundown acara ke panitia besok jam 10 pagi. Budi cek ketersediaan proyektor ruang aula sebelum Kamis. Sepakat tema seminar kita pakai judul Transformasi Digital Kampus.",
+    "items": [
+      {
+        "kind": "task",
+        "evidence_segments": [0],
+        "title": "Kirim rundown acara ke panitia",
+        "assignee": "Rina",
+        "due": "2026-12-15T10:00:00+07:00",
+        "due_precision": "datetime"
+      },
+      {
+        "kind": "task",
+        "evidence_segments": [1],
+        "title": "Cek ketersediaan proyektor ruang aula",
+        "assignee": "Budi",
+        "due": "2026-12-17T23:59:00+07:00",
+        "due_precision": "date"
+      },
+      {
+        "kind": "decision",
+        "evidence_segments": [2],
+        "title": "Tema seminar memakai judul Transformasi Digital Kampus",
+        "assignee": null,
+        "due": null,
+        "due_precision": "none"
+      }
+    ]
+  },
+  {
+    "id": "wer-audio-02",
+    "judul": "Bimbingan Proyek Perangkat Lunak",
+    "anchor": "2026-12-14T13:00:00.000Z",
+    "has_speakers": false,
+    "single_speaker_owner": false,
+    "people": [
+      { "id": "p-dina", "display_name": "Dina", "aliases": [] },
+      { "id": "p-tono", "display_name": "Tono", "aliases": [] }
+    ],
+    "referensi_verbatim": "Dina rapikan diagram arsitektur sebelum Jumat. Tono uji skrip cadangan basis data hari Rabu. Apakah dokumen privasi sudah ditinjau ulang?",
+    "transkrip_mentah_stt": "Tina rapikan diagram arsitektur sebelum jumah. Tono uji skrip cadangan basis data hari rabu. Apakah dokumen privasi sudah ditinjau ulang?",
+    "transkrip_sunting_manusia": "Dina rapikan diagram arsitektur sebelum Jumat. Tono uji skrip cadangan basis data hari Rabu. Apakah dokumen privasi sudah ditinjau ulang?",
+    "items": [
+      {
+        "kind": "task",
+        "evidence_segments": [0],
+        "title": "Rapikan diagram arsitektur",
+        "assignee": "Dina",
+        "due": "2026-12-18T23:59:00+07:00",
+        "due_precision": "date"
+      },
+      {
+        "kind": "task",
+        "evidence_segments": [1],
+        "title": "Uji skrip cadangan basis data",
+        "assignee": "Tono",
+        "due": "2026-12-16T23:59:00+07:00",
+        "due_precision": "date"
+      },
+      {
+        "kind": "question",
+        "evidence_segments": [2],
+        "title": "Apakah dokumen privasi sudah ditinjau ulang?",
+        "assignee": null,
+        "due": null,
+        "due_precision": "none"
+      }
+    ]
+  },
+  {
+    "id": "wer-audio-03",
+    "judul": "Rekap Singkat Logistik Acara",
+    "anchor": "2026-12-14T15:00:00.000Z",
+    "has_speakers": true,
+    "single_speaker_owner": false,
+    "people": [
+      { "id": "p-sari", "display_name": "Sari", "aliases": [] },
+      { "id": "p-andi", "display_name": "Andi", "aliases": [] }
+    ],
+    "referensi_verbatim": "Sari: Tolong Andi pesan spanduk ukuran tiga meter besok.\nAndi: Siap, aku urus pemesanan spanduk besok siang.",
+    "transkrip_mentah_stt": "Sari: Tolong Sandi pesan spanduk ukuran tiga meter besuk.\nAndi: Siap, aku urus pemesanan spanduk besuk siang.",
+    "transkrip_sunting_manusia": "Sari: Tolong Andi pesan spanduk ukuran tiga meter besok.\nAndi: Siap, aku urus pemesanan spanduk besok siang.",
+    "items": [
+      {
+        "kind": "task",
+        "evidence_segments": [0],
+        "title": "Pesan spanduk ukuran tiga meter",
+        "assignee": "Andi",
+        "due": "2026-12-15T23:59:00+07:00",
+        "due_precision": "date"
+      }
+    ]
+  },
+  {
+    "id": "wer-audio-04",
+    "judul": "Catatan Suara Pribadi Penyusunan Laporan",
+    "anchor": "2026-12-14T19:00:00.000Z",
+    "has_speakers": false,
+    "single_speaker_owner": true,
+    "owner_name": "Zidan",
+    "people": [{ "id": "p-zidan", "display_name": "Zidan", "aliases": [] }],
+    "referensi_verbatim": "Aku harus selesaikan bab empat laporan KP sebelum Senin depan. Catatan: jangan lupa lampirkan hasil evaluasi uji beku.",
+    "transkrip_mentah_stt": "Aku harus selesaikan bab empat laporan kape sebelum senen depan. Catatan: jangan lupa lampirkan hasil evaluasi uji beku.",
+    "transkrip_sunting_manusia": "Aku harus selesaikan bab empat laporan KP sebelum Senin depan. Catatan: jangan lupa lampirkan hasil evaluasi uji beku.",
+    "items": [
+      {
+        "kind": "task",
+        "evidence_segments": [0],
+        "title": "Selesaikan bab empat laporan KP",
+        "assignee": "Zidan",
+        "due": "2026-12-21T23:59:00+07:00",
+        "due_precision": "date"
+      },
+      {
+        "kind": "note",
+        "evidence_segments": [1],
+        "title": "Jangan lupa lampirkan hasil evaluasi uji beku",
+        "assignee": null,
+        "due": null,
+        "due_precision": "none"
+      }
+    ]
+  }
+]

@@ -33,7 +33,7 @@ const METODE_MUTASI = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 
 export async function panggilApi<T>(
   path: string,
-  opsi: { method?: string; body?: unknown } = {},
+  opsi: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const metode = (opsi.method ?? 'GET').toUpperCase();
   const headers: Record<string, string> = {};
@@ -52,6 +52,7 @@ export async function panggilApi<T>(
       method: metode,
       credentials: 'include',
       headers,
+      ...(opsi.signal ? { signal: opsi.signal } : {}),
       ...(opsi.body !== undefined ? { body: JSON.stringify(opsi.body) } : {}),
     });
 

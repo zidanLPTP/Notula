@@ -20,6 +20,14 @@ export class PengaturanRepository {
     this.budgetRepo = new BudgetLlmRepository(db);
   }
 
+  ambilPengaturanMentah(workspaceId: string) {
+    return this.db
+      .select()
+      .from(aiSettings)
+      .where(eq(aiSettings.workspace_id, workspaceId))
+      .get();
+  }
+
   ambilPengaturan(workspaceId: string): PengaturanPemeriksaanDto {
     const row = this.db
       .select()

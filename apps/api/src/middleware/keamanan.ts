@@ -20,9 +20,12 @@ export function pasangMiddlewareKeamanan(app: Express, env: KonfigurasiEnv): voi
     }),
   );
 
-  // Header keamanan global dengan CSP ketat untuk aplikasi utama.
+  // Header keamanan global dengan CSP ketat dan COOP/COEP untuk SharedArrayBuffer Web Worker.
   const helmAplikasi = helmet({
     referrerPolicy: { policy: 'no-referrer' },
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    crossOriginEmbedderPolicy: { policy: 'require-corp' },
+    crossOriginResourcePolicy: { policy: 'same-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -31,15 +34,19 @@ export function pasangMiddlewareKeamanan(app: Express, env: KonfigurasiEnv): voi
         imgSrc: ["'self'", 'data:'],
         fontSrc: ["'self'"],
         connectSrc: ["'self'"],
+        workerSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
       },
     },
   });
 
-  // Pengecualian CSP khusus halaman referensi API agar bundel UI Scalar dapat dimuat.
+  // Pengecualian CSP & COEP khusus halaman referensi API agar bundel UI Scalar dapat dimuat.
   const helmDocsApi = helmet({
     referrerPolicy: { policy: 'no-referrer' },
+    crossOriginOpenerPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: false,
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],

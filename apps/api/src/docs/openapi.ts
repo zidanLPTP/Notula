@@ -27,6 +27,7 @@ import {
   skemaShareLink,
   skemaSimpanPengaturanPemeriksaan,
   skemaStatistikKuota,
+  skemaSttTranskripsiInput,
   skemaSumber,
   skemaSuntingItem,
   skemaSuntingOrang,
@@ -835,6 +836,33 @@ export function buatSpesifikasiOpenApi() {
       204: { description: 'Akun dan seluruh data berhasil dihapus' },
       401: responGalat[401],
       403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/stt/transcribe',
+    tags: ['Sumber'],
+    summary: 'Transkripsi rekaman audio melalui layanan STT eksternal berdiarisasi',
+    security: [{ cookieSesi: [] }],
+    request: {
+      body: {
+        content: {
+          'application/json': { schema: skemaSttTranskripsiInput },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description: 'Hasil transkrip terstruktur beserta penanda has_speakers',
+        content: {
+          'application/json': { schema: z.record(z.string(), z.unknown()) },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      413: responGalat[400],
     },
   });
 

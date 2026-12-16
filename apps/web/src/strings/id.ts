@@ -162,6 +162,12 @@ export const TEKS_UI = {
     labelUnggahAudio: 'Pilih rekaman suara (.mp3, .wav, .m4a, .ogg, .webm · maks. 25 MB)',
     labelUnggahSubtitelAudio: 'Atau muat berkas transkrip (.srt, .vtt)',
     labelCatatanPribadi: 'Catatan suara pribadi (1 pembicara)',
+    modeTranskripsiLabel: 'Cara mengubah suara menjadi teks',
+    modePerangkat: 'Proses di perangkatmu (bawaan)',
+    modePerangkatKet: 'Rekaman diolah langsung di peramban dan disimpan sementara untuk mempercepat pemuatan berikutnya.',
+    modeEksternal: 'Layanan transkripsi eksternal',
+    modeEksternalKet: 'Mengirim rekaman lewat server dengan pemisah pembicara bila tersedia di pengaturan.',
+    batalkanTranskripsi: 'Batalkan',
     petunjukCatatanPribadi:
       'Aktifkan jika rekaman ini hanya suaramu sendiri sehingga kata "aku/saya" merujuk ke akunmu.',
     progresCekBerkas: 'Memeriksa ukuran dan jenis berkas rekaman…',

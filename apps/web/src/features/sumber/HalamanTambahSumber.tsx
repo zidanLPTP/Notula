@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { FileAudio, FileText, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -13,7 +13,9 @@ import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
 import { useBuatSumber } from '../../hooks/useSumber.js';
 import { GalatApi } from '../../lib/klien-api.js';
+import { adapterSttEksternal } from '../../lib/stt-eksternal.js';
 import { adapterSttBawaan } from '../../lib/stt-mock.js';
+import { adapterSttPerangkat } from '../../lib/stt-whisper-wasm.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 type TabModalitas = 'text' | 'audio';
@@ -41,6 +43,7 @@ export function HalamanTambahSumber() {
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
 
   // State tab Audio & Pratinjau Transkrip
+  const [modeTranskripsi, setModeTranskripsi] = useState<'perangkat' | 'eksternal'>('perangkat');
   const [catatanPribadi, setCatatanPribadi] = useState(false);
   const [sedangTranskripsi, setSedangTranskripsi] = useState(false);
   const [persenProgres, setPersenProgres] = useState(0);
@@ -48,6 +51,13 @@ export function HalamanTambahSumber() {
   const [pratinjauTranskrip, setPratinjauTranskrip] = useState<string | null>(null);
   const [pratinjauAdaPembicara, setPratinjauAdaPembicara] = useState(false);
   const [metaAudio, setMetaAudio] = useState<MetaAudioMasukan | undefined>(undefined);
+  const pembatalRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      pembatalRef.current?.abort();
+    };
+  }, []);
 
   const bacaBerkasTeks = async (e: ChangeEvent<HTMLInputElement>) => {
     setGalatLokal(null);
@@ -77,13 +87,21 @@ export function HalamanTambahSumber() {
     const berkas = e.target.files?.[0];
     if (!berkas) return;
 
+    pembatalRef.current?.abort();
+    const controller = new AbortController();
+    pembatalRef.current = controller;
+
     setSedangTranskripsi(true);
     setPersenProgres(10);
     setTeksProgres(TEKS_UI.sumber.progresCekBerkas);
 
+    const adapterAktif =
+      modeTranskripsi === 'eksternal' ? adapterSttEksternal : adapterSttPerangkat;
+
     try {
-      const hasil = await adapterSttBawaan.transkripsiAudio(berkas, {
+      const hasil = await adapterAktif.transkripsiAudio(berkas, {
         bahasa: 'id',
+        signal: controller.signal,
         onProgress: (persen, ket) => {
           setPersenProgres(persen);
           setTeksProgres(ket);
@@ -97,7 +115,7 @@ export function HalamanTambahSumber() {
         size_bytes: berkas.size,
         ...(ekstensiCocok ? { extension: ekstensiCocok } : {}),
         duration_ms: hasil.duration_ms ?? null,
-        adapter: adapterSttBawaan.nama,
+        adapter: adapterAktif.nama,
       });
       setPratinjauTranskrip(hasil.raw_text);
       setPratinjauAdaPembicara(hasil.has_speakers);
@@ -105,8 +123,15 @@ export function HalamanTambahSumber() {
         setJudul(berkas.name.replace(/\.[^.]+$/, ''));
       }
     } catch (err) {
-      setGalatLokal(err instanceof Error ? err.message : 'Gagal memproses berkas rekaman.');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setGalatLokal('Proses transkripsi dibatalkan.');
+      } else {
+        setGalatLokal(err instanceof Error ? err.message : 'Gagal memproses berkas rekaman.');
+      }
     } finally {
+      if (pembatalRef.current === controller) {
+        pembatalRef.current = null;
+      }
       setSedangTranskripsi(false);
     }
   };
@@ -405,6 +430,46 @@ export function HalamanTambahSumber() {
                 </div>
               </div>
 
+              <div className="space-y-2">
+                <span className="block text-sm font-medium text-[var(--text)]">
+                  {TEKS_UI.sumber.modeTranskripsiLabel}
+                </span>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setModeTranskripsi('perangkat')}
+                    className={`rounded-lg border p-3 text-left transition ${
+                      modeTranskripsi === 'perangkat'
+                        ? 'border-[var(--action)] bg-[var(--surface-active)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
+                    }`}
+                  >
+                    <span className="block text-sm font-medium text-[var(--text)]">
+                      {TEKS_UI.sumber.modePerangkat}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                      {TEKS_UI.sumber.modePerangkatKet}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModeTranskripsi('eksternal')}
+                    className={`rounded-lg border p-3 text-left transition ${
+                      modeTranskripsi === 'eksternal'
+                        ? 'border-[var(--action)] bg-[var(--surface-active)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
+                    }`}
+                  >
+                    <span className="block text-sm font-medium text-[var(--text)]">
+                      {TEKS_UI.sumber.modeEksternal}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                      {TEKS_UI.sumber.modeEksternalKet}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               <label className="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-sm">
                 <input
                   type="checkbox"
@@ -432,6 +497,13 @@ export function HalamanTambahSumber() {
                       style={{ width: `${persenProgres}%` }}
                     />
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => pembatalRef.current?.abort()}
+                    className="mt-4 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                  >
+                    {TEKS_UI.sumber.batalkanTranskripsi}
+                  </button>
                 </div>
               ) : pratinjauTranskrip === null ? (
                 <div className="grid gap-3 sm:grid-cols-2">

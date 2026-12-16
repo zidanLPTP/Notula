@@ -40,3 +40,4 @@ export * from './klasifier/latih.js';
 export * from './klasifier/muat-model.js';
 export * from './klasifier/validasi-silang.js';
 export * from './evaluasi/metrik.js';
+export * from './evaluasi/wer.js';
