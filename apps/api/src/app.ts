@@ -6,21 +6,29 @@ import { apiReference } from '@scalar/express-api-reference';
 import { uraiTrustProxy, type KonfigurasiEnv } from './config/env.js';
 import type { KoneksiBasisData } from './db/client.js';
 import { buatSpesifikasiOpenApi } from './docs/openapi.js';
+import { CacheLruMemori } from './infra/cache-lru.js';
 import { buatLogger } from './infra/logger.js';
 import { buatMiddlewareAuth } from './middleware/auth.js';
 import { buatHandlerTokenCsrf, validasiCsrf } from './middleware/csrf.js';
 import { buatPenanganGalat } from './middleware/error-handler.js';
 import { pasangMiddlewareKeamanan } from './middleware/keamanan.js';
-import { buatRateLimiterAuth, buatRateLimiterSumber } from './middleware/rate-limit.js';
+import {
+  buatRateLimiterAuth,
+  buatRateLimiterSumber,
+  buatRateLimiterTamu,
+} from './middleware/rate-limit.js';
 import { buatMiddlewareRequestId } from './middleware/request-id.js';
 import { AntreanRepository } from './modul/antrean/antrean.repository.js';
 import { PengelolaWorker } from './modul/antrean/worker.js';
 import { AuthRepository } from './modul/auth/auth.repository.js';
 import { AuthService } from './modul/auth/auth.service.js';
 import { buatRouterAuth } from './modul/auth/auth.routes.js';
+import { BerbagiRepository } from './modul/berbagi/berbagi.repository.js';
+import { buatRouterBerbagi } from './modul/berbagi/berbagi.routes.js';
 import { ItemRepository } from './modul/item/item.repository.js';
 import { ItemService } from './modul/item/item.service.js';
 import { buatRouterItem } from './modul/item/item.routes.js';
+import { buatRouterKalenderDanCari } from './modul/kalender/kalender.routes.js';
 import { OrangRepository } from './modul/orang/orang.repository.js';
 import { OrangService } from './modul/orang/orang.service.js';
 import { buatRouterOrang } from './modul/orang/orang.routes.js';
@@ -75,6 +83,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
   const worker = new PengelolaWorker(koneksiDb, env.DATABASE_PATH, env.WORKER_ENABLED);
   worker.mulai();
+  const cacheLru = new CacheLruMemori();
 
   const proyekRepo = new ProyekRepository(koneksiDb.db);
   const proyekService = new ProyekService(proyekRepo);
@@ -85,6 +94,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.sqlite);
   const sumberService = new SumberService(sumberRepo, proyekRepo, env, antreanRepo, worker);
   const rateLimiterSumber = buatRateLimiterSumber(env.NODE_ENV !== 'test');
+  const rateLimiterTamu = buatRateLimiterTamu(env.NODE_ENV !== 'test');
 
   const itemRepo = new ItemRepository(koneksiDb.db, koneksiDb.sqlite);
   const itemService = new ItemService(itemRepo, proyekRepo);
@@ -92,16 +102,55 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const proposalRepo = new ProposalRepository(koneksiDb.db, koneksiDb.sqlite);
   const proposalService = new ProposalService(proposalRepo, proyekRepo);
 
+  const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.sqlite);
+
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
   routerV1.get('/csrf-token', buatHandlerTokenCsrf(isProduksi));
   routerV1.use(validasiCsrf);
+  // Invalidasi cache LRU workspace & tamu secara presisi setiap mutasi berhasil.
+  routerV1.use((req, res, next) => {
+    if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) {
+      res.on('finish', () => {
+        if (res.statusCode < 400) {
+          if (req.sesiPemilik?.workspaceId) {
+            cacheLru.hapusAwalan(`${req.sesiPemilik.workspaceId}:`);
+          }
+          if (
+            req.path.startsWith('/projects') ||
+            req.path.startsWith('/items') ||
+            req.path.startsWith('/proposals')
+          ) {
+            cacheLru.hapusAwalan('shared:');
+          }
+        }
+      });
+    }
+    next();
+  });
+  routerV1.use(
+    buatRouterBerbagi({
+      repo: berbagiRepo,
+      cache: cacheLru,
+      wajibAuth,
+      rateLimiterTamu,
+      isProduksi,
+    }),
+  );
   routerV1.use(buatRouterAuth({ service: authService, wajibAuth, rateLimiterAuth, isProduksi }));
   routerV1.use(buatRouterProyek(proyekService, wajibAuth));
   routerV1.use(buatRouterOrang(orangService, wajibAuth));
   routerV1.use(buatRouterSumber({ service: sumberService, wajibAuth, rateLimiterSumber }));
   routerV1.use(buatRouterItem(itemService, wajibAuth));
   routerV1.use(buatRouterProposal(proposalService, wajibAuth));
+  routerV1.use(
+    buatRouterKalenderDanCari({
+      db: koneksiDb.db,
+      sqlite: koneksiDb.sqlite,
+      cache: cacheLru,
+      wajibAuth,
+    }),
+  );
 
   app.use('/api/v1', routerV1);
 

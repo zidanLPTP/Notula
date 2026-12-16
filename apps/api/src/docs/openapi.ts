@@ -4,24 +4,32 @@ import {
   skemaBuatItemManual,
   skemaBuatOrang,
   skemaBuatProyek,
+  skemaBuatShareLink,
   skemaBuatSumber,
   skemaDaftar,
   skemaDetailItem,
   skemaDetailSumber,
+  skemaEventKalender,
   skemaFilterItem,
   skemaGabungItem,
   skemaItem,
   skemaMasuk,
+  skemaMutasiTamu,
   skemaOrang,
   skemaProfilSaya,
   skemaProposalItem,
   skemaProyek,
+  skemaQueryCariGlobal,
+  skemaQueryKalender,
   skemaResponBuatSumber,
+  skemaResponShared,
+  skemaShareLink,
   skemaSumber,
   skemaSuntingItem,
   skemaSuntingOrang,
   skemaSuntingProfil,
   skemaSuntingProyek,
+  skemaSuntingShareLink,
 } from '@notula/shared';
 import { z } from 'zod';
 
@@ -595,6 +603,148 @@ export function buatSpesifikasiOpenApi() {
         content: { 'application/json': { schema: z.object({ proposal: skemaProposalItem }) } },
       },
       401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/calendar',
+    tags: ['Kalender'],
+    summary: 'Kalender Universal atau terfilter per proyek untuk item bertenggat',
+    security: [{ cookieSesi: [] }],
+    request: { query: skemaQueryKalender },
+    responses: {
+      200: {
+        description: 'Daftar event kalender',
+        content: { 'application/json': { schema: z.object({ events: z.array(skemaEventKalender) }) } },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/search',
+    tags: ['Pencarian'],
+    summary: 'Pencarian cepat lintas proyek (Ctrl K) lewat FTS5 item dan segmen',
+    security: [{ cookieSesi: [] }],
+    request: { query: skemaQueryCariGlobal },
+    responses: {
+      200: {
+        description: 'Hasil pencarian global',
+        content: {
+          'application/json': {
+            schema: z.object({ items: z.array(z.unknown()), segments: z.array(z.unknown()) }),
+          },
+        },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/shares',
+    tags: ['Berbagi'],
+    summary: 'Daftar tautan berbagi aktif milik workspace',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      200: {
+        description: 'Daftar tautan berbagi',
+        content: { 'application/json': { schema: z.object({ shares: z.array(skemaShareLink) }) } },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/shares',
+    tags: ['Berbagi'],
+    summary: 'Buat tautan berbagi proyek atau sumber baru (mengembalikan token mentah sekali)',
+    security: [{ cookieSesi: [] }],
+    request: { body: { content: { 'application/json': { schema: skemaBuatShareLink } } } },
+    responses: {
+      201: {
+        description: 'Tautan berbagi dibuat',
+        content: {
+          'application/json': {
+            schema: z.object({ share: skemaShareLink, token: z.string() }),
+          },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/shares/{id}',
+    tags: ['Berbagi'],
+    summary: 'Ubah izin atau tampilan teks mentah tautan berbagi',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+      body: { content: { 'application/json': { schema: skemaSuntingShareLink } } },
+    },
+    responses: {
+      200: {
+        description: 'Tautan berbagi diperbarui',
+        content: { 'application/json': { schema: z.object({ share: skemaShareLink }) } },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/shares/{id}',
+    tags: ['Berbagi'],
+    summary: 'Cabut tautan berbagi sehingga tidak dapat diakses lagi oleh tamu',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      204: { description: 'Tautan berbagi dicabut' },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/shared/{token}',
+    tags: ['Tamu'],
+    summary: 'Akses ruang berbagi tamu tanpa login memakai capability token 256-bit',
+    request: { params: z.object({ token: z.string() }) },
+    responses: {
+      200: {
+        description: 'Data proyek atau sumber yang dibagikan',
+        content: { 'application/json': { schema: skemaResponShared } },
+      },
+    },
+  });
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/shared/{token}/items/{itemId}',
+    tags: ['Tamu'],
+    summary: 'Sunting item terkonfirmasi oleh tamu Editor (allowlist 5 field aman, bebas CSRF)',
+    request: {
+      params: z.object({ token: z.string(), itemId: z.string() }),
+      body: { content: { 'application/json': { schema: skemaMutasiTamu } } },
+    },
+    responses: {
+      200: {
+        description: 'Item diperbarui oleh tamu',
+        content: {
+          'application/json': { schema: z.object({ item: skemaItem, guest_alias: z.string() }) },
+        },
+      },
+      400: responGalat[400],
       403: responGalat[403],
     },
   });

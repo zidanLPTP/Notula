@@ -285,3 +285,42 @@ export const jobs = sqliteTable(
   },
   (tabel) => [index('idx_jobs_status_run_at').on(tabel.status, tabel.run_at)],
 );
+
+export const shareLinks = sqliteTable(
+  'share_links',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    target_type: text('target_type').notNull(),
+    target_id: text('target_id').notNull(),
+    token_hash: text('token_hash').notNull().unique(),
+    permission: text('permission').notNull().default('view'),
+    include_raw_text: integer('include_raw_text', { mode: 'boolean' }).notNull().default(false),
+    revoked_at: text('revoked_at'),
+    created_at: text('created_at').notNull(),
+  },
+  (tabel) => [
+    index('idx_share_links_workspace_target').on(
+      tabel.workspace_id,
+      tabel.target_type,
+      tabel.target_id,
+    ),
+  ],
+);
+
+export const guestSessions = sqliteTable(
+  'guest_sessions',
+  {
+    id: text('id').primaryKey(),
+    share_link_id: text('share_link_id')
+      .notNull()
+      .references(() => shareLinks.id, { onDelete: 'cascade' }),
+    token_hash: text('token_hash').notNull().unique(),
+    alias_name: text('alias_name').notNull(),
+    expires_at: text('expires_at').notNull(),
+    created_at: text('created_at').notNull(),
+  },
+  (tabel) => [index('idx_guest_sessions_link_expires').on(tabel.share_link_id, tabel.expires_at)],
+);

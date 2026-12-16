@@ -33,6 +33,7 @@ export * from './lapis0/judul.js';
 export * from './lapis0/tipe-ekstraksi.js';
 export * from './lapis0/ekstrak.js';
 export * from './klasifier/tipe-klasifier.js';
+export * from './evaluasi/kemiripan.js';
 export * from './klasifier/fitur.js';
 export * from './klasifier/inferensi.js';
 export * from './klasifier/latih.js';

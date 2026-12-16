@@ -1,15 +1,18 @@
 import crypto from 'node:crypto';
-import { and, asc, eq, inArray, lte, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, ne } from 'drizzle-orm';
 import {
+  AMBANG_USULAN_GABUNG,
   extract,
   kemiripanJudul,
   MODEL_KLASIFIER_BAWAAN,
   parseSource,
+  similarity,
   type HasilUraiSumber,
 } from '@notula/nlp';
 import type { MetaSumberDto } from '@notula/shared';
 import type { KoneksiBasisData } from '../../db/client.js';
 import {
+  guestSessions,
   itemEvents,
   itemMentions,
   itemProposals,
@@ -227,7 +230,13 @@ export function jalankanEkstraksiSumber(
           .run();
       }
 
-      const drafBaruUntukProposal: Array<{ id: string; title: string }> = [];
+      const drafBaruUntukProposal: Array<{
+        id: string;
+        title: string;
+        assigneePersonId: string | null;
+        assigneeName: string | null;
+        dueAt: string | null;
+      }> = [];
 
       for (let i = 0; i < hasilEkstraksi.items.length; i += 1) {
         const item = hasilEkstraksi.items[i]!;
@@ -263,7 +272,13 @@ export function jalankanEkstraksiSumber(
           })
           .run();
 
-        drafBaruUntukProposal.push({ id: itemId, title: item.title });
+        drafBaruUntukProposal.push({
+          id: itemId,
+          title: item.title,
+          assigneePersonId,
+          assigneeName: candidateName,
+          dueAt: item.due?.resolved ? item.due.iso : null,
+        });
 
         for (const bukti of item.evidence) {
           const segRow = petaSegmenByIdx.get(bukti.segmentIdx);
@@ -297,21 +312,80 @@ export function jalankanEkstraksiSumber(
           .run();
       }
 
-      // Hubungkan usulan perubahan status dengan item confirmed yang terbuka di proyek yang sama.
-      if (hasilEkstraksi.statusProposals.length > 0) {
-        const itemTerbuka = db
-          .select({ id: items.id, title: items.title })
-          .from(items)
-          .where(
-            and(
-              eq(items.project_id, sourceRow.project_id),
-              eq(items.review_state, 'confirmed'),
-              ne(items.work_state, 'done'),
-              ne(items.work_state, 'dropped'),
-            ),
-          )
-          .all();
+      // Muat item confirmed yang terbuka di proyek yang sama untuk usulan gabung & usulan status.
+      const itemTerbuka = db
+        .select({
+          id: items.id,
+          title: items.title,
+          assignee_person_id: items.assignee_person_id,
+          candidate_assignee_name: items.candidate_assignee_name,
+          due_at: items.due_at,
+        })
+        .from(items)
+        .where(
+          and(
+            eq(items.project_id, sourceRow.project_id),
+            eq(items.review_state, 'confirmed'),
+            isNull(items.canonical_id),
+            ne(items.work_state, 'done'),
+            ne(items.work_state, 'dropped'),
+          ),
+        )
+        .all();
 
+      // Usulan penggabungan lintas sumber (tidak pernah auto-merge meski sim >= 0.90).
+      if (drafBaruUntukProposal.length > 0 && itemTerbuka.length > 0) {
+        const petaNamaPj = new Map(daftarOrang.map((o) => [o.id, o.displayName]));
+        for (const draf of drafBaruUntukProposal) {
+          let targetMirip: { id: string; skor: number } | null = null;
+          for (const kandidat of itemTerbuka) {
+            const skor = similarity(
+              {
+                title: draf.title,
+                assigneePersonId: draf.assigneePersonId,
+                assigneeName:
+                  draf.assigneeName ??
+                  (draf.assigneePersonId ? (petaNamaPj.get(draf.assigneePersonId) ?? null) : null),
+                dueAt: draf.dueAt,
+              },
+              {
+                title: kandidat.title,
+                assigneePersonId: kandidat.assignee_person_id,
+                assigneeName:
+                  kandidat.candidate_assignee_name ??
+                  (kandidat.assignee_person_id
+                    ? (petaNamaPj.get(kandidat.assignee_person_id) ?? null)
+                    : null),
+                dueAt: kandidat.due_at,
+              },
+            );
+            if (skor >= AMBANG_USULAN_GABUNG && (!targetMirip || skor > targetMirip.skor)) {
+              targetMirip = { id: kandidat.id, skor };
+            }
+          }
+          if (targetMirip) {
+            db.insert(itemProposals)
+              .values({
+                id: crypto.randomUUID(),
+                workspace_id: sourceRow.workspace_id,
+                project_id: sourceRow.project_id,
+                source_id: sourceRow.id,
+                draft_item_id: draf.id,
+                target_item_id: targetMirip.id,
+                proposal_type: 'merge',
+                proposed_payload: JSON.stringify({ draft_title: draf.title }),
+                score: targetMirip.skor,
+                status: 'pending',
+                created_at: sekarangIso,
+                resolved_at: null,
+              })
+              .run();
+          }
+        }
+      }
+
+      // Hubungkan usulan perubahan status dengan item confirmed yang terbuka di proyek yang sama.
+      if (hasilEkstraksi.statusProposals.length > 0 && itemTerbuka.length > 0) {
         for (const usulan of hasilEkstraksi.statusProposals) {
           let targetTerbaik: { id: string; skor: number } | null = null;
           for (const kandidat of itemTerbuka) {
@@ -431,8 +505,15 @@ export function jalankanSweepSessions(
   koneksiDb: KoneksiBasisData,
   sekarangIso: string = new Date().toISOString(),
 ): number {
-  const res = koneksiDb.db.delete(sessions).where(lte(sessions.expires_at, sekarangIso)).run();
-  return res.changes;
+  const resPemilik = koneksiDb.db
+    .delete(sessions)
+    .where(lte(sessions.expires_at, sekarangIso))
+    .run();
+  const resTamu = koneksiDb.db
+    .delete(guestSessions)
+    .where(lte(guestSessions.expires_at, sekarangIso))
+    .run();
+  return resPemilik.changes + resTamu.changes;
 }
 
 export function eksekusiJob(koneksiDb: KoneksiBasisData, job: BarisJob): void {

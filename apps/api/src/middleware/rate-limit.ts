@@ -34,3 +34,20 @@ export function buatRateLimiterSumber(aktif: boolean = true) {
     },
   });
 }
+
+export function buatRateLimiterTamu(aktif: boolean = true) {
+  return rateLimit({
+    windowMs: 60_000,
+    max: aktif ? 60 : 1000,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'TERLALU_BANYAK_PERMINTAAN',
+          message: 'Terlalu banyak permintaan pada tautan berbagi. Tunggu sebentar lalu coba lagi.',
+        },
+      });
+    },
+  });
+}

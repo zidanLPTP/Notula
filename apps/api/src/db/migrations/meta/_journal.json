@@ -29,6 +29,13 @@
       "when": 1797410010660,
       "tag": "0003_fts5_indeks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797411554905,
+      "tag": "0004_conscious_rhino",
+      "breakpoints": true
     }
   ]
 }
