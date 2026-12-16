@@ -65,6 +65,7 @@ export function buatRouterItem(service: ItemService, wajibAuth: RequestHandler):
       sesi.name,
       String(req.params.id),
       masukan.target_item_id,
+      masukan.overrides,
     );
     res.json(detail);
   });

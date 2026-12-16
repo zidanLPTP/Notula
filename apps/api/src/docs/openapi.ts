@@ -36,6 +36,7 @@ import {
   skemaSuntingShareLink,
   skemaTanyaProyekInput,
   skemaTanyaProyekRespon,
+  skemaTerimaProposal,
 } from '@notula/shared';
 import { z } from 'zod';
 
@@ -585,7 +586,13 @@ export function buatSpesifikasiOpenApi() {
     tags: ['Usulan'],
     summary: 'Setujui usulan perubahan status atau penggabungan',
     security: [{ cookieSesi: [] }],
-    request: { params: z.object({ id: z.string() }) },
+    request: {
+      params: z.object({ id: z.string() }),
+      body: {
+        required: false,
+        content: { 'application/json': { schema: skemaTerimaProposal } },
+      },
+    },
     responses: {
       200: {
         description: 'Usulan disetujui',

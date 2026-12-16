@@ -51,7 +51,12 @@ test.describe('Alur fondasi Notula', () => {
     await expect(page).toHaveURL(/\/login$/);
     izinkanStatus401 = false;
 
-    // Verifikasi halaman privasi UU PDP dan halaman 404.
+    // Verifikasi halaman privasi UU PDP, blok perbandingan di Landing Page, dan halaman 404.
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: 'Kapan pakai alat catatan biasa vs Notula' }),
+    ).toBeVisible();
+
     await page.goto('/privacy');
     await expect(page.getByRole('heading', { name: 'Pemberitahuan Privasi' })).toBeVisible();
 

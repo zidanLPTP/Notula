@@ -5,6 +5,7 @@ import type {
   MasukanAksiMassalItem,
   MasukanBuatItemManual,
   MasukanSuntingItem,
+  OverridesGabungDto,
 } from '@notula/shared';
 import { GalatAplikasi } from '../../infra/error.js';
 import type { ProyekRepository } from '../proyek/proyek.repository.js';
@@ -72,6 +73,7 @@ export class ItemService {
     actorLabel: string,
     sourceItemId: string,
     targetItemId: string,
+    overrides?: OverridesGabungDto,
   ): DetailItemDto {
     if (sourceItemId === targetItemId) {
       throw new GalatAplikasi(
@@ -80,7 +82,13 @@ export class ItemService {
         'Item tidak bisa digabung dengan dirinya sendiri.',
       );
     }
-    const hasil = this.repo.gabungItem(workspaceId, actorLabel, sourceItemId, targetItemId);
+    const hasil = this.repo.gabungItem(
+      workspaceId,
+      actorLabel,
+      sourceItemId,
+      targetItemId,
+      overrides,
+    );
     if (!hasil) {
       throw new GalatAplikasi(
         404,

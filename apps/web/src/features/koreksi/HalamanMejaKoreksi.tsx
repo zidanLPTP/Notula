@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Keyboard, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { JENIS_ITEM, type ItemDto, type ItemKind } from '@notula/shared';
+import { JENIS_ITEM, type ItemDto, type ItemKind, type ProposalItemDto } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import {
+  ModalItemDariSegmen,
+  useSeleksiSatuSegmen,
+  type KandidatKutipanSegmen,
+} from '../../components/ModalItemDariSegmen.js';
 import { ModalPintasan } from '../../components/ModalPintasan.js';
+import { ModalTinjauGabung } from '../../components/ModalTinjauGabung.js';
 import { SkeletonMejaKoreksi } from '../../components/SkeletonLayar.js';
 import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
 import {
@@ -78,6 +84,16 @@ export function HalamanMejaKoreksi() {
   const buatManual = useBuatItemManual();
   const terimaProposal = useTerimaProposal();
   const abaikanProposal = useAbaikanProposal();
+  const [gabungAktif, setGabungAktif] = useState<{
+    proposal: ProposalItemDto;
+    draf: ItemDto;
+  } | null>(null);
+  const [kandidatSegmen, setKandidatSegmen] = useState<KandidatKutipanSegmen | null>(null);
+  const wadahSegmenRef = useRef<HTMLDivElement | null>(null);
+  const { seleksi, bersihkanSeleksi } = useSeleksiSatuSegmen({
+    aktif: Boolean(detailSumber && detailSumber.segments.length > 0),
+    containerRef: wadahSegmenRef,
+  });
 
   useEffect(() => {
     if (indeksAktif >= daftarDraf.length && daftarDraf.length > 0) {
@@ -379,7 +395,7 @@ export function HalamanMejaKoreksi() {
                   {TEKS_UI.sumber.lembarKosong}
                 </p>
               ) : (
-                <div className="mt-3 max-h-[620px] space-y-1.5 overflow-y-auto pr-1">
+                <div ref={wadahSegmenRef} className="mt-3 max-h-[620px] space-y-1.5 overflow-y-auto pr-1">
                   {detailSumber.segments.map((seg) => {
                     const sorot = segmenDisorot.get(seg.idx);
                     const kelasSorot =
@@ -392,17 +408,36 @@ export function HalamanMejaKoreksi() {
                     return (
                       <div
                         key={seg.id}
-                        className={`flex gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-colors duration-150 ${kelasSorot}`}
+                        className={`flex items-start gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-colors duration-150 ${kelasSorot}`}
                       >
                         <span className="font-mono-notula shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
                           #{String(seg.idx).padStart(3, '0')}
                         </span>
-                        <div className="min-w-0 flex-1">
+                        <div
+                          data-segment-id={seg.id}
+                          data-source-id={detailSumber.source.id}
+                          data-segment-idx={seg.idx}
+                          className="min-w-0 flex-1"
+                        >
                           {seg.speaker_label ? (
                             <span className="mr-1.5 font-semibold">{seg.speaker_label}:</span>
                           ) : null}
                           <span>{seg.text}</span>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setKandidatSegmen({
+                              sourceId: detailSumber.source.id,
+                              segmentId: seg.id,
+                              segmentIdx: seg.idx,
+                              quote: seg.text.slice(0, 200),
+                            })
+                          }
+                          className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                        >
+                          {TEKS_UI.koreksi.jadikanItemBaris}
+                        </button>
                       </div>
                     );
                   })}
@@ -661,7 +696,7 @@ export function HalamanMejaKoreksi() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      void terimaProposal.mutateAsync(usulanGabung.id);
+                                      setGabungAktif({ proposal: usulanGabung, draf });
                                     }}
                                     className="rounded bg-[var(--action)] px-2.5 py-1 font-medium text-[var(--action-contrast)]"
                                   >
@@ -691,6 +726,35 @@ export function HalamanMejaKoreksi() {
           </div>
         )}
       </div>
+
+      {seleksi ? (
+        <button
+          type="button"
+          style={{ top: `${seleksi.top}px`, left: `${seleksi.left}px` }}
+          onClick={() => {
+            setKandidatSegmen(seleksi);
+            bersihkanSeleksi();
+          }}
+          className="fixed z-40 rounded-lg border border-[var(--border-strong)] bg-[var(--action)] px-3 py-1.5 text-xs font-medium text-[var(--action-contrast)] shadow-md"
+        >
+          {TEKS_UI.koreksi.jadikanItemTombol}
+        </button>
+      ) : null}
+
+      <ModalItemDariSegmen
+        kandidat={kandidatSegmen}
+        projectId={projectId ?? ''}
+        daftarOrang={daftarOrang}
+        onTutup={() => setKandidatSegmen(null)}
+        onSukses={(pesan) => tampilkanToast(pesan)}
+      />
+
+      <ModalTinjauGabung
+        proposal={gabungAktif?.proposal ?? null}
+        drafBaru={gabungAktif?.draf ?? null}
+        onTutup={() => setGabungAktif(null)}
+        onSukses={(pesan) => tampilkanToast(pesan)}
+      />
 
       <ModalPintasan terbuka={tampilPintasan} onTutup={() => setTampilPintasan(false)} />
       <ToastUndo toast={toast} onTutup={() => setToast(null)} />

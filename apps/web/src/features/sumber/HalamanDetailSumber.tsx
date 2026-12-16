@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowsClockwise, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import type { PeringatanDuplikatDto } from '@notula/shared';
@@ -6,6 +6,13 @@ import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { ModalAksesibel } from '../../components/ModalAksesibel.js';
 import { ModalBagikan } from '../../components/ModalBagikan.js';
+import {
+  ModalItemDariSegmen,
+  useSeleksiSatuSegmen,
+  type KandidatKutipanSegmen,
+} from '../../components/ModalItemDariSegmen.js';
+import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
+import { useDaftarOrang } from '../../hooks/useOrang.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
 import {
   useDetailSumber,
@@ -58,12 +65,21 @@ export function HalamanDetailSumber() {
 
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
+  const { data: daftarOrang = [] } = useDaftarOrang();
   const { data: detail, isLoading, isError } = useDetailSumber(sourceId);
   const prosesUlang = useProsesUlangSumber(projectId, sourceId);
   const hapusMentah = useHapusTeksMentah(projectId, sourceId);
 
   const [modalHapusBuka, setModalHapusBuka] = useState(false);
   const [bagikanBuka, setBagikanBuka] = useState(false);
+  const [kandidatManual, setKandidatManual] = useState<KandidatKutipanSegmen | null>(null);
+  const [toast, setToast] = useState<DataToast | null>(null);
+  const wadahSegmenRef = useRef<HTMLUListElement | null>(null);
+  const jumlahSegmen = detail?.segments.length ?? 0;
+  const { seleksi, bersihkanSeleksi } = useSeleksiSatuSegmen({
+    aktif: jumlahSegmen > 0,
+    containerRef: wadahSegmenRef,
+  });
 
   useEffect(() => {
     if (!segSorot || !detail?.segments.length) return;
@@ -274,7 +290,7 @@ export function HalamanDetailSumber() {
             </div>
           ) : (
             <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-              <ul className="divide-y divide-[var(--border)]">
+              <ul ref={wadahSegmenRef} className="divide-y divide-[var(--border)]">
                 {segments.map((seg) => {
                   const labelWaktu = formatWaktuSegmen(seg.ts, seg.start_ms, seg.end_ms);
                   const tersorot = segSorot > 0 && seg.idx === segSorot;
@@ -291,7 +307,12 @@ export function HalamanDetailSumber() {
                         {formatNomorSegmen(seg.idx)}
                       </span>
 
-                      <div className="min-w-0 flex-1">
+                      <div
+                        data-segment-id={seg.id}
+                        data-source-id={sourceId}
+                        data-segment-idx={seg.idx}
+                        className="min-w-0 flex-1"
+                      >
                         {seg.speaker_label || labelWaktu ? (
                           <div className="mb-1 flex flex-wrap items-center gap-2">
                             {seg.speaker_label ? (
@@ -310,6 +331,21 @@ export function HalamanDetailSumber() {
                           {seg.text}
                         </p>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setKandidatManual({
+                            sourceId,
+                            segmentId: seg.id,
+                            segmentIdx: seg.idx,
+                            quote: seg.text.slice(0, 200),
+                          })
+                        }
+                        className="shrink-0 self-start rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                      >
+                        {TEKS_UI.koreksi.jadikanItemBaris}
+                      </button>
                     </li>
                   );
                 })}
@@ -318,6 +354,30 @@ export function HalamanDetailSumber() {
           )}
         </section>
       </div>
+
+      {seleksi ? (
+        <button
+          type="button"
+          style={{ top: `${seleksi.top}px`, left: `${seleksi.left}px` }}
+          onClick={() => {
+            setKandidatManual(seleksi);
+            bersihkanSeleksi();
+          }}
+          className="fixed z-40 rounded-lg border border-[var(--border-strong)] bg-[var(--action)] px-3 py-1.5 text-xs font-medium text-[var(--action-contrast)] shadow-md"
+        >
+          {TEKS_UI.koreksi.jadikanItemTombol}
+        </button>
+      ) : null}
+
+      <ModalItemDariSegmen
+        kandidat={kandidatManual}
+        projectId={projectId}
+        daftarOrang={daftarOrang}
+        onTutup={() => setKandidatManual(null)}
+        onSukses={(pesan) => setToast({ id: Date.now(), pesan })}
+      />
+
+      <ToastUndo toast={toast} onTutup={() => setToast(null)} />
 
       <ModalAksesibel
         terbuka={modalHapusBuka}

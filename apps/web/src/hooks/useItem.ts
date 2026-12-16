@@ -148,10 +148,18 @@ export function useAksiMassalItem() {
 export function useGabungItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ sourceItemId, targetItemId }: { sourceItemId: string; targetItemId: string }) =>
+    mutationFn: ({
+      sourceItemId,
+      targetItemId,
+      overrides,
+    }: {
+      sourceItemId: string;
+      targetItemId: string;
+      overrides?: import('@notula/shared').OverridesGabungDto;
+    }) =>
       panggilApi<DetailItemDto>(`/api/v1/items/${sourceItemId}/merge`, {
         method: 'POST',
-        body: { target_item_id: targetItemId },
+        body: { target_item_id: targetItemId, ...(overrides ? { overrides } : {}) },
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['items'] });

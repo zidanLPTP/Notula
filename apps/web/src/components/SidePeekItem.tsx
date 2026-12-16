@@ -11,6 +11,7 @@ import {
 } from '@notula/shared';
 import { useDetailItem, useGabungItem, usePisahItem, useSuntingItem } from '../hooks/useItem.js';
 import { useAbaikanProposal, useTerimaProposal } from '../hooks/useProposal.js';
+import { formatKalimatRiwayat } from '../lib/format-riwayat.js';
 import { TEKS_UI } from '../strings/id.js';
 
 export function SidePeekItem({
@@ -421,13 +422,11 @@ export function SidePeekItem({
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 {TEKS_UI.sidePeek.riwayatJudul}
               </h2>
-              <ul className="space-y-1.5 text-xs text-[var(--text-muted)]">
+              <ul className="space-y-2 text-xs text-[var(--text-muted)]">
                 {detail.events.map((ev) => (
-                  <li key={ev.id} className="flex items-center justify-between gap-2">
-                    <span>
-                      <strong className="text-[var(--text)]">{ev.actor_label}</strong> · {ev.type}
-                    </span>
-                    <span className="font-mono-notula text-[11px]">
+                  <li key={ev.id} className="flex items-start justify-between gap-2">
+                    <span className="text-[var(--text)]">{formatKalimatRiwayat(ev)}</span>
+                    <span className="font-mono-notula shrink-0 text-[11px] text-[var(--text-muted)]">
                       {ev.created_at.slice(0, 16).replace('T', ' ')}
                     </span>
                   </li>

@@ -134,11 +134,19 @@ export const skemaBuatItemManual = z
     due_raw: z.string().trim().max(100).nullable().optional(),
     work_state: z.enum(STATUS_KERJA).optional(),
     review_state: z.enum(STATUS_TINJAU).optional(),
-    source_id: z.string().optional(),
-    segment_id: z.string().nullable().optional(),
-    quote: z.string().trim().max(200).optional(),
+    source_id: z.string().min(1).optional(),
+    segment_id: z.string().min(1).nullable().optional(),
+    quote: z
+      .string()
+      .trim()
+      .transform((v) => v.slice(0, 200))
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((d) => !d.segment_id || Boolean(d.source_id), {
+    message: 'segment_id tidak boleh dikirim tanpa source_id',
+    path: ['segment_id'],
+  });
 
 export type MasukanBuatItemManual = z.infer<typeof skemaBuatItemManual>;
 
@@ -172,13 +180,32 @@ export const skemaAksiMassalItem = z
 
 export type MasukanAksiMassalItem = z.infer<typeof skemaAksiMassalItem>;
 
+export const skemaOverridesGabung = z
+  .object({
+    title: z.string().trim().min(2).max(200).optional(),
+    assignee_person_id: z.string().min(1).nullable().optional(),
+    due_at: z.string().trim().max(64).nullable().optional(),
+  })
+  .strict();
+
+export type OverridesGabungDto = z.infer<typeof skemaOverridesGabung>;
+
 export const skemaGabungItem = z
   .object({
     target_item_id: z.string().min(1),
+    overrides: skemaOverridesGabung.optional(),
   })
   .strict();
 
 export type MasukanGabungItem = z.infer<typeof skemaGabungItem>;
+
+export const skemaTerimaProposal = z
+  .object({
+    overrides: skemaOverridesGabung.optional(),
+  })
+  .strict();
+
+export type MasukanTerimaProposal = z.infer<typeof skemaTerimaProposal>;
 
 export const skemaFilterItem = z.object({
   project_id: z.string().optional(),

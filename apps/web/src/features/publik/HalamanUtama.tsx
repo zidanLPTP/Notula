@@ -120,6 +120,30 @@ export function HalamanUtama() {
               </article>
             </div>
             </div>
+
+            <div className="mt-14 border-t border-[var(--border)] pt-12">
+              <h2 className="text-xl font-semibold text-[var(--text)]">
+                {TEKS_UI.publik.bandingJudul}
+              </h2>
+              <div className="mt-6 grid gap-5 md:grid-cols-2">
+                <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                  <h3 className="text-base font-semibold text-[var(--text)]">
+                    {TEKS_UI.publik.bandingCatatanJudul}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {TEKS_UI.publik.bandingCatatanIsi}
+                  </p>
+                </article>
+                <article className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-6">
+                  <h3 className="font-display text-lg font-semibold text-[var(--text)]">
+                    Notula<span className="text-[var(--brand-dot)]">.</span>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {TEKS_UI.publik.bandingNotulaIsi}
+                  </p>
+                </article>
+              </div>
+            </div>
           </div>
         </section>
       </main>

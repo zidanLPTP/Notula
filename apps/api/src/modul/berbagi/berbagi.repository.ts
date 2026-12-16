@@ -27,6 +27,7 @@ import {
   sources,
 } from '../../db/schema.js';
 import { sensorPiiTeks } from '../../infra/sensor-pii.js';
+import { LABEL_STATUS_KERJA, formatTenggatSnapshot } from '../item/snapshot-event.js';
 
 function hashTokenSha256(token: string): string {
   return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
@@ -551,7 +552,16 @@ export class BerbagiRepository {
           item_id: item.id,
           type: workBaru !== item.work_state ? 'status_changed' : 'edited',
           actor_label: aliasKucing,
-          payload: JSON.stringify({ guest: true, to_work: workBaru }),
+          payload: JSON.stringify({
+            guest: true,
+            from_work: item.work_state,
+            to_work: workBaru,
+            from_label: LABEL_STATUS_KERJA[item.work_state as WorkState] ?? item.work_state,
+            to_label: LABEL_STATUS_KERJA[workBaru as WorkState] ?? workBaru,
+            due_display: formatTenggatSnapshot(
+              masukan.due_at !== undefined ? masukan.due_at : item.due_at,
+            ),
+          }),
           created_at: sekarang,
         })
         .run();

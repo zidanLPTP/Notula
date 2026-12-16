@@ -40,5 +40,16 @@ test.describe('Tanya Proyek dengan Sitasi Segmen', () => {
     await page.getByRole('link', { name: 'Lihat sumber' }).first().click();
     await expect(page).toHaveURL(/\/projects\/[a-zA-Z0-9-]+\/sources\/[a-zA-Z0-9-]+\?seg=1$/);
     await expect(page.locator('#seg-1[data-tersorot="true"]')).toBeVisible();
+
+    // Buat item manual langsung dari baris segmen #001 (fallback tombol baris ramah sentuh).
+    await page.getByRole('button', { name: '+ Jadikan item' }).first().click();
+    await page.getByLabel('Judul item').fill('Periksa proyektor aula utama');
+    await page.getByRole('button', { name: 'Simpan ke proyek' }).click();
+
+    await page.getByRole('link', { name: 'Papan Tugas' }).click();
+    await expect(page.getByText('Periksa proyektor aula utama')).toBeVisible();
+    await page.getByRole('button', { name: 'Periksa proyektor aula utama' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByText(/menambahkan item ini secara manual/i)).toBeVisible();
   });
 });

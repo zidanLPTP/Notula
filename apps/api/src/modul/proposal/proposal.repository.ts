@@ -1,9 +1,15 @@
 import crypto from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
 import type Database from 'better-sqlite3';
-import { formatNomorTampil, type ProposalItemDto, type ProposalStatus } from '@notula/shared';
+import {
+  formatNomorTampil,
+  type OverridesGabungDto,
+  type ProposalItemDto,
+  type ProposalStatus,
+} from '@notula/shared';
 import type { BasisDataNotula } from '../../db/client.js';
 import { itemEvents, itemProposals, items } from '../../db/schema.js';
+import { LABEL_STATUS_KERJA } from '../item/snapshot-event.js';
 
 export class ProposalRepository {
   constructor(
@@ -65,7 +71,12 @@ export class ProposalRepository {
     }));
   }
 
-  terima(workspaceId: string, actorLabel: string, proposalId: string): ProposalItemDto | null {
+  terima(
+    workspaceId: string,
+    actorLabel: string,
+    proposalId: string,
+    overrides?: OverridesGabungDto,
+  ): ProposalItemDto | null {
     const hasil = this.sqlite.transaction((): ProposalItemDto | null => {
       const proposal = this.db
         .select()
@@ -84,6 +95,46 @@ export class ProposalRepository {
       }
 
       if (proposal.proposal_type === 'merge' && proposal.draft_item_id) {
+        const target = this.db
+          .select()
+          .from(items)
+          .where(eq(items.id, proposal.target_item_id))
+          .get();
+        const sumber = this.db
+          .select()
+          .from(items)
+          .where(eq(items.id, proposal.draft_item_id))
+          .get();
+
+        const nilaiSebelumnya = target
+          ? {
+              title: target.title,
+              assignee_person_id: target.assignee_person_id,
+              due_at: target.due_at,
+            }
+          : null;
+
+        if (
+          target &&
+          overrides &&
+          (overrides.title !== undefined ||
+            overrides.assignee_person_id !== undefined ||
+            overrides.due_at !== undefined)
+        ) {
+          this.db
+            .update(items)
+            .set({
+              ...(overrides.title !== undefined ? { title: overrides.title } : {}),
+              ...(overrides.assignee_person_id !== undefined
+                ? { assignee_person_id: overrides.assignee_person_id }
+                : {}),
+              ...(overrides.due_at !== undefined ? { due_at: overrides.due_at } : {}),
+              updated_at: sekarang,
+            })
+            .where(eq(items.id, target.id))
+            .run();
+        }
+
         this.db
           .update(items)
           .set({
@@ -103,7 +154,9 @@ export class ProposalRepository {
             actor_label: actorLabel,
             payload: JSON.stringify({
               merged_item_id: proposal.draft_item_id,
+              merged_display_code: sumber ? formatNomorTampil(sumber.display_number) : undefined,
               via_proposal: proposal.id,
+              ...(nilaiSebelumnya ? { previous: nilaiSebelumnya } : {}),
             }),
             created_at: sekarang,
           })
@@ -121,7 +174,11 @@ export class ProposalRepository {
             item_id: proposal.target_item_id,
             type: 'status_changed',
             actor_label: actorLabel,
-            payload: JSON.stringify({ to_work: 'done', via_proposal: proposal.id }),
+            payload: JSON.stringify({
+              to_work: 'done',
+              to_label: LABEL_STATUS_KERJA.done,
+              via_proposal: proposal.id,
+            }),
             created_at: sekarang,
           })
           .run();

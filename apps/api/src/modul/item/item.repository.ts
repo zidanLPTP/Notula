@@ -13,6 +13,7 @@ import {
   type MasukanAksiMassalItem,
   type MasukanBuatItemManual,
   type MasukanSuntingItem,
+  type OverridesGabungDto,
   type ProposalItemDto,
   type ReviewState,
   type WorkState,
@@ -25,9 +26,12 @@ import {
   items,
   labelSamples,
   people,
+  segments,
   sources,
   workspaces,
 } from '../../db/schema.js';
+import { GalatAplikasi } from '../../infra/error.js';
+import { LABEL_STATUS_KERJA, formatTenggatSnapshot } from './snapshot-event.js';
 
 type BarisItem = typeof items.$inferSelect;
 
@@ -336,8 +340,55 @@ export class ItemRepository {
     const sekarang = new Date().toISOString();
 
     this.sqlite.transaction(() => {
+      // Validasi anti-IDOR: source_id dan segment_id wajib milik workspace & project item ini.
+      let segIdxCocok: number | null = null;
+      if (masukan.source_id) {
+        const sumberValid = this.db
+          .select({ id: sources.id })
+          .from(sources)
+          .where(
+            and(
+              eq(sources.id, masukan.source_id),
+              eq(sources.workspace_id, workspaceId),
+              eq(sources.project_id, masukan.project_id),
+            ),
+          )
+          .get();
+        if (!sumberValid) {
+          throw new GalatAplikasi(
+            404,
+            'TIDAK_DITEMUKAN',
+            'Sumber kutipan tidak ditemukan pada proyek ini.',
+          );
+        }
+        if (masukan.segment_id) {
+          const segValid = this.db
+            .select({ id: segments.id, idx: segments.idx })
+            .from(segments)
+            .where(and(eq(segments.id, masukan.segment_id), eq(segments.source_id, masukan.source_id)))
+            .get();
+          if (!segValid) {
+            throw new GalatAplikasi(
+              400,
+              'VALIDASI_GAGAL',
+              'Segmen kutipan tidak cocok dengan sumber yang dipilih.',
+            );
+          }
+          segIdxCocok = segValid.idx;
+        }
+      }
+
       let assigneeId = masukan.assignee_person_id ?? null;
-      if (!assigneeId && masukan.assignee_name) {
+      if (assigneeId) {
+        const orangValid = this.db
+          .select({ id: people.id })
+          .from(people)
+          .where(and(eq(people.id, assigneeId), eq(people.workspace_id, workspaceId)))
+          .get();
+        if (!orangValid) {
+          throw new GalatAplikasi(400, 'VALIDASI_GAGAL', 'Penanggung jawab tidak ditemukan.');
+        }
+      } else if (masukan.assignee_name) {
         assigneeId = this.pastikanOrangAda(workspaceId, masukan.assignee_name);
       }
 
@@ -389,7 +440,7 @@ export class ItemRepository {
             item_id: itemId,
             source_id: masukan.source_id,
             segment_id: masukan.segment_id ?? null,
-            segment_idx: null,
+            segment_idx: segIdxCocok,
             start_offset: null,
             end_offset: null,
             quote: (masukan.quote ?? masukan.title).slice(0, 200),
@@ -398,6 +449,14 @@ export class ItemRepository {
           .run();
       }
 
+      const namaPj = assigneeId
+        ? (this.db
+            .select({ display_name: people.display_name })
+            .from(people)
+            .where(eq(people.id, assigneeId))
+            .get()?.display_name ?? null)
+        : null;
+
       this.db
         .insert(itemEvents)
         .values({
@@ -405,7 +464,12 @@ export class ItemRepository {
           item_id: itemId,
           type: 'created',
           actor_label: actorLabel,
-          payload: JSON.stringify({ manual: true }),
+          payload: JSON.stringify({
+            manual: true,
+            from_source: Boolean(masukan.source_id),
+            assignee_name: namaPj,
+            due_display: formatTenggatSnapshot(masukan.due_at ?? null),
+          }),
           created_at: sekarang,
         })
         .run();
@@ -509,6 +573,14 @@ export class ItemRepository {
             ? 'due_changed'
             : 'edited';
 
+      const namaPjBaru = assigneePersonId
+        ? (this.db
+            .select({ display_name: people.display_name })
+            .from(people)
+            .where(eq(people.id, assigneePersonId))
+            .get()?.display_name ?? null)
+        : null;
+
       this.db
         .insert(itemEvents)
         .values({
@@ -519,8 +591,12 @@ export class ItemRepository {
           payload: JSON.stringify({
             from_work: lama.work_state,
             to_work: workBaru,
+            from_label: LABEL_STATUS_KERJA[lama.work_state as WorkState] ?? lama.work_state,
+            to_label: LABEL_STATUS_KERJA[workBaru as WorkState] ?? workBaru,
             from_review: lama.review_state,
             to_review: reviewBaru,
+            assignee_name: namaPjBaru,
+            due_display: formatTenggatSnapshot(dueAtBaru),
           }),
           created_at: sekarang,
         })
@@ -672,6 +748,7 @@ export class ItemRepository {
     actorLabel: string,
     sourceItemId: string,
     targetItemId: string,
+    overrides?: OverridesGabungDto,
   ): DetailItemDto | null {
     if (sourceItemId === targetItemId) return null;
 
@@ -692,6 +769,31 @@ export class ItemRepository {
       }
 
       const sekarang = new Date().toISOString();
+      const nilaiSebelumnya = {
+        title: target.title,
+        assignee_person_id: target.assignee_person_id,
+        due_at: target.due_at,
+      };
+
+      if (
+        overrides &&
+        (overrides.title !== undefined ||
+          overrides.assignee_person_id !== undefined ||
+          overrides.due_at !== undefined)
+      ) {
+        this.db
+          .update(items)
+          .set({
+            ...(overrides.title !== undefined ? { title: overrides.title } : {}),
+            ...(overrides.assignee_person_id !== undefined
+              ? { assignee_person_id: overrides.assignee_person_id }
+              : {}),
+            ...(overrides.due_at !== undefined ? { due_at: overrides.due_at } : {}),
+            updated_at: sekarang,
+          })
+          .where(eq(items.id, target.id))
+          .run();
+      }
 
       // Jangan memindahkan item_mentions.item_id agar unmerge dapat memulihkan bukti asli secara utuh.
       this.db
@@ -715,6 +817,7 @@ export class ItemRepository {
             payload: JSON.stringify({
               merged_item_id: sumber.id,
               merged_display_code: formatNomorTampil(sumber.display_number),
+              previous: nilaiSebelumnya,
             }),
             created_at: sekarang,
           },

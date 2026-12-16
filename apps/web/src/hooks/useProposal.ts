@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ProposalItemDto, ProposalStatus } from '@notula/shared';
+import type { OverridesGabungDto, ProposalItemDto, ProposalStatus } from '@notula/shared';
 import { panggilApi } from '../lib/klien-api.js';
 
 export function useDaftarProposal(projectId?: string, status: ProposalStatus = 'pending') {
@@ -18,11 +18,14 @@ export function useDaftarProposal(projectId?: string, status: ProposalStatus = '
 export function useTerimaProposal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (proposalId: string) =>
-      panggilApi<{ proposal: ProposalItemDto }>(`/api/v1/proposals/${proposalId}/accept`, {
+    mutationFn: (masukan: string | { proposalId: string; overrides?: OverridesGabungDto }) => {
+      const proposalId = typeof masukan === 'string' ? masukan : masukan.proposalId;
+      const overrides = typeof masukan === 'string' ? undefined : masukan.overrides;
+      return panggilApi<{ proposal: ProposalItemDto }>(`/api/v1/proposals/${proposalId}/accept`, {
         method: 'POST',
-        body: {},
-      }),
+        body: overrides ? { overrides } : {},
+      });
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['proposals'] });
       void queryClient.invalidateQueries({ queryKey: ['items'] });

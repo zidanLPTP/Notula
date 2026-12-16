@@ -1,4 +1,4 @@
-import type { ProposalItemDto, ProposalStatus } from '@notula/shared';
+import type { OverridesGabungDto, ProposalItemDto, ProposalStatus } from '@notula/shared';
 import { GalatAplikasi } from '../../infra/error.js';
 import type { ProyekRepository } from '../proyek/proyek.repository.js';
 import type { ProposalRepository } from './proposal.repository.js';
@@ -21,8 +21,13 @@ export class ProposalService {
     return this.repo.daftarPerProyek(workspaceId, projectId, status);
   }
 
-  terima(workspaceId: string, actorLabel: string, proposalId: string): ProposalItemDto {
-    const hasil = this.repo.terima(workspaceId, actorLabel, proposalId);
+  terima(
+    workspaceId: string,
+    actorLabel: string,
+    proposalId: string,
+    overrides?: OverridesGabungDto,
+  ): ProposalItemDto {
+    const hasil = this.repo.terima(workspaceId, actorLabel, proposalId, overrides);
     if (!hasil) {
       throw new GalatAplikasi(
         404,

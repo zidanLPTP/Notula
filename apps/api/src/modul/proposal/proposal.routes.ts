@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { STATUS_PROPOSAL } from '@notula/shared';
+import { STATUS_PROPOSAL, skemaTerimaProposal } from '@notula/shared';
 import { ambilSesiPemilik } from '../../middleware/auth.js';
 import { validasiPayload } from '../../middleware/validate.js';
 import type { ProposalService } from './proposal.service.js';
@@ -26,7 +26,13 @@ export function buatRouterProposal(service: ProposalService, wajibAuth: RequestH
 
   router.post('/proposals/:id/accept', (req, res) => {
     const sesi = ambilSesiPemilik(req);
-    const proposal = service.terima(sesi.workspaceId, sesi.name, String(req.params.id));
+    const masukan = validasiPayload(skemaTerimaProposal, req.body ?? {});
+    const proposal = service.terima(
+      sesi.workspaceId,
+      sesi.name,
+      String(req.params.id),
+      masukan.overrides,
+    );
     res.json({ proposal });
   });
 
