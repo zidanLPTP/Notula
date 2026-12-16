@@ -1,0 +1,313 @@
+import type { ItemKind } from '@notula/shared';
+import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
+import type { HasilUraiSumber } from '../pengurai/tipe-pengurai.js';
+import { buildTitle } from './judul.js';
+import { normalize, type HasilNormalisasi } from './normalisasi.js';
+import { resolveAssignee } from './penanggung-jawab.js';
+import { cekPertanyaanTerjawab } from './pertanyaan-terjawab.js';
+import { segmentasiKalimat } from './segmentasi.js';
+import { resolveDates } from './tanggal.js';
+import type {
+  BuktiEkstraksi,
+  ExtractResult,
+  ItemEkstraksi,
+  KonteksEkstraksi,
+  UsulanStatusEkstraksi,
+} from './tipe-ekstraksi.js';
+
+function cariPenandaCocok(
+  teksNorm: string,
+  kataSet: Set<string>,
+  daftarPenanda: string[],
+): string[] {
+  const cocok: string[] = [];
+  for (const p of daftarPenanda) {
+    const bersih = p.trim().toLowerCase();
+    if (!bersih) continue;
+    if (bersih.endsWith(':')) {
+      if (teksNorm.includes(bersih)) cocok.push(bersih);
+      continue;
+    }
+    if (!bersih.includes(' ') && !bersih.includes('-')) {
+      if (kataSet.has(bersih)) cocok.push(bersih);
+      continue;
+    }
+    const idx = teksNorm.indexOf(bersih);
+    if (idx >= 0) {
+      const sebelum = idx === 0 ? ' ' : teksNorm[idx - 1]!;
+      const sesudah = idx + bersih.length >= teksNorm.length ? ' ' : teksNorm[idx + bersih.length]!;
+      if (!/[a-z0-9]/.test(sebelum) && !/[a-z0-9]/.test(sesudah)) {
+        cocok.push(bersih);
+      }
+    }
+  }
+  return cocok;
+}
+
+function potongKutipanAman(teks: string): string {
+  const rapi = teks.replace(/\s+/g, ' ').trim();
+  return rapi.length <= 200 ? rapi : `${rapi.slice(0, 197).trim()}...`;
+}
+
+function buatBukti(
+  segmentIdx: number,
+  offsetSegmen: number,
+  startKalimat: number,
+  endKalimat: number,
+  teksKalimat: string,
+): BuktiEkstraksi {
+  return {
+    segmentIdx,
+    start: offsetSegmen + startKalimat,
+    end: offsetSegmen + endKalimat,
+    quote: potongKutipanAman(teksKalimat),
+  };
+}
+
+function deteksiJenisDanPenanda(
+  teksAsliKalimat: string,
+  hasilNorm: HasilNormalisasi,
+  aturan: AturanBahasaId,
+): {
+  kind: ItemKind | null;
+  statusProposal: 'done' | 'postpone' | 'drop' | null;
+  triggers: string[];
+  skorDasar: number;
+} {
+  const teksNorm = hasilNorm.ternormalisasi;
+  const kataSet = new Set(teksNorm.match(/[a-z0-9_]+/g) ?? []);
+  const triggers: string[] = [];
+
+  const catatanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.catatan_eksplisit);
+  if (catatanCocok.length > 0) {
+    triggers.push(...catatanCocok.map((t) => `catatan:${t}`));
+    return { kind: 'note', statusProposal: null, triggers, skorDasar: 0.84 };
+  }
+
+  const batalCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.batal);
+  if (batalCocok.length > 0) {
+    triggers.push(...batalCocok.map((t) => `batal:${t}`));
+  }
+
+  const diundurCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.diundur);
+  if (diundurCocok.length > 0) {
+    triggers.push(...diundurCocok.map((t) => `diundur:${t}`));
+  }
+
+  const selesaiCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.selesai);
+  if (selesaiCocok.length > 0) {
+    triggers.push(...selesaiCocok.map((t) => `selesai:${t}`));
+  }
+
+  const relawanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.relawan);
+  const direktifCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.direktif);
+  const kerjaCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.kata_kerja_perintah);
+  const komitmenCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.komitmen);
+  const kewajibanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.kewajiban);
+  const keputusanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.keputusan);
+  const tanyaCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.pertanyaan);
+  const tenggatCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.tenggat);
+  const domainCocok = cariPenandaCocok(teksNorm, kataSet, aturan.istilah_domain);
+
+  let statusProposal: 'done' | 'postpone' | 'drop' | null = null;
+  if (batalCocok.length > 0) statusProposal = 'drop';
+  else if (diundurCocok.length > 0) statusProposal = 'postpone';
+  else if (selesaiCocok.length > 0 && direktifCocok.length === 0) statusProposal = 'done';
+
+  // Prioritaskan relawan ("siapa yang bisa...") sebagai task tanpa PJ
+  if (relawanCocok.length > 0) {
+    triggers.push(...relawanCocok.map((t) => `relawan:${t}`));
+    return { kind: 'task', statusProposal, triggers, skorDasar: 0.76 };
+  }
+
+  // Keputusan ("disepakati", "kita pakai", "fix", "sepakat")
+  if (keputusanCocok.length > 0) {
+    triggers.push(...keputusanCocok.map((t) => `keputusan:${t}`));
+    if (domainCocok.length > 0) triggers.push(...domainCocok.map((d) => `domain:${d}`));
+    return { kind: 'decision', statusProposal, triggers, skorDasar: 0.84 };
+  }
+
+  // Pertanyaan eksplisit ('?' atau kata tanya tanpa perintah direktif kuat)
+  const adaTandaTanya = teksAsliKalimat.includes('?');
+  if ((adaTandaTanya || tanyaCocok.length > 0) && direktifCocok.length === 0 && komitmenCocok.length === 0) {
+    if (adaTandaTanya) triggers.push('tanda:?');
+    triggers.push(...tanyaCocok.map((t) => `tanya:${t}`));
+    return {
+      kind: 'question',
+      statusProposal,
+      triggers,
+      skorDasar: adaTandaTanya ? 0.82 : 0.72,
+    };
+  }
+
+  // Tugas (direktif / komitmen / kewajiban / kata kerja perintah + penguat tenggat)
+  const skorTugas =
+    (direktifCocok.length > 0 ? 0.35 : 0) +
+    (kerjaCocok.length > 0 ? 0.28 : 0) +
+    (komitmenCocok.length > 0 ? 0.35 : 0) +
+    (kewajibanCocok.length > 0 ? 0.25 : 0) +
+    (tenggatCocok.length > 0 ? 0.15 : 0) +
+    (domainCocok.length > 0 ? 0.08 : 0);
+
+  if (
+    direktifCocok.length > 0 ||
+    komitmenCocok.length > 0 ||
+    kewajibanCocok.length > 0 ||
+    (kerjaCocok.length > 0 && (tenggatCocok.length > 0 || !statusProposal))
+  ) {
+    triggers.push(...direktifCocok.map((t) => `direktif:${t}`));
+    triggers.push(...kerjaCocok.map((t) => `aksi:${t}`));
+    triggers.push(...komitmenCocok.map((t) => `komitmen:${t}`));
+    triggers.push(...kewajibanCocok.map((t) => `wajib:${t}`));
+    triggers.push(...tenggatCocok.map((t) => `tenggat:${t}`));
+    triggers.push(...domainCocok.map((t) => `domain:${t}`));
+
+    const skorDasar = Math.min(0.92, Number((0.46 + skorTugas).toFixed(2)));
+    if (skorTugas >= 0.28) {
+      return { kind: 'task', statusProposal, triggers, skorDasar };
+    }
+  }
+
+  return { kind: null, statusProposal, triggers, skorDasar: 0 };
+}
+
+/**
+ * Mesin ekstraksi Lapis 0 (aturan deterministik Bahasa Indonesia) atas hasil `parseSource()`.
+ * Tidak pernah membaca jam sistem secara langsung maupun mengakses jaringan/basis data.
+ */
+export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): ExtractResult {
+  const mulai = performance.now();
+  const aturan = konteks.aturan ?? ATURAN_ID;
+  const tz = konteks.tz ?? 'Asia/Jakarta';
+  const anchorDefault = konteks.occurredAt ?? konteks.anchorFallbackIso ?? '2026-12-14T09:00:00+07:00';
+
+  const items: ItemEkstraksi[] = [];
+  const statusProposals: UsulanStatusEkstraksi[] = [];
+  let totalKandidat = 0;
+
+  for (let i = 0; i < parsed.segments.length; i += 1) {
+    const seg = parsed.segments[i]!;
+    const anchorSegmen = seg.ts ?? anchorDefault;
+    const daftarKalimat = segmentasiKalimat(seg.text, aturan);
+
+    for (const kal of daftarKalimat) {
+      totalKandidat += 1;
+      const hasilNorm = normalize(kal.text, aturan);
+      const deteksi = deteksiJenisDanPenanda(kal.text, hasilNorm, aturan);
+      const bukti = buatBukti(seg.idx, seg.offset_start, kal.start, kal.end, kal.text);
+
+      const hasilTanggal = resolveDates(kal.text, {
+        anchorIso: anchorSegmen,
+        tz,
+        projectStartDate: konteks.projectContext?.startDate ?? null,
+        projectEndDate: konteks.projectContext?.endDate ?? null,
+        aturan,
+      });
+
+      if (deteksi.statusProposal) {
+        statusProposals.push({
+          type: deteksi.statusProposal,
+          targetHint: buildTitle({
+            kalimatAsli: kal.text,
+            kind: 'task',
+            dueRaw: hasilTanggal?.raw,
+            aturan,
+          }),
+          ...(deteksi.statusProposal === 'postpone' && hasilTanggal?.iso
+            ? { newDue: hasilTanggal.iso }
+            : {}),
+          evidence: [bukti],
+        });
+      }
+
+      if (!deteksi.kind) {
+        continue;
+      }
+
+      const judul = buildTitle({
+        kalimatAsli: kal.text,
+        kind: deteksi.kind,
+        dueRaw: hasilTanggal?.raw,
+        aturan,
+      });
+
+      const pj =
+        deteksi.kind === 'task'
+          ? resolveAssignee({
+              hasilNorm,
+              segmenSaatIni: seg,
+              indeksSegmen: i,
+              parsed,
+              konteks,
+            })
+          : { needsCheck: false };
+
+      const possiblyAnswered =
+        deteksi.kind === 'question'
+          ? cekPertanyaanTerjawab({
+              teksPertanyaanNorm: hasilNorm.ternormalisasi,
+              segmenAsal: seg,
+              indeksSegmen: i,
+              parsed,
+              anchorFallbackIso: anchorDefault,
+              tz,
+              aturan,
+            })
+          : undefined;
+
+      let keyakinan = deteksi.skorDasar;
+      if (deteksi.kind === 'task') {
+        if (pj.assignee && !pj.needsCheck) keyakinan += 0.06;
+        if (hasilTanggal?.resolved) keyakinan += 0.04;
+      }
+      if (!parsed.has_speakers) {
+        // Ambang lebih konservatif saat transkrip tidak memisahkan pembicara
+        keyakinan = Math.max(0.45, keyakinan - 0.12);
+      }
+      if (hasilTanggal && hasilTanggal.needsCheck) {
+        keyakinan = Math.min(keyakinan, hasilTanggal.confidence);
+      }
+
+      const keyakinanFinal = Number(Math.min(0.98, Math.max(0.35, keyakinan)).toFixed(2));
+      const needsCheck =
+        Boolean(pj.needsCheck) ||
+        Boolean(hasilTanggal?.needsCheck) ||
+        keyakinanFinal < 0.75 ||
+        (!parsed.has_speakers && deteksi.kind === 'task' && !pj.assignee);
+
+      items.push({
+        kind: deteksi.kind,
+        title: judul,
+        ...(pj.assignee ? { assignee: pj.assignee } : {}),
+        ...(pj.reasonNote ? { assigneeNote: pj.reasonNote } : {}),
+        ...(hasilTanggal
+          ? {
+              due: {
+                iso: hasilTanggal.iso ?? '',
+                approx: hasilTanggal.approx,
+                raw: hasilTanggal.raw,
+                resolved: hasilTanggal.resolved,
+              },
+            }
+          : {}),
+        confidence: keyakinanFinal,
+        needsCheck,
+        ...(possiblyAnswered !== undefined ? { possiblyAnswered } : {}),
+        tier: 'rules',
+        evidence: [bukti],
+        triggers: Array.from(new Set(deteksi.triggers)),
+      });
+    }
+  }
+
+  return {
+    items,
+    statusProposals,
+    stats: {
+      segments: parsed.segments.length,
+      candidates: totalKandidat,
+      llmCalls: 0,
+      ms: Number((performance.now() - mulai).toFixed(2)),
+    },
+  };
+}

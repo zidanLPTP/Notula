@@ -1,0 +1,147 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { buildTitle, extract, parseSource } from '../index.js';
+
+const direktoriIni = path.dirname(fileURLToPath(import.meta.url));
+const folderFixture = path.resolve(direktoriIni, '../../../../data/fixtures');
+
+function bacaFixture(nama: string): string {
+  return fs.readFileSync(path.join(folderFixture, nama), 'utf8');
+}
+
+describe('extract() Lapis 0 — penanda, possiblyAnswered, judul, fixture, & anti-ReDoS', () => {
+  it('hanya mengekstrak note bila ada penanda eksplisit (catatan:/info:/nb:/FYI:/penting:)', () => {
+    const teks = [
+      '14/12/26 09.00 - Tari: Catatan: ruangan pindah ke Lab RPL lantai 2.',
+      '14/12/26 09.01 - Tari: Cuaca hari ini cukup cerah.',
+      '14/12/26 09.02 - Budi: Penting: semua berkas dikumpulkan lewat tautan resmi.',
+    ].join('\n');
+
+    const parsed = parseSource({ rawText: teks, type: 'text' });
+    const hasil = extract(parsed, { people: [] });
+
+    const catatan = hasil.items.filter((i) => i.kind === 'note');
+    expect(catatan).toHaveLength(2);
+    expect(catatan[0]?.title).toContain('Ruangan pindah ke Lab RPL lantai 2');
+    expect(hasil.items.some((i) => i.title.toLowerCase().includes('cuaca'))).toBe(false);
+  });
+
+  it('melacak possiblyAnswered secara operasional untuk pertanyaan yang dijawab pembicara B <= 15 menit', () => {
+    const teksTerjawab = [
+      '14/12/26 09.00 - Adi: Kapan laporan rancangan dikumpulkan?',
+      '14/12/26 09.05 - Sari: Kita kumpulkan Jumat depan pukul 14.00 ya.',
+      '14/12/26 10.00 - Adi: Siapa yang memegang kunci ruangan?',
+      '14/12/26 10.30 - Sari: Budi yang pegang.',
+    ].join('\n');
+
+    const parsed = parseSource({ rawText: teksTerjawab, type: 'text' });
+    const hasil = extract(parsed, { people: [] });
+    const pertanyaan = hasil.items.filter((i) => i.kind === 'question');
+
+    expect(pertanyaan).toHaveLength(2);
+    expect(pertanyaan[0]?.possiblyAnswered).toBe(true);
+    // Pertanyaan ke-2 berjarak 30 menit (> 15 menit) -> tetap false
+    expect(pertanyaan[1]?.possiblyAnswered).toBe(false);
+  });
+
+  it('mematikan possiblyAnswered ketika hasSpeakers=false', () => {
+    const audioTanpaPembicara = [
+      '1',
+      '00:00:01,000 --> 00:00:04,000',
+      'Kapan jadwal demo dilaksanakan?',
+      '',
+      '2',
+      '00:00:05,000 --> 00:00:09,000',
+      'Ya besok pagi.',
+    ].join('\n');
+
+    const parsed = parseSource({ rawText: audioTanpaPembicara, type: 'audio' });
+    const hasil = extract(parsed, { people: [] });
+    const pertanyaan = hasil.items.filter((i) => i.kind === 'question');
+
+    expect(pertanyaan).toHaveLength(1);
+    expect(pertanyaan[0]?.possiblyAnswered).toBe(false);
+  });
+
+  it('buildTitle membuang sopan santun, tanggal, pengisi, membatasi <= 80 karakter, dan memiliki fallback', () => {
+    const judul = buildTitle({
+      kalimatAsli: 'tolong kirim laporan keuangan ke Bu Rina paling lambat Jumat depan ya',
+      kind: 'task',
+      dueRaw: 'Jumat depan',
+    });
+    expect(judul).toBe('Kirim laporan keuangan ke Bu Rina');
+    expect(judul.length).toBeLessThanOrEqual(80);
+
+    const judulPendek = buildTitle({ kalimatAsli: 'tolong cek', kind: 'task' });
+    expect(judulPendek.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('menghasilkan usulan status (done, postpone, drop) terpisah dari item', () => {
+    const parsed = parseSource({
+      rawText: [
+        '14/12/26 09.00 - Budi: Draft bab metodologi sudah selesai.',
+        '14/12/26 09.05 - Dina: Rapat evaluasi diundur ke 20 Desember jam 10.',
+        '14/12/26 09.10 - Tari: Pembelian spanduk batal.',
+      ].join('\n'),
+      type: 'text',
+    });
+
+    const hasil = extract(parsed, { people: [] });
+    expect(hasil.statusProposals.map((p) => p.type)).toEqual(['done', 'postpone', 'drop']);
+    expect(hasil.statusProposals[1]?.newDue).toBeDefined();
+  });
+
+  it('mengekstrak item lengkap beserta bukti kutipan <= 200 karakter pada seluruh fixture 01–07', () => {
+    const daftarFixture = [
+      '01-chat-android-multibaris.txt',
+      '02-chat-ios-am-pm.txt',
+      '03-transkrip-rapat.srt',
+      '04-transkrip-kuliah.vtt',
+      '05-dialog-polos.txt',
+      '06-catatan-rapat-bebas.txt',
+      '07-mock-stt-tanpa-pembicara.srt',
+    ];
+
+    for (const nama of daftarFixture) {
+      const parsed = parseSource({
+        rawText: bacaFixture(nama),
+        type: nama.includes('mock-stt') ? 'audio' : 'text',
+      });
+      const hasil = extract(parsed, {
+        people: [],
+        anchorFallbackIso: '2026-12-14T09:00:00+07:00',
+      });
+
+      expect(hasil.items.length).toBeGreaterThan(0);
+      for (const item of hasil.items) {
+        expect(item.tier).toBe('rules');
+        expect(item.title.length).toBeGreaterThan(0);
+        expect(item.title.length).toBeLessThanOrEqual(80);
+        expect(item.evidence.length).toBeGreaterThan(0);
+        expect(item.evidence[0]!.quote.length).toBeLessThanOrEqual(200);
+        expect(item.triggers.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('mengekstrak fixture 1.800 baris dan input patologis ~1 MB dengan cepat (anti-ReDoS)', () => {
+    const besar = parseSource({
+      rawText: bacaFixture('08-teks-besar-uji-batas.txt'),
+      type: 'text',
+    });
+    const hasilBesar = extract(besar, { people: [] });
+    expect(hasilBesar.stats.segments).toBe(1800);
+    expect(hasilBesar.stats.ms).toBeLessThan(1500);
+
+    // Input patologis panjang (~950 KB)
+    const patologis = Array.from(
+      { length: 2000 },
+      (_, idx) => `Tolong cek bagian ${'aaaa '.repeat(45)} ke-${idx + 1} besok.`,
+    ).join('\n');
+    const parsedPatologis = parseSource({ rawText: patologis, type: 'text' });
+    const hasilPatologis = extract(parsedPatologis, { people: [] });
+    expect(hasilPatologis.stats.ms).toBeLessThan(2000);
+  });
+});

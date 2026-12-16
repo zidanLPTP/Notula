@@ -1,0 +1,98 @@
+import type { ItemKind } from '@notula/shared';
+import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
+
+function hitungKata(teks: string): number {
+  const bersih = teks.trim();
+  if (!bersih) return 0;
+  return bersih.split(/\s+/).length;
+}
+
+function potongMaks80(teks: string): string {
+  const rapi = teks.replace(/\s+/g, ' ').trim();
+  if (rapi.length <= 80) return rapi;
+  const potongan = rapi.slice(0, 80);
+  const spasiTerakhir = potongan.lastIndexOf(' ');
+  return spasiTerakhir >= 35 ? potongan.slice(0, spasiTerakhir).trim() : potongan.trim();
+}
+
+function kapitalAwal(teks: string): string {
+  if (!teks) return teks;
+  return teks[0]!.toUpperCase() + teks.slice(1);
+}
+
+/**
+ * Membangun judul ekstraktif ringkas (<= 80 karakter) dari kalimat sumber
+ * sesuai aturan nlp-pipeline.md 11.
+ */
+export function buildTitle(params: {
+  kalimatAsli: string;
+  kind: ItemKind;
+  dueRaw?: string;
+  aturan?: AturanBahasaId;
+}): string {
+  const { kalimatAsli, kind, dueRaw, aturan = ATURAN_ID } = params;
+  let judul = kalimatAsli.replace(/\s+/g, ' ').trim();
+
+  // 1. Buang @mention pembuka atau sapaan nama di awal bila diikuti koma/sopan santun
+  judul = judul.replace(/^@[a-z0-9._-]+\s*,?\s*/i, '');
+
+  // 2. Buang penanda sopan santun / catatan eksplisit di awal kalimat (berulang hingga bersih)
+  const awalanUrut = [...aturan.penanda.awalan_sopan_santun].sort((a, b) => b.length - a.length);
+  let berubah = true;
+  while (berubah) {
+    berubah = false;
+    const kecil = judul.toLowerCase();
+    for (const awalan of awalanUrut) {
+      if (kecil.startsWith(awalan)) {
+        const sisa = judul.slice(awalan.length);
+        if (sisa.length === 0 || /^[\s,:]+/.test(sisa) || awalan.endsWith(':')) {
+          judul = sisa.replace(/^[\s,:]+/, '').trim();
+          berubah = true;
+          break;
+        }
+      }
+    }
+  }
+
+  // 3. Buang frasa tanggal/tenggat yang sudah terekstrak (hanya untuk tugas agar konteks kalimat tetap jelas bila pendek)
+  if (dueRaw && dueRaw.trim().length > 0 && kind === 'task') {
+    const escaped = dueRaw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const reTanggalDenganPengantar = new RegExp(
+      `\\b(?:(?:paling\\s+lambat|selambatnya|selambat-lambatnya|maksimal|deadline|batas(?:\\s+waktu)?|sebelum|pada)\\s+)?${escaped}\\b`,
+      'i',
+    );
+    const kandidatTanpaTanggal = judul.replace(reTanggalDenganPengantar, ' ').replace(/\s+/g, ' ').trim();
+    if (hitungKata(kandidatTanpaTanggal) >= 3) {
+      judul = kandidatTanpaTanggal;
+    }
+  }
+
+  // 4. Buang kata pengisi di akhir kalimat ("ya", "dong", "deh", dll.)
+  const pengisiRegex = new RegExp(
+    `(?:,\\s*|\\s+)(?:${aturan.penanda.pengisi_judul.join('|')})([.!?]*)$`,
+    'i',
+  );
+  judul = judul.replace(pengisiRegex, '$1').trim();
+
+  // 5. Rapikan tanda baca akhir (pertahankan '?' untuk pertanyaan)
+  if (kind === 'question') {
+    judul = judul.replace(/[.!,;]+$/g, '').trim();
+    if (!judul.endsWith('?')) {
+      judul = `${judul}?`;
+    }
+  } else {
+    judul = judul.replace(/[.!?,;:]+$/g, '').trim();
+  }
+
+  // 6. Fallback ke kalimat asli terpangkas jika terlalu pendek (< 3 kata)
+  if (hitungKata(judul) < 3) {
+    const fallback = kalimatAsli
+      .replace(/[.!?,;:]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const dasarFallback = kind === 'question' && !fallback.endsWith('?') ? `${fallback}?` : fallback;
+    return kapitalAwal(potongMaks80(dasarFallback));
+  }
+
+  return kapitalAwal(potongMaks80(judul));
+}

@@ -5,9 +5,10 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./rules/id.json": "./dist/rules/id.json"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

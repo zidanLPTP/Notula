@@ -1,4 +1,4 @@
-export const VERSI_MESIN_NLP = '0.2.0';
+export const VERSI_MESIN_NLP = '0.3.0';
 
 export interface AcuanWaktu {
   anchor: Date;
@@ -20,6 +20,15 @@ export function cekKesiapanMesinNlp(acuan: AcuanWaktu): {
   };
 }
 
+export * from './aturan/muat-aturan.js';
 export * from './pengurai/tipe-pengurai.js';
 export * from './pengurai/deteksi-nomor.js';
 export * from './pengurai/urai-sumber.js';
+export * from './lapis0/normalisasi.js';
+export * from './lapis0/segmentasi.js';
+export * from './lapis0/tanggal.js';
+export * from './lapis0/penanggung-jawab.js';
+export * from './lapis0/pertanyaan-terjawab.js';
+export * from './lapis0/judul.js';
+export * from './lapis0/tipe-ekstraksi.js';
+export * from './lapis0/ekstrak.js';
