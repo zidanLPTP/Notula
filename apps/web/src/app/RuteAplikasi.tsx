@@ -3,8 +3,15 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
 import { HalamanBeranda } from '../features/beranda/HalamanBeranda.js';
+import { HalamanMejaKoreksi } from '../features/koreksi/HalamanMejaKoreksi.js';
 import { HalamanBuatProyek } from '../features/onboarding/HalamanBuatProyek.js';
+import { HalamanDaftarItem } from '../features/papan/HalamanDaftarItem.js';
+import { HalamanPapanTugas } from '../features/papan/HalamanPapanTugas.js';
 import { HalamanPengaturan } from '../features/pengaturan/HalamanPengaturan.js';
+import {
+  HalamanKalenderProyekPlaceholder,
+  HalamanPengaturanProyek,
+} from '../features/proyek/HalamanPlaceholderProyek.js';
 import { HalamanRuangProyek } from '../features/proyek/HalamanRuangProyek.js';
 import { HalamanDetailSumber } from '../features/sumber/HalamanDetailSumber.js';
 import { HalamanTambahSumber } from '../features/sumber/HalamanTambahSumber.js';
@@ -103,6 +110,54 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanDetailSumber />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/review"
+          element={
+            <RuteTerlindungi>
+              <HalamanMejaKoreksi />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/review/:sourceId"
+          element={
+            <RuteTerlindungi>
+              <HalamanMejaKoreksi />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/board"
+          element={
+            <RuteTerlindungi>
+              <HalamanPapanTugas />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/list"
+          element={
+            <RuteTerlindungi>
+              <HalamanDaftarItem />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/calendar"
+          element={
+            <RuteTerlindungi>
+              <HalamanKalenderProyekPlaceholder />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/settings"
+          element={
+            <RuteTerlindungi>
+              <HalamanPengaturanProyek />
             </RuteTerlindungi>
           }
         />

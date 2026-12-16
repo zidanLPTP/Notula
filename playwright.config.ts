@@ -45,7 +45,7 @@ export default defineConfig({
         ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
         CORS_ORIGIN: `http://127.0.0.1:${portWebUji}`,
         TRUST_PROXY: 'false',
-        WORKER_ENABLED: 'false',
+        WORKER_ENABLED: 'true',
         API_DOCS_ENABLED: 'true',
         LOG_LEVEL: 'silent',
       },

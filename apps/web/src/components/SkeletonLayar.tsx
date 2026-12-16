@@ -1,0 +1,48 @@
+export function SkeletonMejaKoreksi() {
+  return (
+    <div aria-busy="true" aria-label="Memuat meja koreksi" className="grid gap-5 lg:grid-cols-12">
+      <div className="space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-6">
+        <div className="h-5 w-44 rounded bg-[var(--surface-hover)]" />
+        <div className="h-12 rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-12 rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-12 rounded-lg bg-[var(--surface-2)]" />
+      </div>
+      <div className="space-y-3 lg:col-span-6">
+        <div className="h-28 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" />
+        <div className="h-28 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonPapanTugas() {
+  return (
+    <div aria-busy="true" aria-label="Memuat papan tugas" className="grid gap-4 md:grid-cols-3">
+      {[0, 1, 2].map((kol) => (
+        <div
+          key={kol}
+          className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3"
+        >
+          <div className="h-5 w-32 rounded bg-[var(--surface-hover)]" />
+          <div className="h-24 rounded-lg border border-[var(--border)] bg-[var(--surface)]" />
+          <div className="h-24 rounded-lg border border-[var(--border)] bg-[var(--surface)]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonDaftarTabel() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Memuat daftar item"
+      className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
+    >
+      <div className="h-7 rounded bg-[var(--surface-2)]" />
+      <div className="h-10 rounded bg-[var(--surface-2)]" />
+      <div className="h-10 rounded bg-[var(--surface-2)]" />
+      <div className="h-10 rounded bg-[var(--surface-2)]" />
+    </div>
+  );
+}

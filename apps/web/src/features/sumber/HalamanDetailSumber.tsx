@@ -25,7 +25,11 @@ function formatMsKeMenitDetik(ms: number): string {
   return `${String(menit).padStart(2, '0')}:${String(detik).padStart(2, '0')}`;
 }
 
-function formatWaktuSegmen(ts: string | null, startMs: number | null, endMs: number | null): string {
+function formatWaktuSegmen(
+  ts: string | null,
+  startMs: number | null,
+  endMs: number | null,
+): string {
   if (ts) {
     const tgl = new Date(ts);
     if (!Number.isNaN(tgl.getTime())) {
@@ -72,7 +76,9 @@ export function HalamanDetailSumber() {
     return (
       <KerangkaSidebar daftarProyek={daftarProyek} proyekAktif={proyek ?? null}>
         <div className="mx-auto max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h1 className="text-lg font-semibold text-[var(--text)]">{TEKS_UI.galat.notFoundJudul}</h1>
+          <h1 className="text-lg font-semibold text-[var(--text)]">
+            {TEKS_UI.galat.notFoundJudul}
+          </h1>
           <Link
             to={`/projects/${projectId}`}
             className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
@@ -112,7 +118,9 @@ export function HalamanDetailSumber() {
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-[var(--surface-hover)] px-2 py-0.5 text-xs font-medium text-[var(--text)]">
-                {sumber.type === 'audio' ? TEKS_UI.ruangProyek.jenisAudio : TEKS_UI.ruangProyek.jenisTeks}
+                {sumber.type === 'audio'
+                  ? TEKS_UI.ruangProyek.jenisAudio
+                  : TEKS_UI.ruangProyek.jenisTeks}
               </span>
               <span className="rounded-md bg-[var(--success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--success)]">
                 {TEKS_UI.sumber.labelStatus[sumber.status]}
@@ -126,6 +134,14 @@ export function HalamanDetailSumber() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {sumber.status === 'done' ? (
+              <Link
+                to={`/projects/${projectId}/review/${sumber.id}`}
+                className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+              >
+                {TEKS_UI.ruangProyek.bukaMejaKoreksi}
+              </Link>
+            ) : null}
             <button
               type="button"
               disabled={!sumber.raw_text || prosesUlang.isPending}

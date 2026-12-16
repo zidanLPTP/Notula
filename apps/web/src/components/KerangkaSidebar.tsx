@@ -1,9 +1,23 @@
 import type { ReactNode } from 'react';
-import { FolderSimple, Gear, House, PlusCircle, SignOut, Users } from '@phosphor-icons/react';
+import {
+  CalendarBlank,
+  CheckSquareOffset,
+  FolderSimple,
+  Gear,
+  House,
+  Kanban,
+  ListBullets,
+  PlusCircle,
+  SignOut,
+  Sliders,
+  Users,
+} from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ProyekDto } from '@notula/shared';
+import { useDaftarItem } from '../hooks/useItem.js';
 import { useKeluar } from '../hooks/useSesi.js';
 import { TEKS_UI } from '../strings/id.js';
+import { MerekNotula } from './MerekNotula.js';
 import { PenandaProyek } from './PenandaProyek.js';
 import { TombolTema } from './TombolTema.js';
 
@@ -21,6 +35,11 @@ export function KerangkaSidebar({
   const lokasi = useLocation();
   const navigasi = useNavigate();
   const keluarMutation = useKeluar();
+  const { data: drafProyek = [] } = useDaftarItem({
+    project_id: proyekAktif?.id,
+    review_state: 'draft',
+  });
+  const jumlahDraf = proyekAktif ? drafProyek.length : 0;
 
   const tanganiKeluar = async () => {
     await keluarMutation.mutateAsync();
@@ -33,7 +52,7 @@ export function KerangkaSidebar({
         <div>
           <div className="flex items-center justify-between gap-2 pb-4">
             <Link to="/dashboard" className="font-display text-xl font-semibold text-[var(--text)]">
-              {TEKS_UI.merek}
+              <MerekNotula />
             </Link>
             <TombolTema />
           </div>
@@ -85,6 +104,57 @@ export function KerangkaSidebar({
                   <span>{TEKS_UI.ruangProyek.menuRingkasan}</span>
                 </Link>
                 <Link
+                  to={`/projects/${proyekAktif.id}/review`}
+                  className={`flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname.startsWith(`/projects/${proyekAktif.id}/review`)
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CheckSquareOffset size={17} />
+                    <span>{TEKS_UI.ruangProyek.menuMejaKoreksi}</span>
+                  </span>
+                  {jumlahDraf > 0 ? (
+                    <span className="font-mono-notula rounded-full border border-[var(--warning)] bg-[var(--warning-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--warning)]">
+                      {jumlahDraf}
+                    </span>
+                  ) : null}
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/board`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/board`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <Kanban size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuPapanTugas}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/list`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/list`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <ListBullets size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuDaftar}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/calendar`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/calendar`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <CalendarBlank size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuKalender}</span>
+                </Link>
+                <Link
                   to={`/projects/${proyekAktif.id}/sources/new`}
                   className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
                     lokasi.pathname === `/projects/${proyekAktif.id}/sources/new`
@@ -94,6 +164,17 @@ export function KerangkaSidebar({
                 >
                   <PlusCircle size={17} />
                   <span>{TEKS_UI.ruangProyek.tambahSumber.replace('+ ', '')}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/settings`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname === `/projects/${proyekAktif.id}/settings`
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <Sliders size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuPengaturanProyek}</span>
                 </Link>
               </nav>
             </div>

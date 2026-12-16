@@ -366,6 +366,9 @@ export function HalamanTambahSumber() {
                   placeholder={TEKS_UI.sumber.placeholderTeksMentah}
                   className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)]"
                 />
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                  {TEKS_UI.sumber.petunjukPenandaPercakapan}
+                </p>
               </div>
 
               <div className="flex justify-end">

@@ -1,5 +1,6 @@
 import { FileText, CheckSquare, CalendarBlank, ArrowRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
+import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { TEKS_UI } from '../../strings/id.js';
 
@@ -8,11 +9,17 @@ export function HalamanUtama() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <header className="border-b border-[var(--border)] bg-[var(--bg)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="font-display text-2xl font-semibold tracking-tight text-[var(--text)]">
-            {TEKS_UI.merek}
+          <Link
+            to="/"
+            className="font-display text-2xl font-semibold tracking-tight text-[var(--text)]"
+          >
+            <MerekNotula />
           </Link>
 
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-6 text-sm text-[var(--text-muted)] md:flex">
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden items-center gap-6 text-sm text-[var(--text-muted)] md:flex"
+          >
             <a href="#alur-kerja" className="hover:text-[var(--text)]">
               {TEKS_UI.publik.tautanAlur}
             </a>
@@ -111,7 +118,10 @@ export function HalamanUtama() {
           </div>
         </section>
 
-        <section id="alur-kerja" className="border-t border-[var(--border)] bg-[var(--surface-2)] py-14">
+        <section
+          id="alur-kerja"
+          className="border-t border-[var(--border)] bg-[var(--surface-2)] py-14"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <h2 className="text-xl font-semibold text-[var(--text)]">{TEKS_UI.publik.blokJudul}</h2>
             <div id="fitur-kalender" className="mt-8 grid gap-5 md:grid-cols-3">
@@ -151,7 +161,9 @@ export function HalamanUtama() {
 
       <footer className="border-t border-[var(--border)] bg-[var(--bg)] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-sm text-[var(--text-muted)] sm:px-6">
-          <span className="font-display text-lg font-medium text-[var(--text)]">{TEKS_UI.merek}</span>
+          <span className="font-display text-lg font-medium text-[var(--text)]">
+            {TEKS_UI.merek}
+          </span>
           <div className="flex items-center gap-5">
             <Link to="/privacy" className="hover:text-[var(--text)]">
               {TEKS_UI.publik.footerPrivasi}

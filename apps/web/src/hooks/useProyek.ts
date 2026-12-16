@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { MasukanBuatProyek, ProyekDto } from '@notula/shared';
+import type { MasukanBuatProyek, MasukanSuntingProyek, ProyekDto } from '@notula/shared';
 import { panggilApi } from '../lib/klien-api.js';
 import { KUNCI_SESI } from './useSesi.js';
 
@@ -41,6 +41,23 @@ export function useBuatProyek() {
     onSuccess: () => {
       void klien.invalidateQueries({ queryKey: KUNCI_DAFTAR_PROYEK });
       void klien.invalidateQueries({ queryKey: KUNCI_SESI });
+    },
+  });
+}
+
+export function useSuntingProyek() {
+  const klien = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: MasukanSuntingProyek }) => {
+      const res = await panggilApi<{ project: ProyekDto }>(`/api/v1/projects/${id}`, {
+        method: 'PATCH',
+        body: data,
+      });
+      return res.project;
+    },
+    onSuccess: (proyek) => {
+      void klien.invalidateQueries({ queryKey: KUNCI_DAFTAR_PROYEK });
+      void klien.invalidateQueries({ queryKey: ['proyek', 'detail', proyek.id] });
     },
   });
 }

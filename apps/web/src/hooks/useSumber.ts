@@ -20,7 +20,9 @@ export function useDaftarSumber(projectId?: string) {
     queryKey: kunciDaftarSumber(projectId ?? ''),
     enabled: Boolean(projectId),
     queryFn: async () => {
-      const res = await panggilApi<{ sources: SumberDto[] }>(`/api/v1/projects/${projectId}/sources`);
+      const res = await panggilApi<{ sources: SumberDto[] }>(
+        `/api/v1/projects/${projectId}/sources`,
+      );
       return res.sources;
     },
     staleTime: 15_000,

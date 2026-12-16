@@ -1,0 +1,663 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check, Keyboard, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { JENIS_ITEM, type ItemDto, type ItemKind } from '@notula/shared';
+import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import { ModalPintasan } from '../../components/ModalPintasan.js';
+import { SkeletonMejaKoreksi } from '../../components/SkeletonLayar.js';
+import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
+import {
+  useAksiMassalItem,
+  useBuatItemManual,
+  useDaftarItem,
+  useSuntingItem,
+} from '../../hooks/useItem.js';
+import { useDaftarOrang } from '../../hooks/useOrang.js';
+import {
+  useAbaikanProposal,
+  useDaftarProposal,
+  useTerimaProposal,
+} from '../../hooks/useProposal.js';
+import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
+import { useDaftarSumber, useDetailSumber } from '../../hooks/useSumber.js';
+import { TEKS_UI } from '../../strings/id.js';
+
+export function HalamanMejaKoreksi() {
+  const { id: projectId, sourceId } = useParams();
+  const navigasi = useNavigate();
+  const { data: daftarProyek = [] } = useDaftarProyek();
+  const { data: proyek } = useDetailProyek(projectId);
+  const { data: daftarSumber = [] } = useDaftarSumber(projectId);
+  const { data: daftarOrang = [] } = useDaftarOrang();
+
+  const { data: daftarDraf = [], isLoading: memuatDraf } = useDaftarItem({
+    project_id: projectId,
+    source_id: sourceId,
+    review_state: 'draft',
+  });
+  const { data: usulanPending = [] } = useDaftarProposal(projectId, 'pending');
+
+  const sumberAktifId =
+    sourceId ?? daftarDraf[0]?.mentions?.[0]?.source_id ?? daftarSumber[0]?.id ?? undefined;
+
+  const { data: detailSumber } = useDetailSumber(sumberAktifId);
+
+  const [indeksAktif, setIndeksAktif] = useState(0);
+  const [sedangSuntingId, setSedangSuntingId] = useState<string | null>(null);
+  const [drafJudul, setDrafJudul] = useState('');
+  const [drafJenis, setDrafJenis] = useState<ItemKind>('task');
+  const [drafPj, setDrafPj] = useState('');
+  const [drafTenggat, setDrafTenggat] = useState('');
+
+  const [tampilFormManual, setTampilFormManual] = useState(false);
+  const [manualJudul, setManualJudul] = useState('');
+  const [manualJenis, setManualJenis] = useState<ItemKind>('note');
+  const [manualKutipan, setManualKutipan] = useState('');
+
+  const [tampilPintasan, setTampilPintasan] = useState(false);
+  const [toast, setToast] = useState<DataToast | null>(null);
+
+  const tampilkanToast = useCallback(
+    (pesan: string, opsi?: { jenis?: 'info' | 'galat'; aksiUrungkan?: () => void }) => {
+      setToast({
+        id: Date.now(),
+        pesan,
+        jenis: opsi?.jenis ?? 'info',
+        aksiUrungkan: opsi?.aksiUrungkan,
+        labelAksi: TEKS_UI.koreksi.toastUrungkan,
+      });
+    },
+    [],
+  );
+
+  const suntingItem = useSuntingItem({
+    onGalatRollback: (msg) => tampilkanToast(msg, { jenis: 'galat' }),
+  });
+  const aksiMassal = useAksiMassalItem();
+  const buatManual = useBuatItemManual();
+  const terimaProposal = useTerimaProposal();
+  const abaikanProposal = useAbaikanProposal();
+
+  useEffect(() => {
+    if (indeksAktif >= daftarDraf.length && daftarDraf.length > 0) {
+      setIndeksAktif(daftarDraf.length - 1);
+    }
+  }, [daftarDraf.length, indeksAktif]);
+
+  const itemAktif: ItemDto | undefined = daftarDraf[indeksAktif];
+
+  const segmenDisorot = useMemo(() => {
+    const peta = new Map<number, 'aktif' | 'lain'>();
+    for (const draf of daftarDraf) {
+      const isAktif = itemAktif?.id === draf.id;
+      for (const m of draf.mentions ?? []) {
+        if (m.source_id === sumberAktifId && m.segment_idx !== null) {
+          const lama = peta.get(m.segment_idx);
+          if (isAktif || !lama) {
+            peta.set(m.segment_idx, isAktif ? 'aktif' : 'lain');
+          }
+        }
+      }
+    }
+    return peta;
+  }, [daftarDraf, itemAktif, sumberAktifId]);
+
+  const mulaiSunting = useCallback((item: ItemDto) => {
+    setSedangSuntingId(item.id);
+    setDrafJudul(item.title);
+    setDrafJenis(item.kind);
+    setDrafPj(item.assignee_name ?? '');
+    setDrafTenggat(item.due_at ? item.due_at.slice(0, 10) : '');
+  }, []);
+
+  const tanganiTerima = useCallback(
+    async (item: ItemDto) => {
+      await suntingItem.mutateAsync({
+        id: item.id,
+        data: { review_state: 'confirmed' },
+      });
+      tampilkanToast(TEKS_UI.koreksi.toastDiterima, {
+        aksiUrungkan: () => {
+          void suntingItem.mutateAsync({ id: item.id, data: { review_state: 'draft' } });
+        },
+      });
+    },
+    [suntingItem, tampilkanToast],
+  );
+
+  const tanganiTolak = useCallback(
+    async (item: ItemDto) => {
+      await suntingItem.mutateAsync({
+        id: item.id,
+        data: { review_state: 'rejected' },
+      });
+      tampilkanToast(TEKS_UI.koreksi.toastDitolak, {
+        aksiUrungkan: () => {
+          void suntingItem.mutateAsync({ id: item.id, data: { review_state: 'draft' } });
+        },
+      });
+    },
+    [suntingItem, tampilkanToast],
+  );
+
+  // Pintasan papan tombol Meja Koreksi (J/K/A/R/E/?)
+  useEffect(() => {
+    const tanganiKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setTampilPintasan((v) => !v);
+        return;
+      }
+
+      if (daftarDraf.length === 0) return;
+
+      if (e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        setIndeksAktif((i) => Math.min(daftarDraf.length - 1, i + 1));
+      } else if (e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIndeksAktif((i) => Math.max(0, i - 1));
+      } else if (e.key.toLowerCase() === 'a' && itemAktif) {
+        e.preventDefault();
+        void tanganiTerima(itemAktif);
+      } else if (e.key.toLowerCase() === 'r' && itemAktif) {
+        e.preventDefault();
+        void tanganiTolak(itemAktif);
+      } else if (e.key.toLowerCase() === 'e' && itemAktif) {
+        e.preventDefault();
+        mulaiSunting(itemAktif);
+      }
+    };
+
+    window.addEventListener('keydown', tanganiKey);
+    return () => window.removeEventListener('keydown', tanganiKey);
+  }, [daftarDraf.length, itemAktif, mulaiSunting, tanganiTerima, tanganiTolak]);
+
+  const tanganiSimpanSunting = async (e: React.FormEvent, item: ItemDto) => {
+    e.preventDefault();
+    await suntingItem.mutateAsync({
+      id: item.id,
+      data: {
+        title: drafJudul,
+        kind: drafJenis,
+        assignee_name: drafPj.trim() || null,
+        due_at: drafTenggat ? `${drafTenggat}T09:00:00.000Z` : null,
+      },
+    });
+    setSedangSuntingId(null);
+  };
+
+  const tanganiSimpanManual = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projectId || manualJudul.trim().length < 2) return;
+    await buatManual.mutateAsync({
+      project_id: projectId,
+      kind: manualJenis,
+      title: manualJudul.trim(),
+      source_id: sumberAktifId,
+      quote: manualKutipan.trim() || undefined,
+      review_state: 'confirmed',
+    });
+    setManualJudul('');
+    setManualKutipan('');
+    setTampilFormManual(false);
+    tampilkanToast(TEKS_UI.koreksi.toastDiterima);
+  };
+
+  const jumlahYakin = daftarDraf.filter((d) => d.confidence >= 0.75).length;
+
+  return (
+    <KerangkaSidebar daftarProyek={daftarProyek} proyekAktif={proyek}>
+      <div className="mx-auto max-w-7xl space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-[var(--text)]">{TEKS_UI.koreksi.judul}</h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">{TEKS_UI.koreksi.subjudul}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {daftarSumber.length > 0 ? (
+              <select
+                aria-label="Pilih sumber untuk disaring"
+                value={sourceId ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  navigasi(
+                    val ? `/projects/${projectId}/review/${val}` : `/projects/${projectId}/review`,
+                  );
+                }}
+                className="min-h-[40px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)]"
+              >
+                <option value="">{TEKS_UI.koreksi.semuaSumber}</option>
+                {daftarSumber.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setTampilFormManual((v) => !v)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              <Plus size={16} />
+              <span>{TEKS_UI.koreksi.tambahCatatanManual.replace('+ ', '')}</span>
+            </button>
+
+            {jumlahYakin > 0 && projectId ? (
+              <button
+                type="button"
+                disabled={aksiMassal.isPending}
+                onClick={() => {
+                  void aksiMassal.mutateAsync({
+                    action: 'accept_confident',
+                    project_id: projectId,
+                    source_id: sourceId,
+                  });
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+              >
+                <Check size={16} />
+                <span>
+                  {TEKS_UI.koreksi.terimaSemuaYakin} ({jumlahYakin})
+                </span>
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setTampilPintasan(true)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+            >
+              <Keyboard size={16} />
+              <span>{TEKS_UI.koreksi.tombolPintasan}</span>
+            </button>
+          </div>
+        </header>
+
+        {tampilFormManual ? (
+          <form
+            onSubmit={tanganiSimpanManual}
+            className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-12"
+          >
+            <div className="sm:col-span-5">
+              <label
+                htmlFor="manual-judul"
+                className="block text-xs font-medium text-[var(--text-muted)]"
+              >
+                {TEKS_UI.koreksi.judulCatatanManual}
+              </label>
+              <input
+                id="manual-judul"
+                type="text"
+                required
+                value={manualJudul}
+                onChange={(e) => setManualJudul(e.target.value)}
+                placeholder="Contoh: Catatan: ruangan dipindah ke Lab 2"
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="manual-jenis"
+                className="block text-xs font-medium text-[var(--text-muted)]"
+              >
+                {TEKS_UI.sidePeek.labelJenis}
+              </label>
+              <select
+                id="manual-jenis"
+                value={manualJenis}
+                onChange={(e) => setManualJenis(e.target.value as ItemKind)}
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 text-sm text-[var(--text)]"
+              >
+                {JENIS_ITEM.map((j) => (
+                  <option key={j} value={j}>
+                    {TEKS_UI.papan.jenisItem[j]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-3">
+              <label
+                htmlFor="manual-kutipan"
+                className="block text-xs font-medium text-[var(--text-muted)]"
+              >
+                Kutipan sumber (opsional)
+              </label>
+              <input
+                id="manual-kutipan"
+                type="text"
+                value={manualKutipan}
+                onChange={(e) => setManualKutipan(e.target.value)}
+                placeholder="Salin kalimat bukti singkat..."
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
+              />
+            </div>
+            <div className="flex items-end sm:col-span-2">
+              <button
+                type="submit"
+                disabled={buatManual.isPending}
+                className="min-h-[38px] w-full rounded-lg bg-[var(--action)] px-3 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+              >
+                {TEKS_UI.koreksi.simpanManual}
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {memuatDraf ? (
+          <SkeletonMejaKoreksi />
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-12">
+            {/* Panel kiri: naskah sumber bernomor #001 + stabilo bukti */}
+            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-6">
+              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <h2 className="text-sm font-semibold text-[var(--text)]">
+                  {detailSumber?.source.title ?? TEKS_UI.sumber.lembarSegmenJudul}
+                </h2>
+                {sumberAktifId ? (
+                  <Link
+                    to={`/projects/${projectId}/sources/${sumberAktifId}`}
+                    className="text-xs font-medium text-[var(--info)] hover:underline"
+                  >
+                    {TEKS_UI.ruangProyek.bukaDetailSumber}
+                  </Link>
+                ) : null}
+              </div>
+
+              {!detailSumber || detailSumber.segments.length === 0 ? (
+                <p className="py-8 text-center text-sm text-[var(--text-muted)]">
+                  {TEKS_UI.sumber.lembarKosong}
+                </p>
+              ) : (
+                <div className="mt-3 max-h-[620px] space-y-1.5 overflow-y-auto pr-1">
+                  {detailSumber.segments.map((seg) => {
+                    const sorot = segmenDisorot.get(seg.idx);
+                    const kelasSorot =
+                      sorot === 'aktif'
+                        ? 'border-[var(--border-strong)] bg-[var(--highlight-active)] text-[var(--highlight-ink)]'
+                        : sorot === 'lain'
+                          ? 'border-transparent bg-[var(--highlight)] text-[var(--highlight-ink)]'
+                          : 'border-transparent hover:bg-[var(--surface-2)]';
+
+                    return (
+                      <div
+                        key={seg.id}
+                        className={`flex gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-colors duration-150 ${kelasSorot}`}
+                      >
+                        <span className="font-mono-notula shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
+                          #{String(seg.idx).padStart(3, '0')}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          {seg.speaker_label ? (
+                            <span className="mr-1.5 font-semibold">{seg.speaker_label}:</span>
+                          ) : null}
+                          <span>{seg.text}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* Panel kanan: kartu draf & usulan status */}
+            <section className="space-y-3 lg:col-span-6">
+              {usulanPending.length > 0 ? (
+                <div className="space-y-2 rounded-xl border border-[var(--warning)] bg-[var(--warning-soft)] p-3.5">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--warning)]">
+                    {TEKS_UI.koreksi.usulanStatusJudul} ({usulanPending.length})
+                  </h2>
+                  {usulanPending.map((u) => (
+                    <div
+                      key={u.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--surface)] px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-mono-notula font-semibold">
+                          {u.target_display_code}
+                        </span>{' '}
+                        <span>{u.target_title}</span>
+                        <span className="ml-2 text-[var(--text-muted)]">
+                          ({u.proposal_type.replace('_', ' ')})
+                        </span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void terimaProposal.mutateAsync(u.id)}
+                          className="rounded bg-[var(--action)] px-2.5 py-1 font-medium text-[var(--action-contrast)]"
+                        >
+                          {TEKS_UI.koreksi.setujuiUsulan}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void abaikanProposal.mutateAsync(u.id)}
+                          className="rounded border border-[var(--border)] px-2.5 py-1"
+                        >
+                          {TEKS_UI.koreksi.abaikanUsulan}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {daftarDraf.length === 0 ? (
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+                  <AnimasiLottie jenis="catatan" label={TEKS_UI.koreksi.kosongJudul} ukuran={84} />
+                  <h2 className="mt-3 text-base font-semibold text-[var(--text)]">
+                    {TEKS_UI.koreksi.kosongJudul}
+                  </h2>
+                  <p className="mx-auto mt-1.5 max-w-[48ch] text-sm text-[var(--text-muted)]">
+                    {TEKS_UI.koreksi.kosongIsi}
+                  </p>
+                  <Link
+                    to={`/projects/${projectId}/board`}
+                    className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+                  >
+                    {TEKS_UI.koreksi.lihatPapan}
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {daftarDraf.map((draf, idx) => {
+                    const isAktif = idx === indeksAktif;
+                    const isSunting = sedangSuntingId === draf.id;
+                    const yakin = draf.confidence >= 0.75 && !draf.needs_check;
+
+                    return (
+                      <article
+                        key={draf.id}
+                        onClick={() => setIndeksAktif(idx)}
+                        className={`rounded-xl border bg-[var(--surface)] p-4 transition-colors duration-150 ${
+                          isAktif
+                            ? 'border-[var(--border-strong)] shadow-sm'
+                            : 'border-[var(--border)] hover:border-[var(--text-muted)]'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono-notula text-xs font-semibold text-[var(--text-muted)]">
+                              {draf.display_code}
+                            </span>
+                            <span className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium">
+                              {TEKS_UI.papan.jenisItem[draf.kind]}
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                                yakin
+                                  ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                                  : 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                              }`}
+                            >
+                              {yakin ? TEKS_UI.koreksi.yakin : TEKS_UI.koreksi.perluDicek}
+                            </span>
+                            {draf.possibly_answered ? (
+                              <span className="rounded-md bg-[var(--info-soft)] px-2 py-0.5 text-xs font-medium text-[var(--info)]">
+                                {TEKS_UI.koreksi.mungkinTerjawab}
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                mulaiSunting(draf);
+                              }}
+                              aria-label={`${TEKS_UI.koreksi.sunting} ${draf.display_code}`}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                            >
+                              <PencilSimple size={14} />
+                              <span>{TEKS_UI.koreksi.sunting}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void tanganiTolak(draf);
+                              }}
+                              aria-label={`${TEKS_UI.koreksi.tolak} ${draf.display_code}`}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+                            >
+                              <X size={14} />
+                              <span>{TEKS_UI.koreksi.tolak}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void tanganiTerima(draf);
+                              }}
+                              aria-label={`${TEKS_UI.koreksi.terima} ${draf.display_code}`}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--action)] px-3 text-xs font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+                            >
+                              <Check size={14} />
+                              <span>{TEKS_UI.koreksi.terima}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {isSunting ? (
+                          <form
+                            onSubmit={(e) => void tanganiSimpanSunting(e, draf)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-3 space-y-3 border-t border-[var(--border)] pt-3"
+                          >
+                            <input
+                              type="text"
+                              value={drafJudul}
+                              onChange={(e) => setDrafJudul(e.target.value)}
+                              aria-label="Sunting judul draf"
+                              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
+                            />
+                            <div className="grid gap-2 sm:grid-cols-3">
+                              <select
+                                value={drafJenis}
+                                onChange={(e) => setDrafJenis(e.target.value as ItemKind)}
+                                aria-label="Sunting jenis"
+                                className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 text-xs text-[var(--text)]"
+                              >
+                                {JENIS_ITEM.map((j) => (
+                                  <option key={j} value={j}>
+                                    {TEKS_UI.papan.jenisItem[j]}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                type="text"
+                                list="daftar-pj-saran"
+                                value={drafPj}
+                                onChange={(e) => setDrafPj(e.target.value)}
+                                placeholder="Nama PJ..."
+                                aria-label="Sunting penanggung jawab"
+                                className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 text-xs text-[var(--text)]"
+                              />
+                              <input
+                                type="date"
+                                value={drafTenggat}
+                                onChange={(e) => setDrafTenggat(e.target.value)}
+                                aria-label="Sunting tanggal tenggat"
+                                className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 text-xs text-[var(--text)]"
+                              />
+                            </div>
+                            <datalist id="daftar-pj-saran">
+                              {daftarOrang.map((o) => (
+                                <option key={o.id} value={o.display_name} />
+                              ))}
+                            </datalist>
+                            <div className="flex gap-2">
+                              <button
+                                type="submit"
+                                className="rounded-lg bg-[var(--action)] px-3 py-1.5 text-xs font-medium text-[var(--action-contrast)]"
+                              >
+                                {TEKS_UI.koreksi.simpanSunting}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSedangSuntingId(null)}
+                                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs"
+                              >
+                                {TEKS_UI.koreksi.batalSunting}
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <h3 className="mt-2.5 text-sm font-semibold text-[var(--text)]">
+                              {draf.title}
+                            </h3>
+                            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
+                              <span>
+                                PJ:{' '}
+                                <strong className="text-[var(--text)]">
+                                  {draf.assignee_name ?? TEKS_UI.koreksi.tanpaPj}
+                                </strong>
+                                {draf.assignee_reason
+                                  ? ` (${TEKS_UI.koreksi.alasanPjLabel[draf.assignee_reason] ?? draf.assignee_reason})`
+                                  : ''}
+                              </span>
+                              <span>
+                                Tenggat:{' '}
+                                <strong className="font-mono-notula text-[var(--text)]">
+                                  {draf.due_at
+                                    ? draf.due_at.slice(0, 10)
+                                    : draf.due_raw
+                                      ? `Belum terbaca: "${draf.due_raw}"`
+                                      : '-'}
+                                </strong>
+                              </span>
+                            </div>
+                            {draf.mentions?.[0] ? (
+                              <p className="mt-2 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-muted)]">
+                                "{draf.mentions[0].quote}"
+                              </p>
+                            ) : null}
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+
+      <ModalPintasan terbuka={tampilPintasan} onTutup={() => setTampilPintasan(false)} />
+      <ToastUndo toast={toast} onTutup={() => setToast(null)} />
+    </KerangkaSidebar>
+  );
+}

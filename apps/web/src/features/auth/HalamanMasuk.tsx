@@ -4,6 +4,7 @@ import { Eye, EyeSlash, FileText } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaMasuk, type MasukanMasuk } from '@notula/shared';
+import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { useMasuk } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
@@ -41,10 +42,13 @@ export function HalamanMasuk() {
 
   return (
     <div className="grid min-h-screen bg-[var(--bg)] text-[var(--text)] lg:grid-cols-2">
-      {/* Panel kiri gelap mengikuti tata letak referensi split 50/50 */}
-      <aside className="hidden flex-col justify-between bg-[var(--surface-contrast)] p-10 text-[var(--ink-contrast)] lg:flex">
-        <Link to="/" className="font-display text-2xl font-semibold text-[var(--ink-contrast)]">
-          {TEKS_UI.merek}
+      {/* Panel kiri berganti kontras saat tema Light/Dark ditukar */}
+      <aside className="hidden flex-col justify-between bg-[var(--auth-contrast-bg)] p-10 text-[var(--auth-contrast-ink)] lg:flex">
+        <Link
+          to="/"
+          className="font-display text-2xl font-semibold text-[var(--auth-contrast-ink)]"
+        >
+          <MerekNotula />
         </Link>
 
         <div className="my-auto max-w-lg space-y-8">
@@ -87,14 +91,16 @@ export function HalamanMasuk() {
           </div>
         </div>
 
-        <span className="text-xs text-[var(--ink-contrast)]/70">{TEKS_UI.auth.edisiFooter}</span>
+        <span className="text-xs text-[var(--auth-contrast-ink)]/70">
+          {TEKS_UI.auth.edisiFooter}
+        </span>
       </aside>
 
       {/* Panel kanan formulir */}
       <main className="flex flex-col justify-between p-6 sm:p-10">
         <div className="flex items-center justify-between">
           <Link to="/" className="font-display text-xl font-semibold text-[var(--text)] lg:hidden">
-            {TEKS_UI.merek}
+            <MerekNotula />
           </Link>
           <div className="ml-auto">
             <TombolTema />

@@ -4,6 +4,7 @@ import { Eye, EyeSlash, ArrowRight, UploadSimple, Checks, Kanban } from '@phosph
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaDaftar, type MasukanDaftar } from '@notula/shared';
+import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { useDaftar } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
@@ -45,7 +46,7 @@ export function HalamanDaftar() {
       <main className="flex flex-col justify-between p-6 sm:p-10">
         <div className="flex items-center justify-between">
           <Link to="/" className="font-display text-xl font-semibold text-[var(--text)] lg:hidden">
-            {TEKS_UI.merek}
+            <MerekNotula />
           </Link>
           <div className="ml-auto">
             <TombolTema />
@@ -89,7 +90,10 @@ export function HalamanDaftar() {
             </div>
 
             <div>
-              <label htmlFor="daftar-email" className="block text-sm font-medium text-[var(--text)]">
+              <label
+                htmlFor="daftar-email"
+                className="block text-sm font-medium text-[var(--text)]"
+              >
                 {TEKS_UI.auth.labelEmail}
               </label>
               <input
@@ -109,7 +113,10 @@ export function HalamanDaftar() {
             </div>
 
             <div>
-              <label htmlFor="daftar-sandi" className="block text-sm font-medium text-[var(--text)]">
+              <label
+                htmlFor="daftar-sandi"
+                className="block text-sm font-medium text-[var(--text)]"
+              >
                 {TEKS_UI.auth.labelSandi}
               </label>
               <div className="relative mt-1.5">
@@ -118,7 +125,9 @@ export function HalamanDaftar() {
                   type={lihatSandi ? 'text' : 'password'}
                   autoComplete="new-password"
                   placeholder={TEKS_UI.auth.placeholderSandiDaftar}
-                  aria-describedby={errors.password ? 'daftar-sandi-galat' : 'daftar-sandi-petunjuk'}
+                  aria-describedby={
+                    errors.password ? 'daftar-sandi-galat' : 'daftar-sandi-petunjuk'
+                  }
                   {...register('password')}
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-10 pl-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
                 />
@@ -162,41 +171,44 @@ export function HalamanDaftar() {
         <div />
       </main>
 
-      {/* Panel kanan gelap mengikuti tata letak referensi split 50/50 terbalik */}
-      <aside className="hidden flex-col justify-between bg-[var(--surface-contrast)] p-10 text-[var(--ink-contrast)] lg:flex">
-        <Link to="/" className="font-display text-2xl font-semibold text-[var(--ink-contrast)]">
-          {TEKS_UI.merek}
+      {/* Panel kanan berganti kontras saat tema Light/Dark ditukar */}
+      <aside className="hidden flex-col justify-between bg-[var(--auth-contrast-bg)] p-10 text-[var(--auth-contrast-ink)] lg:flex">
+        <Link
+          to="/"
+          className="font-display text-2xl font-semibold text-[var(--auth-contrast-ink)]"
+        >
+          <MerekNotula />
         </Link>
 
         <div className="my-auto max-w-lg">
           <p className="font-display text-4xl leading-snug font-medium">
             “{TEKS_UI.auth.kutipanDaftar}”
           </p>
-          <p className="mt-4 text-sm leading-relaxed text-[var(--ink-contrast)]/75">
+          <p className="mt-4 text-sm leading-relaxed text-[var(--auth-contrast-ink)]/75">
             {TEKS_UI.auth.subKutipanDaftar}
           </p>
 
-          <div className="mt-10 border-t border-[var(--ink-contrast)]/15 pt-6">
-            <p className="font-mono-notula text-[11px] tracking-wider text-[var(--ink-contrast)]/65">
+          <div className="mt-10 border-t border-[var(--auth-contrast-ink)]/15 pt-6">
+            <p className="font-mono-notula text-[11px] tracking-wider text-[var(--auth-contrast-ink)]/65">
               {TEKS_UI.auth.judulLangkah}
             </p>
             <div className="mt-3 grid grid-cols-3 gap-3">
-              <div className="rounded-lg border border-[var(--ink-contrast)]/15 p-3">
-                <div className="flex items-center justify-between text-[var(--ink-contrast)]/70">
+              <div className="rounded-lg border border-[var(--auth-contrast-ink)]/15 p-3">
+                <div className="flex items-center justify-between text-[var(--auth-contrast-ink)]/70">
                   <span className="font-mono-notula text-xs">01</span>
                   <UploadSimple size={15} />
                 </div>
                 <p className="mt-3 text-xs font-medium leading-snug">{TEKS_UI.auth.langkah1}</p>
               </div>
-              <div className="rounded-lg border border-[var(--ink-contrast)]/15 p-3">
-                <div className="flex items-center justify-between text-[var(--ink-contrast)]/70">
+              <div className="rounded-lg border border-[var(--auth-contrast-ink)]/15 p-3">
+                <div className="flex items-center justify-between text-[var(--auth-contrast-ink)]/70">
                   <span className="font-mono-notula text-xs">02</span>
                   <Checks size={15} />
                 </div>
                 <p className="mt-3 text-xs font-medium leading-snug">{TEKS_UI.auth.langkah2}</p>
               </div>
-              <div className="rounded-lg border border-[var(--ink-contrast)]/15 p-3">
-                <div className="flex items-center justify-between text-[var(--ink-contrast)]/70">
+              <div className="rounded-lg border border-[var(--auth-contrast-ink)]/15 p-3">
+                <div className="flex items-center justify-between text-[var(--auth-contrast-ink)]/70">
                   <span className="font-mono-notula text-xs">03</span>
                   <Kanban size={15} />
                 </div>
@@ -206,7 +218,9 @@ export function HalamanDaftar() {
           </div>
         </div>
 
-        <span className="text-xs text-[var(--ink-contrast)]/65">{TEKS_UI.auth.edisiFooter}</span>
+        <span className="text-xs text-[var(--auth-contrast-ink)]/65">
+          {TEKS_UI.auth.edisiFooter}
+        </span>
       </aside>
     </div>
   );

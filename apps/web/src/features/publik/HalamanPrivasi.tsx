@@ -31,27 +31,29 @@ export function HalamanPrivasi() {
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <h2 className="text-base font-semibold">1. Pemrosesan Catatan Pihak Ketiga</h2>
             <p className="mt-2 text-[var(--text-muted)]">
-              Catatan diskusi atau rekaman yang kamu masukkan hanya disimpan di ruang kerja pribadimu.
-              Pastikan peserta rapat mengetahui dan menyetujui pencatatan atau perekaman sesuai prinsip
-              pelindungan data pribadi (UU PDP).
+              Catatan diskusi atau rekaman yang kamu masukkan hanya disimpan di ruang kerja
+              pribadimu. Pastikan peserta rapat mengetahui dan menyetujui pencatatan atau perekaman
+              sesuai prinsip pelindungan data pribadi (UU PDP).
             </p>
           </section>
 
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <h2 className="text-base font-semibold">2. Retensi Data, Penyensoran, &amp; Cadangan</h2>
+            <h2 className="text-base font-semibold">
+              2. Retensi Data, Penyensoran, &amp; Cadangan
+            </h2>
             <p className="mt-2 text-[var(--text-muted)]">
-              Teks mentah dapat dipilih agar otomatis dihapus setelah diproses atau setelah 7/30 hari,
-              sementara daftar tugas dan kutipan bukti singkat tetap terjaga. Salinan cadangan basis
-              data dirotasi dan dihapus berkala maksimal 7–14 hari.
+              Teks mentah dapat dipilih agar otomatis dihapus setelah diproses atau setelah 7/30
+              hari, sementara daftar tugas dan kutipan bukti singkat tetap terjaga. Salinan cadangan
+              basis data dirotasi dan dihapus berkala maksimal 7–14 hari.
             </p>
           </section>
 
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <h2 className="text-base font-semibold">3. Keamanan Akses &amp; Tautan Tamu</h2>
             <p className="mt-2 text-[var(--text-muted)]">
-              Kata sandi disimpan dalam bentuk hash terenkripsi satu arah, sesi pemilik disimpan sebagai
-              hash cookie aman tanpa akses skrip sisi klien, dan tautan berbagi menyembunyikan teks
-              mentah penuh secara bawaan.
+              Kata sandi disimpan dalam bentuk hash terenkripsi satu arah, sesi pemilik disimpan
+              sebagai hash cookie aman tanpa akses skrip sisi klien, dan tautan berbagi
+              menyembunyikan teks mentah penuh secara bawaan.
             </p>
           </section>
         </div>

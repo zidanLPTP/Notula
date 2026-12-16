@@ -41,6 +41,9 @@
   --proj-kayu: #6d4c41;
   --proj-kayu-soft: #efebe9;
 
+  --brand-dot: #af3011;
+  --auth-contrast-bg: #191918;
+  --auth-contrast-ink: #f7f7f5;
   --font-sans: 'Onest', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'Fraunces Variable', Georgia, serif;
@@ -75,6 +78,9 @@
   --highlight-ink: #fef3c7;
 
   /* 6 warna proyek terkalibrasi Dark (WCAG AA >= 7,76:1) */
+  --brand-dot: #af3011;
+  --auth-contrast-bg: #f7f7f5;
+  --auth-contrast-ink: #191918;
   --proj-batu: #cbd5e1;
   --proj-batu-soft: #282e36;
   --proj-laut: #7dd3fc;
