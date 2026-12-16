@@ -35,5 +35,10 @@ test.describe('Pengaturan Pemeriksaan Lanjutan & Pemakaian Kuota', () => {
     await expect(page).toHaveURL(/\/settings\/usage$/);
     await expect(page.getByRole('heading', { name: 'Pemakaian kuota bulanan' })).toBeVisible();
     await expect(page.getByText('Jumlah pemeriksaan', { exact: true })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Privasi & Akun' }).click();
+    await expect(page).toHaveURL(/\/settings\/privacy$/);
+    await expect(page.getByRole('button', { name: 'Unduh data akun (JSON)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hapus akun permanen' })).toBeVisible();
   });
 });

@@ -210,9 +210,10 @@ describe('Integrasi Item, FTS5, Retensi, Merge/Unmerge, dan Worker Threads', () 
     const daftar = await agen.get(`/api/v1/items?project_id=${projectId}`).expect(200);
     expect(daftar.body.items.length).toBeGreaterThan(0);
 
-    // Jalankan sweep_retention dengan waktu masa depan (8 hari setelah sekarang).
+    // Jalankan sweep_retention dengan waktu masa depan (8 hari setelah sekarang) + VACUUM.
+    expect(koneksiDb.sqlite.pragma('secure_delete', { simple: true })).toBe(1);
     const delapanHariKemudian = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString();
-    const jumlahDisapu = jalankanSweepRetention(koneksiDb, delapanHariKemudian);
+    const jumlahDisapu = jalankanSweepRetention(koneksiDb, delapanHariKemudian, true);
     expect(jumlahDisapu).toBe(1);
 
     // segments_fts wajib mengembalikan 0 hasil setelah trigger 'delete' + 'optimize'.

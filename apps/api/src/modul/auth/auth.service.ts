@@ -97,4 +97,12 @@ export class AuthService {
     });
     return this.ambilSaya(userId, workspaceId);
   }
+
+  eksporAkun(userId: string, workspaceId: string) {
+    return this.repo.eksporDataAkun(userId, workspaceId);
+  }
+
+  hapusAkun(userId: string) {
+    this.repo.hapusAkun(userId);
+  }
 }

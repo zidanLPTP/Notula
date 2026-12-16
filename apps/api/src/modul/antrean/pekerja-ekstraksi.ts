@@ -493,6 +493,7 @@ export async function jalankanEkstraksiSumber(
 export function jalankanSweepRetention(
   koneksiDb: KoneksiBasisData,
   sekarangIso: string = new Date().toISOString(),
+  runVacuum: boolean = false,
 ): number {
   const { db, sqlite } = koneksiDb;
   const kandidat = db
@@ -521,6 +522,9 @@ export function jalankanSweepRetention(
     sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
     try {
       sqlite.pragma('wal_checkpoint(TRUNCATE)');
+      if (runVacuum) {
+        sqlite.exec('VACUUM;');
+      }
     } catch {
       // Abaikan pada DB :memory:.
     }

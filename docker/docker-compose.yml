@@ -1,0 +1,32 @@
+services:
+  notula:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: notula-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_PATH: /app/data/notula.db
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      APP_URL: ${APP_URL:-http://localhost:3001}
+      SESSION_SECRET: ${SESSION_SECRET:?Wajib isi SESSION_SECRET minimal 32 karakter}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Wajib isi ENCRYPTION_KEY minimal 32 karakter}
+      WORKER_ENABLED: "true"
+      ALLOW_LOCAL_LLM_URL: ${ALLOW_LOCAL_LLM_URL:-false}
+      UPLOAD_MAX_AUDIO_MB: ${UPLOAD_MAX_AUDIO_MB:-25}
+      RATE_LIMIT_MAX_PER_MIN: ${RATE_LIMIT_MAX_PER_MIN:-20}
+    volumes:
+      - notula_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  notula_data:

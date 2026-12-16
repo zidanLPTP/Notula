@@ -808,6 +808,36 @@ export function buatSpesifikasiOpenApi() {
     },
   });
 
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/account/export.json',
+    tags: ['Akun'],
+    summary: 'Ekspor seluruh data akun pribadi dalam format JSON',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      200: {
+        description: 'Berkas JSON ekspor data akun',
+        content: {
+          'application/json': { schema: z.record(z.string(), z.unknown()) },
+        },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/account',
+    tags: ['Akun'],
+    summary: 'Hapus akun pemilik beserta seluruh workspace, proyek, dan data terkait',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      204: { description: 'Akun dan seluruh data berhasil dihapus' },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
   const generator = new OpenApiGeneratorV31(registry.definitions);
   return generator.generateDocument({
     openapi: '3.1.0',

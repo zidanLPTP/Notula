@@ -173,4 +173,73 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
       .set('X-CSRF-Token', csrf1)
       .expect(204);
   });
+
+  it('mengekspor data akun JSON dan menghapus akun beserta seluruh datanya', async () => {
+    const agenEkspor = request.agent(app);
+    await agenEkspor
+      .post('/api/v1/auth/register')
+      .send({ name: 'Tika', email: 'tika@contoh.id', password: 'PasswordKuat123!' })
+      .expect(201);
+    const csrfEkspor = await ambilCsrf(agenEkspor);
+
+    await agenEkspor
+      .post('/api/v1/projects')
+      .set('X-CSRF-Token', csrfEkspor)
+      .send({
+        name: 'Proyek Ekspor',
+        focus_summary: 'Menguji ekspor JSON dan hapus akun',
+        color: 'laut',
+      })
+      .expect(201);
+
+    const resEkspor = await agenEkspor.get('/api/v1/account/export.json').expect(200);
+    expect(resEkspor.headers['content-disposition']).toContain('attachment');
+    expect(resEkspor.body.user.email).toBe('tika@contoh.id');
+    expect(resEkspor.body.projects).toHaveLength(1);
+
+    await agenEkspor.delete('/api/v1/account').set('X-CSRF-Token', csrfEkspor).expect(204);
+    await agenEkspor.get('/api/v1/me').expect(401);
+  });
+
+  it('memverifikasi 100% endpoint /api/v1/* terdokumentasi di /api/v1/openapi.json', async () => {
+    const resSpec = await request(app).get('/api/v1/openapi.json').expect(200);
+    const paths = resSpec.body.paths as Record<string, Record<string, unknown>>;
+
+    const daftarRute: Array<{ method: string; path: string }> = [];
+    function kumpulRute(stack: unknown[], awalan = '') {
+      for (const layer of stack as Array<{
+        route?: { path: string; methods: Record<string, boolean> };
+        handle?: { stack?: unknown[] };
+      }>) {
+        if (layer.route) {
+          const penuh = `${awalan}${layer.route.path === '/' ? '' : layer.route.path}`;
+          if (penuh.startsWith('/api/v1/') && penuh !== '/api/v1/openapi.json') {
+            const pathOpenApi = penuh.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+            for (const [m, aktif] of Object.entries(layer.route.methods)) {
+              if (aktif) daftarRute.push({ method: m.toLowerCase(), path: pathOpenApi });
+            }
+          }
+        } else if (layer.handle?.stack) {
+          kumpulRute(layer.handle.stack, awalan || '/api/v1');
+        }
+      }
+    }
+
+    const routerApp = (
+      app as unknown as {
+        router?: { stack?: unknown[] };
+        _router?: { stack?: unknown[] };
+      }
+    );
+    kumpulRute(routerApp.router?.stack ?? routerApp._router?.stack ?? []);
+    expect(daftarRute.length).toBeGreaterThan(20);
+
+    for (const r of daftarRute) {
+      expect(paths[r.path], `Path ${r.path} belum ada di OpenAPI`).toBeDefined();
+      expect(
+        paths[r.path]?.[r.method],
+        `Method ${r.method.toUpperCase()} ${r.path} belum ada di OpenAPI`,
+      ).toBeDefined();
+    }
+  });
 });

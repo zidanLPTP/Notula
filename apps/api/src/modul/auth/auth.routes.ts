@@ -65,5 +65,19 @@ export function buatRouterAuth(params: {
     res.json(service.suntingSaya(sesi.userId, sesi.workspaceId, masukan));
   });
 
+  router.get('/account/export.json', wajibAuth, (req, res) => {
+    const sesi = ambilSesiPemilik(req);
+    const data = service.eksporAkun(sesi.userId, sesi.workspaceId);
+    res.setHeader('Content-Disposition', 'attachment; filename="notula-ekspor-akun.json"');
+    res.json(data);
+  });
+
+  router.delete('/account', wajibAuth, (req, res) => {
+    const sesi = ambilSesiPemilik(req);
+    service.hapusAkun(sesi.userId);
+    res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
+    res.status(204).end();
+  });
+
   return router;
 }

@@ -1,7 +1,19 @@
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import type Database from 'better-sqlite3';
 import type { BasisDataNotula } from '../../db/client.js';
-import { memberships, projects, sessions, users, workspaces } from '../../db/schema.js';
+import {
+  itemMentions,
+  items,
+  labelSamples,
+  memberships,
+  people,
+  projects,
+  sessions,
+  shareLinks,
+  sources,
+  users,
+  workspaces,
+} from '../../db/schema.js';
 import type { SesiPemilikAktif } from '../../middleware/auth.js';
 
 export class AuthRepository {
@@ -150,5 +162,84 @@ export class AuthRepository {
 
   perbaruiProfil(userId: string, pembaruan: { name?: string; tz?: string }) {
     this.db.update(users).set(pembaruan).where(eq(users.id, userId)).run();
+  }
+
+  eksporDataAkun(userId: string, workspaceId: string) {
+    const user = this.db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        tz: users.tz,
+        created_at: users.created_at,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .get();
+    const workspace = this.db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get();
+    const daftarProyek = this.db
+      .select()
+      .from(projects)
+      .where(eq(projects.workspace_id, workspaceId))
+      .all();
+    const daftarOrang = this.db
+      .select()
+      .from(people)
+      .where(eq(people.workspace_id, workspaceId))
+      .all();
+    const daftarSumber = this.db
+      .select()
+      .from(sources)
+      .where(eq(sources.workspace_id, workspaceId))
+      .all();
+    const daftarItem = this.db
+      .select()
+      .from(items)
+      .where(eq(items.workspace_id, workspaceId))
+      .all();
+    const daftarTautan = this.db
+      .select({
+        id: shareLinks.id,
+        target_type: shareLinks.target_type,
+        target_id: shareLinks.target_id,
+        permission: shareLinks.permission,
+        include_raw_text: shareLinks.include_raw_text,
+        revoked_at: shareLinks.revoked_at,
+        created_at: shareLinks.created_at,
+      })
+      .from(shareLinks)
+      .where(eq(shareLinks.workspace_id, workspaceId))
+      .all();
+    const daftarSampel = this.db
+      .select()
+      .from(labelSamples)
+      .where(eq(labelSamples.workspace_id, workspaceId))
+      .all();
+
+    return {
+      exported_at: new Date().toISOString(),
+      user: user ?? null,
+      workspace: workspace ?? null,
+      projects: daftarProyek,
+      people: daftarOrang,
+      sources: daftarSumber,
+      items: daftarItem,
+      share_links: daftarTautan,
+      label_samples: daftarSampel,
+      item_mentions_count: this.db.select({ total: count() }).from(itemMentions).get()?.total ?? 0,
+    };
+  }
+
+  hapusAkun(userId: string) {
+    this.sqlite.transaction(() => {
+      this.db.delete(users).where(eq(users.id, userId)).run();
+    })();
+    this.sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
+    this.sqlite.exec("INSERT INTO items_fts(items_fts) VALUES ('optimize');");
+    try {
+      this.sqlite.pragma('wal_checkpoint(TRUNCATE)');
+    } catch {
+      // Abaikan pada DB :memory:.
+    }
   }
 }

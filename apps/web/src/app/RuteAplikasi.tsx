@@ -11,6 +11,7 @@ import { HalamanDaftarItem } from '../features/papan/HalamanDaftarItem.js';
 import { HalamanPapanTugas } from '../features/papan/HalamanPapanTugas.js';
 import { HalamanPemeriksaanLanjutan } from '../features/pengaturan/HalamanPemeriksaanLanjutan.js';
 import { HalamanPengaturan } from '../features/pengaturan/HalamanPengaturan.js';
+import { HalamanPrivasiAkun } from '../features/pengaturan/HalamanPrivasiAkun.js';
 import {
   HalamanKalenderProyekPlaceholder,
   HalamanPengaturanProyek,
@@ -202,6 +203,14 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanPemeriksaanLanjutan />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/settings/privacy"
+          element={
+            <RuteTerlindungi>
+              <HalamanPrivasiAkun />
             </RuteTerlindungi>
           }
         />

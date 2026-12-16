@@ -89,6 +89,12 @@ export function HalamanPengaturan() {
             >
               {TEKS_UI.pemeriksaan.tabKuota}
             </Link>
+            <Link
+              to="/settings/privacy"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+            >
+              {TEKS_UI.privasiAkun.tabPrivasi}
+            </Link>
           </div>
         </header>
 

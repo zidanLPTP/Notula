@@ -415,4 +415,18 @@ export const TEKS_UI = {
     kartuBiaya: 'Perkiraan biaya bulan ini',
     kartuRasioCache: 'Efisiensi cache',
   },
+  privasiAkun: {
+    tabPrivasi: 'Privasi & Akun',
+    judulEkspor: 'Ekspor data akun (JSON)',
+    isiEkspor:
+      'Unduh salinan seluruh data proyek, sumber, item, dan pengaturan milikmu dalam format JSON.',
+    tombolEkspor: 'Unduh data akun (JSON)',
+    judulHapus: 'Hapus akun & seluruh data',
+    isiHapus:
+      'Menghapus akun akan menghapus permanen seluruh workspace, proyek, catatan sumber, dan daftar item milikmu.',
+    tombolHapus: 'Hapus akun permanen',
+    konfirmasiJudul: 'Yakin ingin menghapus akun secara permanen?',
+    konfirmasiIsi: 'Tindakan ini tidak dapat dibatalkan dan seluruh data proyekmu akan dihapus.',
+    konfirmasiYa: 'Ya, hapus akun saya',
+  },
 } as const;
