@@ -51,7 +51,8 @@ export default defineConfig({
       },
     },
     {
-      command: `npm --workspace=@notula/web exec -- vite --host 127.0.0.1 --port ${portWebUji} --strictPort`,
+      // --bypass-lock: server uji memakai port sendiri, jadi boleh berjalan berdampingan dengan `npm run dev`.
+      command: `npm --workspace=@notula/web exec -- vite --host 127.0.0.1 --port ${portWebUji} --strictPort --bypass-lock`,
       url: `http://127.0.0.1:${portWebUji}/`,
       reuseExistingServer: false,
       timeout: 30_000,
