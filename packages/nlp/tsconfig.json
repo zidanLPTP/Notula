@@ -5,5 +5,5 @@
     "rootDir": ".",
     "declaration": true
   },
-  "include": ["src/**/*.ts", "rules/**/*.json"]
+  "include": ["src/**/*.ts", "rules/**/*.json", "model/**/*.json"]
 }

@@ -1,5 +1,6 @@
 import type { ItemKind } from '@notula/shared';
 import type { AturanBahasaId } from '../aturan/muat-aturan.js';
+import type { ModelKlasifier } from '../klasifier/tipe-klasifier.js';
 
 export type AlasanPj =
   | 'mention'
@@ -31,6 +32,8 @@ export interface KonteksEkstraksi {
   anchorFallbackIso?: string;
   projectContext?: KonteksProyekNlp;
   aturan?: AturanBahasaId;
+  mode?: 'rules_only' | 'hybrid';
+  model?: ModelKlasifier | null;
 }
 
 export interface PenanggungJawabHasil {
@@ -66,7 +69,7 @@ export interface ItemEkstraksi {
   confidence: number;
   needsCheck: boolean;
   possiblyAnswered?: boolean;
-  tier: 'rules';
+  tier: 'rules' | 'classifier';
   evidence: BuktiEkstraksi[];
   triggers: string[];
 }

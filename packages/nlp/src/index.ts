@@ -1,4 +1,4 @@
-export const VERSI_MESIN_NLP = '0.3.0';
+export const VERSI_MESIN_NLP = '0.4.0';
 
 export interface AcuanWaktu {
   anchor: Date;
@@ -32,3 +32,10 @@ export * from './lapis0/pertanyaan-terjawab.js';
 export * from './lapis0/judul.js';
 export * from './lapis0/tipe-ekstraksi.js';
 export * from './lapis0/ekstrak.js';
+export * from './klasifier/tipe-klasifier.js';
+export * from './klasifier/fitur.js';
+export * from './klasifier/inferensi.js';
+export * from './klasifier/latih.js';
+export * from './klasifier/muat-model.js';
+export * from './klasifier/validasi-silang.js';
+export * from './evaluasi/metrik.js';

@@ -8,13 +8,15 @@
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
     },
-    "./rules/id.json": "./dist/rules/id.json"
+    "./rules/id.json": "./dist/rules/id.json",
+    "./model/classifier.json": "./dist/model/classifier.json"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "eval": "tsx src/eval-placeholder.ts"
+    "train": "tsx scripts/latih-klasifier.ts",
+    "eval": "tsx scripts/evaluasi-nlp.ts"
   },
   "dependencies": {
     "@notula/shared": "*"

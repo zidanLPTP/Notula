@@ -60,9 +60,9 @@ export default tseslint.config(
     },
   },
   {
-    // Larang Express, DB, jaringan, dan fs pada kode produksi packages/nlp (file uji boleh membaca fixture).
+    // Larang Express, DB, jaringan, dan fs pada kode produksi packages/nlp (file uji dan skrip CLI boleh membaca data).
     files: ['packages/nlp/**/*.ts'],
-    ignores: ['packages/nlp/**/*.test.ts'],
+    ignores: ['packages/nlp/**/*.test.ts', 'packages/nlp/scripts/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

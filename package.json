@@ -19,6 +19,7 @@
     "typecheck": "npm run build --workspace=@notula/shared && npm run build --workspace=@notula/nlp && npm run typecheck --workspace=@notula/shared && npm run typecheck --workspace=@notula/nlp && npm run typecheck --workspace=@notula/api && npm run typecheck --workspace=@notula/web",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "nlp:train": "npm run train --workspace=@notula/nlp",
     "nlp:eval": "npm run eval --workspace=@notula/nlp",
     "seed:basic": "npm run seed:basic --workspace=@notula/api"
   },

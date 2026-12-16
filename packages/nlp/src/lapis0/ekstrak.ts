@@ -1,5 +1,6 @@
 import type { ItemKind } from '@notula/shared';
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
+import { classify } from '../klasifier/inferensi.js';
 import type { HasilUraiSumber } from '../pengurai/tipe-pengurai.js';
 import { buildTitle } from './judul.js';
 import { normalize, type HasilNormalisasi } from './normalisasi.js';
@@ -189,6 +190,9 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   const pembicaraPercakapan = ekstrakDaftarPembicaraPercakapan(parsed);
   let totalKandidat = 0;
 
+  const mode = konteks.mode ?? (konteks.model ? 'hybrid' : 'rules_only');
+  const modelAktif = mode === 'hybrid' ? konteks.model ?? null : null;
+
   for (let i = 0; i < parsed.segments.length; i += 1) {
     const seg = parsed.segments[i]!;
     const anchorSegmen = seg.ts ?? anchorDefault;
@@ -224,19 +228,44 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         });
       }
 
-      if (!deteksi.kind) {
+      let jenisTerpilih: ItemKind | null = deteksi.kind;
+      let skorPenanda = deteksi.skorDasar;
+      let tierItem: ItemEkstraksi['tier'] = 'rules';
+      const triggersFinal = [...deteksi.triggers];
+
+      const hasilKlas =
+        modelAktif && deteksi.kind !== 'note' ? classify(modelAktif, kal.text, aturan) : null;
+
+      // Mode hybrid (Konfigurasi B): klasifier 5 kelas dapat menangkap komitmen implisit atau menyaring kalimat 'other'.
+      if (modelAktif && hasilKlas && deteksi.kind !== 'note') {
+        if (
+          jenisTerpilih === null &&
+          !deteksi.statusProposal &&
+          (hasilKlas.label === 'task' ||
+            hasilKlas.label === 'decision' ||
+            hasilKlas.label === 'question') &&
+          hasilKlas.probabilities[hasilKlas.label] >= 0.48
+        ) {
+          jenisTerpilih = hasilKlas.label;
+          skorPenanda = 0.25;
+          tierItem = 'classifier';
+          triggersFinal.push(`klasifier:${hasilKlas.label}`);
+        }
+      }
+
+      if (!jenisTerpilih) {
         continue;
       }
 
       const judul = buildTitle({
         kalimatAsli: kal.text,
-        kind: deteksi.kind,
+        kind: jenisTerpilih,
         dueRaw: hasilTanggal?.raw,
         aturan,
       });
 
       const pj =
-        deteksi.kind === 'task'
+        jenisTerpilih === 'task'
           ? resolveAssignee({
               hasilNorm,
               segmenSaatIni: seg,
@@ -248,7 +277,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
           : { needsCheck: false };
 
       const possiblyAnswered =
-        deteksi.kind === 'question'
+        jenisTerpilih === 'question'
           ? cekPertanyaanTerjawab({
               teksPertanyaanNorm: hasilNorm.ternormalisasi,
               segmenAsal: seg,
@@ -260,11 +289,42 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
             })
           : undefined;
 
-      let keyakinan = deteksi.skorDasar;
-      if (deteksi.kind === 'task') {
-        if (pj.assignee && !pj.needsCheck) keyakinan += 0.06;
-        if (hasilTanggal?.resolved) keyakinan += 0.04;
+      let keyakinan = skorPenanda;
+      if (modelAktif && hasilKlas && jenisTerpilih !== 'note') {
+        const pKlas = hasilKlas.probabilities[jenisTerpilih];
+        const bonus = (hasilTanggal?.resolved ? 0.45 : 0) + (pj.assignee ? 0.55 : 0);
+        const penaltiRetoris =
+          jenisTerpilih === 'question' &&
+          !triggersFinal.includes('tanda:?') &&
+          hasilKlas.label === 'other'
+            ? modelAktif.weights.penaltiRetoris
+            : 0;
+        const skorGabungan =
+          modelAktif.weights.w1 * pKlas +
+          modelAktif.weights.w2 * skorPenanda +
+          modelAktif.weights.w3 * bonus -
+          penaltiRetoris;
+
+        // Saring salah positif kalimat non-aksi (other) bila skor gabungan jatuh di bawah ambang ragu.
+        const penaltiOther =
+          hasilKlas.label === 'other' && hasilKlas.probabilities.other >= 0.65 && skorPenanda < 0.85
+            ? 0.28
+            : 0;
+
+        keyakinan = skorGabungan - penaltiOther;
+        if (keyakinan < modelAktif.thresholds.ragu) {
+          continue;
+        }
+        if (tierItem === 'rules' && pKlas >= 0.55) {
+          tierItem = 'classifier';
+        }
+      } else {
+        if (jenisTerpilih === 'task') {
+          if (pj.assignee && !pj.needsCheck) keyakinan += 0.06;
+          if (hasilTanggal?.resolved) keyakinan += 0.04;
+        }
       }
+
       if (!parsed.has_speakers) {
         // Ambang lebih konservatif saat transkrip tidak memisahkan pembicara
         keyakinan = Math.max(0.45, keyakinan - 0.12);
@@ -274,14 +334,15 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
       }
 
       const keyakinanFinal = Number(Math.min(0.98, Math.max(0.35, keyakinan)).toFixed(2));
+      const ambangYakin = modelAktif ? modelAktif.thresholds.yakin : 0.75;
       const needsCheck =
         Boolean(pj.needsCheck) ||
         Boolean(hasilTanggal?.needsCheck) ||
-        keyakinanFinal < 0.75 ||
-        (!parsed.has_speakers && deteksi.kind === 'task' && !pj.assignee);
+        keyakinanFinal < ambangYakin ||
+        (!parsed.has_speakers && jenisTerpilih === 'task' && !pj.assignee);
 
       items.push({
-        kind: deteksi.kind,
+        kind: jenisTerpilih,
         title: judul,
         ...(pj.assignee ? { assignee: pj.assignee } : {}),
         ...(pj.reasonNote ? { assigneeNote: pj.reasonNote } : {}),
@@ -298,9 +359,9 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         confidence: keyakinanFinal,
         needsCheck,
         ...(possiblyAnswered !== undefined ? { possiblyAnswered } : {}),
-        tier: 'rules',
+        tier: tierItem,
         evidence: [bukti],
-        triggers: Array.from(new Set(deteksi.triggers)),
+        triggers: Array.from(new Set(triggersFinal)),
       });
     }
   }
