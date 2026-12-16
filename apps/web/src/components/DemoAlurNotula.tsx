@@ -762,20 +762,81 @@ export function DemoAlurNotula() {
           {/* Efek Gelombang Klik */}
           <div ref={gelombangRef} className="demo-gelombang-klik" aria-hidden="true" />
 
-          {/* Kursor SVG Kartun */}
+          {/* Kursor SVG Tulang Ikan */}
           <svg
             ref={kursorRef}
             className="demo-kursor"
-            viewBox="0 0 28 28"
+            viewBox="0 0 44 32"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
+            {/* Halo putih agar tulang ikan tetap tegas di atas latar gelap maupun terang */}
+            <g stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 22L13.5 11.5Q12 18.5 15.5 25L4 22Z" fill="#FFFFFF" />
+              <line x1="14" y1="18.5" x2="33" y2="11.5" />
+              <line x1="17.5" y1="12.5" x2="20" y2="21.5" />
+              <line x1="22.5" y1="10" x2="25.5" y2="20.5" />
+              <line x1="27.5" y1="8.8" x2="30" y2="17.8" />
+              <path d="M33 11.5L40 4.5L37.8 10.2L41 15L33 11.5Z" fill="#FFFFFF" />
+            </g>
+
+            {/* Kepala ikan */}
             <path
-              d="M5 3L11.2 23.5L14.6 15.3L22.8 11.9L5 3Z"
+              d="M4 22L13.5 11.5Q12 18.5 15.5 25L4 22Z"
               fill="#FFFFFF"
               stroke="#191918"
-              strokeWidth="2.3"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            <circle cx="9.8" cy="19.2" r="1.4" fill="#191918" />
+
+            {/* Tulang belakang */}
+            <line
+              x1="14"
+              y1="18.5"
+              x2="33"
+              y2="11.5"
+              stroke="#191918"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+
+            {/* Tiga tulang rusuk (tengah paling panjang) */}
+            <line
+              x1="17.5"
+              y1="12.5"
+              x2="20"
+              y2="21.5"
+              stroke="#191918"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="22.5"
+              y1="10"
+              x2="25.5"
+              y2="20.5"
+              stroke="#191918"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="27.5"
+              y1="8.8"
+              x2="30"
+              y2="17.8"
+              stroke="#191918"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+
+            {/* Ekor bercabang */}
+            <path
+              d="M33 11.5L40 4.5L37.8 10.2L41 15L33 11.5Z"
+              fill="#FFFFFF"
+              stroke="#191918"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
           </svg>
