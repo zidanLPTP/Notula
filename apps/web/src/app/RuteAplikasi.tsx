@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { SkeletonLayar } from '../components/SkeletonLayar.js';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
+import { LayoutAuth } from '../features/auth/LayoutAuth.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
 import { HalamanTidakDitemukan } from '../features/publik/HalamanTidakDitemukan.js';
 import { HalamanUtama } from '../features/publik/HalamanUtama.js';
@@ -137,8 +138,10 @@ export function RuteAplikasi() {
       <Suspense fallback={<SkeletonLayar />}>
         <Routes>
         <Route path="/" element={<HalamanUtama />} />
-        <Route path="/login" element={<HalamanMasuk />} />
-        <Route path="/register" element={<HalamanDaftar />} />
+        <Route element={<LayoutAuth />}>
+          <Route path="/login" element={<HalamanMasuk />} />
+          <Route path="/register" element={<HalamanDaftar />} />
+        </Route>
         <Route path="/privacy" element={<HalamanPrivasi />} />
         <Route path="/s/:token" element={<HalamanTamuBerbagi />} />
 
