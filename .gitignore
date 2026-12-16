@@ -1,15 +1,15 @@
 # Dokumen spesifikasi, blueprint, & aturan internal (RAHASIA — dilarang di-push ke GitHub)
 # Catatan: root README.md TIDAK diabaikan agar bisa dipakai sebagai README publik GitHub.
-Agent.md
-docs/
-spec.md
-architecture.md
-nlp-pipeline.md
-styleguide.md
-evaluation.md
-roadmap.md
-list_skill.md
-screnshoot/
+/Agent.md
+/docs/
+/spec.md
+/architecture.md
+/nlp-pipeline.md
+/styleguide.md
+/evaluation.md
+/roadmap.md
+/list_skill.md
+/screnshoot/
 
 # Dependensi & hasil build
 node_modules/
