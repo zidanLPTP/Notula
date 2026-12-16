@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" role="img" aria-labelledby="judul-rekaman-suara desk-rekaman-suara">
   <title id="judul-rekaman-suara">Kartu Fitur Rekaman Suara Notula</title>
-  <desc id="desk-rekaman-suara">Ilustrasi bergaya kartun kartu Rekaman Suara dengan kucing hitam yang melempar tulang ikan ke arah kiri menuju kucing putih.</desc>
+  <desc id="desk-rekaman-suara">Ilustrasi bergaya kartun kartu Rekaman Suara dengan kucing hitam bersenyum jail yang melempar tulang ikan ke arah kiri menuju kucing putih.</desc>
 
   <defs>
     <style>
@@ -39,13 +39,22 @@
   <g transform="translate(88, 6)">
     
     <path d="M14 22 L17 3 L30 13 Q40 10 50 13 L63 3 L66 22 Z" fill="#191918" stroke="#191918" stroke-width="2.3" stroke-linejoin="round" />
-    <ellipse cx="40" cy="21" rx="26" ry="13" fill="#191918" />
+    <ellipse cx="40" cy="21" rx="26" ry="13.5" fill="#191918" />
 
     
-    <circle cx="29" cy="19" r="3.6" fill="#FFFFFF" />
-    <circle cx="27.5" cy="19" r="1.7" fill="#191918" />
-    <circle cx="46" cy="19" r="3.6" fill="#FFFFFF" />
-    <circle cx="44.5" cy="19" r="1.7" fill="#191918" />
+    <path d="M23 13 L32 15" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M42 15 Q47 12 51 14.2" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+
+    
+    <circle cx="28" cy="18.2" r="3.6" fill="#FFFFFF" />
+    <circle cx="26.4" cy="18.4" r="1.7" fill="#191918" />
+    <circle cx="46" cy="18.2" r="3.6" fill="#FFFFFF" />
+    <circle cx="44.4" cy="18.4" r="1.7" fill="#191918" />
+
+    
+    <path d="M25.5 24.5 Q27 22.3 29 23.4" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M27 23.5 Q35 29.5 44 26" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M31 26.1 L32.3 28.5 L33.8 26.6 Z" fill="#FFFFFF" />
 
     
     <path d="M7 19 L16 20 M6 24 L15 24 M64 20 L73 19 M65 24 L74 24" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
@@ -86,8 +95,8 @@
 
   
   <text x="48" y="146" class="teks-sans" font-size="22" font-weight="700" fill="#191918">Rekaman Suara</text>
-  <text x="48" y="176" class="teks-sans" font-size="15" fill="#63635E">Transkrip langsung di perangkatmu dengan pengingat izin rekam.</text>
-  <text x="48" y="200" class="teks-sans" font-size="15" fill="#63635E">Sunting salah dengar nama sebelum diekstrak jadi daftar tugas.</text>
+  <text x="48" y="176" class="teks-sans" font-size="15" fill="#63635E">Ubah rekaman suara jadi teks, koreksi hasilnya,</text>
+  <text x="48" y="200" class="teks-sans" font-size="15" fill="#63635E">lalu jadikan daftar tugas.</text>
 
   
   <rect x="48" y="226" width="508" height="72" rx="12" fill="#F7F7F5" stroke="#191918" stroke-width="2" />
