@@ -1,0 +1,5 @@
+Rapat Evaluasi Progres Proyek Notula
+Agenda utama membahas kejelasan alur tambah sumber teks dan pratinjau rekaman suara.
+Catatan: jangan tampilkan pilihan manual format obrolan di layar pengguna.
+Disepakati bahwa semua teks antarmuka memakai Bahasa Indonesia yang santai dan jelas.
+Penting: pastikan halaman privasi menjelaskan opsi penghapusan teks mentah.

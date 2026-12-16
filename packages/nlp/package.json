@@ -14,5 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "eval": "tsx src/eval-placeholder.ts"
+  },
+  "dependencies": {
+    "@notula/shared": "*"
   }
 }

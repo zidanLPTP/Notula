@@ -1,4 +1,4 @@
-export const VERSI_MESIN_NLP = '0.1.0';
+export const VERSI_MESIN_NLP = '0.2.0';
 
 export interface AcuanWaktu {
   anchor: Date;
@@ -19,3 +19,7 @@ export function cekKesiapanMesinNlp(acuan: AcuanWaktu): {
     tz: acuan.tz,
   };
 }
+
+export * from './pengurai/tipe-pengurai.js';
+export * from './pengurai/deteksi-nomor.js';
+export * from './pengurai/urai-sumber.js';

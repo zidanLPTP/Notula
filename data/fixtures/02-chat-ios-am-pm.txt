@@ -1,0 +1,6 @@
+[15/12/2026, 8:45:10 AM] Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+[15/12/2026, 9:05:12 AM] Adi: Halo, apakah berkas rancangan basis data sudah dicek?
+[15/12/2026, 9:07:30 AM] Sari: Belum selesai, baru bagian tabel sumber.
+Tolong cek kolom retensi supaya sesuai batas waktu 30 hari.
+[15/12/2026, 9:10:00 AM] Adi: This message was deleted
+[15/12/2026, 1:15:05 PM] Sari: Oke, disepakati kita pakai skema migrasi baru minggu ini.

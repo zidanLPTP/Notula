@@ -40,7 +40,7 @@ export default tseslint.config(
     },
   },
   {
-    // Jaga kemurnian dan determinisme paket NLP: tanpa jam sistem, Express, DB, jaringan, maupun fs.
+    // Jaga kemurnian dan determinisme paket NLP: tanpa jam sistem di seluruh paket.
     files: ['packages/nlp/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -57,6 +57,13 @@ export default tseslint.config(
             'Dilarang memanggil new Date() tanpa argumen di packages/nlp. Teruskan acuan waktu lewat parameter anchor.',
         },
       ],
+    },
+  },
+  {
+    // Larang Express, DB, jaringan, dan fs pada kode produksi packages/nlp (file uji boleh membaca fixture).
+    files: ['packages/nlp/**/*.ts'],
+    ignores: ['packages/nlp/**/*.test.ts'],
+    rules: {
       'no-restricted-imports': [
         'error',
         {

@@ -1,0 +1,10 @@
+14/12/26 08.55 - Pesan dan panggilan terenkripsi secara end-to-end. Tidak seorang pun di luar chat ini, termasuk WhatsApp, yang dapat membaca atau mendengarkannya.
+14/12/26 09.00 - Dina: Pagi teman-teman, jangan lupa agenda rapat mingguan KP jam 10.00 ya.
+14/12/26 09.02 - Budi: <Media tidak disertakan>
+14/12/26 09.04 - Dina: Tolong siapkan dua hal hari ini:
+1. Draf bab metodologi diperbaiki
+2. Lampiran jadwal wawancara dikirim sebelum Jumat depan
+14/12/26 09.07 - +62 811-0000-0001: Siap, aku kirim draf bab metodologi sore ini.
+14/12/26 09.10 - Raka: img-jadwal.jpg (file terlampir)
+14/12/26 09.12 - Dina: Pesan ini dihapus
+14/12/26 09.15 - Tari: Catatan: ruangan pindah ke Lab RPL lantai 2 karena aula sedang dipakai seminar.

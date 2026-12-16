@@ -1,0 +1,5 @@
+Dina: Kita perlu meninjau ulang daftar tugas sebelum sidang KP.
+Raka: Bagian antarmuka tambah sumber sudah hampir rampung.
+Dina: Tolong lengkapi peringatan izin perekaman suara di tab Audio.
+Budi: Apakah berkas contoh sudah mencakup dialog multibaris?
+Raka: Sudah, total ada delapan berkas contoh di folder fixtures.

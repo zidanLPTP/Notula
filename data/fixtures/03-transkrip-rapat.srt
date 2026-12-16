@@ -1,0 +1,12 @@
+1
+00:00:01,000 --> 00:00:06,500
+Dina: Selamat pagi semuanya, mari kita mulai pembahasan jadwal demo aplikasi.
+
+2
+00:00:07,200 --> 00:00:14,000
+Budi: Aku sudah merapikan contoh percakapan fiktif
+dan menyiapkan skrip uji untuk besok pagi.
+
+3
+00:00:15,500 --> 00:00:22,100
+Tari: Sepakat, presentasi ringkas dikumpulkan Jumat depan pukul 14.00.
