@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 436" width="720" height="436" role="img" aria-labelledby="notula-judul notula-desk">
+  <title id="notula-judul">Pratinjau Lembar Bukti Notula</title>
+  <desc id="notula-desk">Ilustrasi bergaya kartun dari Percakapan-Tim.txt dengan dua kucing mengintip di atas kartu dan sorotan baris #002 dari Zidan yang diekstrak menjadi kartu tindak lanjut berstempel Diterima.</desc>
+
+  <defs>
+    <style>
+      .teks-sans { font-family: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .teks-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  
+  <g stroke="#191918" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <path d="M22 64 L12 58 M20 78 L10 80 M28 50 L22 40" />
+    <path d="M698 340 L708 334 M700 354 L710 356" />
+  </g>
+
+  
+  <g transform="translate(490, 8)">
+    
+    <path d="M12 26 L15 7 L29 17 Q41 14 53 17 L67 7 L70 26 Z" fill="#191918" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+    
+    <circle cx="33" cy="20" r="3.6" fill="#FFFFFF" />
+    <circle cx="34.6" cy="20" r="1.7" fill="#191918" />
+    <circle cx="51" cy="20" r="3.6" fill="#FFFFFF" />
+    <circle cx="52.6" cy="20" r="1.7" fill="#191918" />
+    
+    <path d="M6 20 L15 21 M5 25 L14 25 M66 21 L75 20 M67 25 L76 25" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  
+  <g transform="translate(578, 6)">
+    
+    <path d="M12 28 L16 8 L30 18 Q42 15 54 18 L68 8 L72 28 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" stroke-linejoin="round" />
+    
+    <path d="M56 18 L67 10 L70 26 L56 26 Z" fill="#191918" />
+    
+    <circle cx="32" cy="22" r="2.3" fill="#191918" />
+    <circle cx="52" cy="22" r="2.3" fill="#191918" />
+    <path d="M39 25 Q42 28 45 25" fill="none" stroke="#191918" stroke-width="1.8" stroke-linecap="round" />
+    
+    <path d="M8 22 L17 23 M7 27 L16 27 M67 23 L76 22 M68 27 L77 27" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+
+  
+  <rect x="34" y="42" width="656" height="372" rx="20" fill="#191918" />
+
+  
+  <rect x="26" y="34" width="656" height="372" rx="20" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" />
+
+  
+  <g transform="translate(498, 29)">
+    <rect x="0" y="0" width="14" height="11" rx="5.5" fill="#191918" stroke="#191918" stroke-width="2.2" />
+    <rect x="52" y="0" width="14" height="11" rx="5.5" fill="#191918" stroke="#191918" stroke-width="2.2" />
+  </g>
+
+  
+  <g transform="translate(586, 29)">
+    <rect x="0" y="0" width="14" height="11" rx="5.5" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" />
+    <rect x="54" y="0" width="14" height="11" rx="5.5" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" />
+  </g>
+
+  
+  <g transform="translate(52, 54)">
+    <path d="M2 3 C2 1.5 3.5 0 5 0 L15 0 L22 7 L22 23 C22 24.5 20.5 26 19 26 L5 26 C3.5 26 2 24.5 2 23 Z" fill="#F7F7F5" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
+    <path d="M15 0 L15 7 L22 7" fill="none" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
+    <line x1="6.5" y1="13" x2="17.5" y2="13" stroke="#191918" stroke-width="1.8" stroke-linecap="round" />
+    <line x1="6.5" y1="18" x2="14.5" y2="18" stroke="#191918" stroke-width="1.8" stroke-linecap="round" />
+
+    <text x="34" y="18" class="teks-mono" font-size="15" font-weight="500" fill="#191918">Percakapan-Tim.txt</text>
+  </g>
+
+  
+  <line x1="50" y1="94" x2="658" y2="94" stroke="#E6E6E2" stroke-width="2" stroke-linecap="round" />
+
+  
+  <text x="52" y="128" class="teks-mono" font-size="14" font-weight="500" fill="#63635E">#001</text>
+  <text x="114" y="128" class="teks-sans" font-size="16" fill="#191918">
+    <tspan font-weight="700">Teddy:</tspan> Naskah bab 3 sudah final, tinggal cek tabel
+  </text>
+  <text x="114" y="153" class="teks-sans" font-size="16" fill="#191918">
+    lampiran sebelum naik cetak.
+  </text>
+
+  
+  <text x="52" y="202" class="teks-mono" font-size="14" font-weight="700" fill="#191918">#002</text>
+
+  <rect x="104" y="177" width="554" height="72" rx="12" fill="#FDE047" />
+  <rect x="100" y="173" width="554" height="72" rx="12" fill="#FEF08A" stroke="#191918" stroke-width="2.2" />
+
+  <text x="114" y="202" class="teks-sans" font-size="16" fill="#191918">
+    <tspan font-weight="700">Zidan:</tspan> Bowo, tolong revisi tabel lampiran dikumpulkan
+  </text>
+  <text x="114" y="227" class="teks-sans" font-size="16" fill="#191918">
+    besok pukul 10.00 WIB ke meja saya.
+  </text>
+
+  
+  <path d="M70 218 C64 242 68 256 86 266" fill="none" stroke="#191918" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4" />
+  <path d="M81 260 L88 267 L79 270" fill="none" stroke="#191918" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <rect x="56" y="278" width="602" height="104" rx="14" fill="#191918" />
+  <rect x="52" y="274" width="602" height="104" rx="14" fill="#F7F7F5" stroke="#191918" stroke-width="2.2" />
+  <rect x="64" y="288" width="6" height="76" rx="3" fill="#186A42" stroke="#191918" stroke-width="1.5" />
+
+  <text x="84" y="305" class="teks-mono" font-size="13" font-weight="500" letter-spacing="0.6" fill="#63635E">TINDAK LANJUT · Ref #002</text>
+  <text x="84" y="335" class="teks-sans" font-size="17" font-weight="700" fill="#191918">Kumpulkan revisi tabel lampiran (Bowo)</text>
+  <text x="84" y="361" class="teks-sans" font-size="14" fill="#63635E">Tenggat: Besok, 10.00 WIB</text>
+
+  
+  <g transform="translate(508, 308) rotate(-3)">
+    <rect x="3" y="3" width="122" height="40" rx="9" fill="#186A42" />
+    <rect x="0" y="0" width="122" height="40" rx="9" fill="#E7F4ED" stroke="#186A42" stroke-width="2.4" />
+    <path d="M14 20.5 L19 25.5 L29 14.5" fill="none" stroke="#186A42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="37" y="25" class="teks-mono" font-size="14" font-weight="700" letter-spacing="0.6" fill="#186A42">DITERIMA</text>
+  </g>
+</svg>
