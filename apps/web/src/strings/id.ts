@@ -52,18 +52,6 @@ export const TEKS_UI = {
     sorotanJudul: 'Sorotan Fitur Utama',
     sorotanSubjudul:
       'Setiap langkah dirancang agar kamu memegang kendali penuh atas tugas dan bukti asalnya.',
-    sorotan1Judul: 'Meja Koreksi & Usulan Gabung Sisi-ke-Sisi',
-    sorotan1Isi:
-      'Draf baru (#NTL-001) selalu berdampingan dengan kutipan #002. Jika tugas serupa ditemukan di sumber lain, muncul perbandingan kiri-kanan untuk digabung atas persetujuanmu.',
-    sorotan2Judul: 'Satu Data, Tiga Tampilan + Kalender Universal',
-    sorotan2Isi:
-      'Pindah instan antara Papan Tugas, Kalender Proyek, dan Daftar, atau pantau seluruh tenggat lintas proyek di Kalender Universal.',
-    sorotan3Judul: 'Tanya Proyek Berbukti Kutipan',
-    sorotan3Isi:
-      'Ajukan pertanyaan seputar catatan proyek dan dapatkan jawaban yang menaut langsung ke baris segmen asalnya.',
-    sorotan4Judul: 'Privasi Terkendali & Retensi Otomatis',
-    sorotan4Isi:
-      'Pilih apakah naskah mentah langsung dihapus setelah diproses, disimpan 7 atau 30 hari, atau dipertahankan, sementara daftar tugas dan kutipan singkatnya tetap aman.',
     tabelBandingJudul: 'Perbandingan yang Sepadan',
     tabelBandingSubjudul: 'Membandingkan 3 cara menangani hasil diskusi dan rapat:',
     tabelBandingKolom: [

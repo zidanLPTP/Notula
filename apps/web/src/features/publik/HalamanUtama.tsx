@@ -1,19 +1,11 @@
-import {
-  ArrowRight,
-  CalendarBlank,
-  ChatCircleText,
-  Check,
-  GitMerge,
-  Kanban,
-  ListBullets,
-  ShieldCheck,
-} from '@phosphor-icons/react';
+import { ArrowRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import chatHeroSvg from '../../aset/chat-hero.svg';
 import sumberAudioSvg from '../../aset/sumber-audio.svg';
 import sumberTextSvg from '../../aset/sumber-text.svg';
 import { DemoAlurNotula } from '../../components/DemoAlurNotula.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
+import { SorotanFiturNotula } from '../../components/SorotanFiturNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { TEKS_UI } from '../../strings/id.js';
 
@@ -126,12 +118,12 @@ export function HalamanUtama() {
           </div>
         </section>
 
-        {/* 4. Sorotan Fitur Utama dengan Pratinjau Antarmuka (4 blok bergantian) */}
+        {/* 4. Sorotan Fitur Utama (Animasi Interaktif Gaya Komik) */}
         <section
           id="sorotan-fitur"
           className="border-t border-[var(--border)] bg-[var(--surface-2)] py-16 sm:py-20"
         >
-          <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-6">
+          <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-6">
             <div className="max-w-2xl">
               <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-3xl">
                 {TEKS_UI.publik.sorotanJudul}
@@ -141,189 +133,7 @@ export function HalamanUtama() {
               </p>
             </div>
 
-            {/* Blok 1: Meja Koreksi & Usulan Gabung Sisi-ke-Sisi */}
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="space-y-3 lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
-                  <GitMerge size={14} />
-                  <span>Meja Koreksi</span>
-                </span>
-                <h3 className="text-xl font-semibold text-[var(--text)]">
-                  {TEKS_UI.publik.sorotan1Judul}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                  {TEKS_UI.publik.sorotan1Isi}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-7">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-xs">
-                    <div className="font-mono-notula text-[11px] text-[var(--text-muted)]">
-                      Item Papan · #NTL-001
-                    </div>
-                    <div className="mt-1.5 font-semibold text-[var(--text)]">
-                      Kumpulkan revisi tabel lampiran
-                    </div>
-                    <div className="mt-2 text-[var(--text-muted)]">PJ: Bowo · Besok, 10.00</div>
-                  </div>
-                  <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 text-xs">
-                    <div className="font-mono-notula text-[11px] text-[var(--text-muted)]">
-                      Kutipan Sumber · #002
-                    </div>
-                    <div className="mt-1.5 rounded bg-[var(--highlight)] px-2 py-1 text-[var(--highlight-ink)]">
-                      &ldquo;Revisi lampiran dikumpulkan besok pukul 10.00 WIB&rdquo;
-                    </div>
-                    <div className="mt-2.5 flex justify-end gap-2">
-                      <span className="rounded border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-                        Pertahankan lama
-                      </span>
-                      <span className="rounded bg-[var(--action)] px-2 py-0.5 text-[11px] font-medium text-[var(--action-contrast)]">
-                        Gabungkan
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Blok 2: Satu Data, Tiga Tampilan + Kalender Universal */}
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="order-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-1 lg:col-span-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-                  <div className="flex gap-1.5 text-xs">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--action)] px-2.5 py-1 font-medium text-[var(--action-contrast)]">
-                      <Kanban size={13} />
-                      <span>Papan</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-[var(--text-muted)]">
-                      <CalendarBlank size={13} />
-                      <span>Kalender</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-[var(--text-muted)]">
-                      <ListBullets size={13} />
-                      <span>Daftar</span>
-                    </span>
-                  </div>
-                  <span className="font-mono-notula text-[11px] text-[var(--text-muted)]">
-                    Kalender Universal
-                  </span>
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-3 text-xs">
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
-                    <div className="font-mono-notula text-[10px] text-[var(--text-muted)]">
-                      Sen, 21 Des
-                    </div>
-                    <div className="mt-1.5 rounded bg-[var(--proj-laut-soft)] px-2 py-1 font-medium text-[var(--proj-laut)]">
-                      Seminar KP · Cek aula
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
-                    <div className="font-mono-notula text-[10px] text-[var(--text-muted)]">
-                      Rab, 23 Des
-                    </div>
-                    <div className="mt-1.5 rounded bg-[var(--proj-toska-soft)] px-2 py-1 font-medium text-[var(--proj-toska)]">
-                      Skripsi · Revisi Bab 4
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
-                    <div className="font-mono-notula text-[10px] text-[var(--text-muted)]">
-                      Jum, 25 Des
-                    </div>
-                    <div className="mt-1.5 rounded bg-[var(--proj-kayu-soft)] px-2 py-1 font-medium text-[var(--proj-kayu)]">
-                      Sprint · Demo final
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="order-1 space-y-3 lg:order-2 lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
-                  <CalendarBlank size={14} />
-                  <span>Multi-View & Kalender</span>
-                </span>
-                <h3 className="text-xl font-semibold text-[var(--text)]">
-                  {TEKS_UI.publik.sorotan2Judul}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                  {TEKS_UI.publik.sorotan2Isi}
-                </p>
-              </div>
-            </div>
-
-            {/* Blok 3: Tanya Proyek Berbukti Kutipan */}
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="space-y-3 lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
-                  <ChatCircleText size={14} />
-                  <span>Tanya Proyek</span>
-                </span>
-                <h3 className="text-xl font-semibold text-[var(--text)]">
-                  {TEKS_UI.publik.sorotan3Judul}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                  {TEKS_UI.publik.sorotan3Isi}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:col-span-7">
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text)]">
-                  Siapa yang bertugas memeriksa proyektor aula?
-                </div>
-                <div className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-notula rounded bg-[var(--surface)] px-2 py-0.5 font-semibold text-[var(--text)]">
-                      #001 · Notulen Logistik
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-medium text-[var(--info)]">
-                      <span>Lihat sumber</span>
-                      <ArrowRight size={12} />
-                    </span>
-                  </div>
-                  <p className="mt-2 leading-relaxed text-[var(--text)]">
-                    &ldquo;Budi: Tolong Rina cek proyektor aula besok pagi sebelum acara.&rdquo;
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Blok 4: Privasi Terkendali & Retensi Otomatis */}
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="order-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-1 lg:col-span-7">
-                <div className="text-xs font-medium text-[var(--text)]">
-                  Kebijakan penyimpanan naskah mentah
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
-                  <span className="rounded-lg border border-[var(--border-strong)] bg-[var(--action)] px-3 py-2 text-center font-medium text-[var(--action-contrast)]">
-                    Hapus langsung
-                  </span>
-                  <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-center text-[var(--text-muted)]">
-                    Simpan 7 hari
-                  </span>
-                  <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-center text-[var(--text-muted)]">
-                    Simpan 30 hari
-                  </span>
-                  <span className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-center text-[var(--text-muted)]">
-                    Pertahankan
-                  </span>
-                </div>
-                <div className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--success)] bg-[var(--success-soft)] px-3 py-2 text-xs text-[var(--success)]">
-                  <Check size={14} weight="bold" />
-                  <span>
-                    Naskah mentah bersih dari pencarian, item tugas dan kutipan singkat tetap aman.
-                  </span>
-                </div>
-              </div>
-              <div className="order-1 space-y-3 lg:order-2 lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
-                  <ShieldCheck size={14} />
-                  <span>Kendali Privasi</span>
-                </span>
-                <h3 className="text-xl font-semibold text-[var(--text)]">
-                  {TEKS_UI.publik.sorotan4Judul}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                  {TEKS_UI.publik.sorotan4Isi}
-                </p>
-              </div>
-            </div>
+            <SorotanFiturNotula />
           </div>
         </section>
 
@@ -371,6 +181,25 @@ export function HalamanUtama() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        {/* 6. Penutup: Tombol CTA + Watermark Raksasa Notula. */}
+        <section className="overflow-hidden bg-[var(--bg)] pt-6 sm:pt-10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 text-center sm:px-6">
+            <Link
+              to="/register"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[var(--action)] px-6 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+            >
+              <span>{TEKS_UI.publik.ctaUtama}</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div
+            aria-hidden="true"
+            className="penutup-watermark mt-10 w-full px-2 text-center text-[clamp(5.2rem,22vw,16rem)]"
+          >
+            Notula<span className="text-[var(--brand-dot)]">.</span>
           </div>
         </section>
       </main>

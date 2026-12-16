@@ -1,0 +1,660 @@
+/* =================================================================
+   SOROTAN FITUR UTAMA NOTULA (EKSTRAK 100% GAYA KOMIK + LIGHT/DARK)
+   ================================================================= */
+
+.sorotan-panggung {
+  position: relative;
+  width: 100%;
+  color: var(--text);
+  overflow: visible;
+}
+
+.sorotan-daftar-fitur {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  position: relative;
+  z-index: 2;
+}
+
+.sorotan-baris-fitur {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 36px;
+}
+
+.sorotan-baris-fitur.terbalik {
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.sorotan-kolom-teks h3 {
+  font-size: clamp(20px, 2.3vw, 24px);
+  font-weight: 700;
+  line-height: 1.28;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.sorotan-kolom-teks p {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+
+/* =================================================================
+   KARTU PRATINJAU INTERAKTIF (COMIC INK STYLE)
+   ================================================================= */
+.sorotan-kartu-pratinjau {
+  position: relative;
+  background: var(--surface);
+  border: 2.4px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 6px 6px 0 var(--border-strong);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.sorotan-kartu-pratinjau.aktif {
+  transform: translateY(-3px);
+  box-shadow: 8px 8px 0 var(--border-strong);
+}
+
+.sorotan-kartu-pratinjau.mendarat {
+  animation: sorotanPantulKartu 0.34s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes sorotanPantulKartu {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(4px) scale(0.992, 1.008);
+  }
+  75% {
+    transform: translateY(-4px) scale(1.004, 0.996);
+  }
+  100% {
+    transform: translateY(-3px) scale(1);
+  }
+}
+
+/* -----------------------------------------------------------------
+   KARTU 1: DRAF & GABUNG SISI-KE-SISI
+   ----------------------------------------------------------------- */
+.sorotan-grid-banding {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sorotan-kotak-item {
+  background: var(--surface-2);
+  border: 1.8px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sorotan-kotak-item.kanan {
+  background: var(--surface);
+  border: 2.2px solid var(--border-strong);
+  box-shadow: 3px 3px 0 var(--border-strong);
+}
+
+.sorotan-label-kotak {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.sorotan-judul-kotak {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.sorotan-meta-kotak {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sorotan-blok-stabilo {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  border: 1.8px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sorotan-baris-tombol-gabung {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sorotan-btn-mini-sekunder {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1.6px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.sorotan-btn-mini-gabung {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1.8px solid var(--border-strong);
+  background: var(--action);
+  color: var(--action-contrast);
+  box-shadow: 2px 2px 0 var(--text-muted);
+  transition:
+    transform 0.12s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sorotan-btn-mini-gabung.klik {
+  transform: translate(2px, 2px) scale(0.95);
+}
+
+.sorotan-btn-mini-gabung.tergabung {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success);
+  box-shadow: 2px 2px 0 var(--success);
+  animation: sorotanPopLencana 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sorotanPopLencana {
+  0% {
+    transform: scale(0.75);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* -----------------------------------------------------------------
+   KARTU 2: KALENDER UNIVERSAL
+   ----------------------------------------------------------------- */
+.sorotan-header-kalender {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+}
+
+.sorotan-judul-kalender-kiri {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sorotan-lencana-lintas {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  border: 1.8px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sorotan-lencana-lintas.tampil {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sorotan-bulan-kalender {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.sorotan-grid-hari {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sorotan-kolom-hari {
+  background: var(--surface-2);
+  border: 1.8px solid var(--border);
+  border-radius: 11px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sorotan-tanggal-hari {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.sorotan-pil-agenda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1.6px solid transparent;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sorotan-pil-agenda .sorotan-titik-proyek {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sorotan-pil-agenda.laut {
+  background: var(--proj-laut-soft);
+  color: var(--proj-laut);
+}
+.sorotan-pil-agenda.laut .sorotan-titik-proyek {
+  background: var(--proj-laut);
+}
+
+.sorotan-pil-agenda.laut.fokus-agenda {
+  border-color: var(--border-strong);
+  box-shadow: 3px 3px 0 var(--border-strong);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.sorotan-pil-agenda.toska {
+  background: var(--proj-toska-soft);
+  color: var(--proj-toska);
+}
+.sorotan-pil-agenda.toska .sorotan-titik-proyek {
+  background: var(--proj-toska);
+}
+
+.sorotan-pil-agenda.batu {
+  background: var(--proj-batu-soft);
+  color: var(--proj-batu);
+}
+.sorotan-pil-agenda.batu .sorotan-titik-proyek {
+  background: var(--proj-batu);
+}
+
+/* -----------------------------------------------------------------
+   KARTU 3: TANYA PROYEK
+   ----------------------------------------------------------------- */
+.sorotan-bilah-tanya {
+  background: var(--surface-2);
+  border: 2px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sorotan-lencana-pj-tanya {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  border: 1.8px solid var(--success);
+  color: var(--success);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sorotan-lencana-pj-tanya.tampil {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sorotan-kotak-sitasi {
+  background: var(--surface);
+  border: 1.8px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 14px;
+}
+
+.sorotan-header-sitasi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.sorotan-tag-sumber {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--text);
+}
+
+.sorotan-tautan-sumber {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--proj-laut);
+}
+
+.sorotan-kutipan-sitasi {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.sorotan-sorot-kutipan {
+  padding: 1px 4px;
+  border-radius: 5px;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.sorotan-sorot-kutipan.aktif {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  box-shadow: inset 0 -2px 0 var(--border-strong);
+  font-weight: 600;
+}
+
+/* -----------------------------------------------------------------
+   KARTU 4: DATA DIKENDALIKAN SENDIRI + TULANG IKAN TUJUAN
+   ----------------------------------------------------------------- */
+.sorotan-piring-tulang-ikan {
+  position: absolute;
+  top: -34px;
+  right: 26px;
+  width: 96px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 6;
+  transform-origin: center bottom;
+}
+
+.sorotan-piring-tulang-ikan.goyang {
+  animation: sorotanTulangGoyang 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+
+@keyframes sorotanTulangGoyang {
+  0% {
+    transform: translateY(0) rotate(-3deg) scale(1);
+  }
+  100% {
+    transform: translateY(-6px) rotate(4deg) scale(1.07);
+  }
+}
+
+.sorotan-label-retensi {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.sorotan-baris-opsi-retensi {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.sorotan-pil-retensi {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 1.8px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.sorotan-pil-retensi.terpilih {
+  background: var(--action);
+  color: var(--action-contrast);
+  border-color: var(--border-strong);
+  box-shadow: 2.5px 2.5px 0 var(--text-muted);
+  font-weight: 700;
+}
+
+.sorotan-pil-retensi.terpilih.denyut {
+  animation: sorotanPopLencana 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sorotan-banner-aman {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--success-soft);
+  border: 2px solid var(--success);
+  color: var(--success);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.sorotan-banner-aman.menyala {
+  box-shadow: 3px 3px 0 var(--success);
+  transform: translateY(-1px);
+}
+
+/* =================================================================
+   OVERLAY DUA KUCING MELOMPAT + PARTIKEL PESTA
+   ================================================================= */
+.sorotan-lapis-kucing {
+  position: absolute;
+  inset: -40px -20px -20px;
+  pointer-events: none;
+  z-index: 25;
+  overflow: visible;
+}
+
+.sorotan-aktor-kucing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 78px;
+  height: 62px;
+  margin-left: -39px;
+  margin-top: -54px;
+  will-change: transform;
+  filter: drop-shadow(2px 3px 0 rgba(25, 25, 24, 0.22));
+}
+
+[data-theme='dark'] .sorotan-aktor-kucing {
+  filter: drop-shadow(0 0 1px rgba(232, 232, 230, 0.45)) drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.45));
+}
+
+.sorotan-aktor-kucing svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Warna SVG bertema agar nol hex di TSX dan reaktif tema */
+.sorotan-svg-isi-terang {
+  fill: var(--surface);
+}
+.sorotan-svg-isi-dasar {
+  fill: var(--surface-2);
+}
+.sorotan-svg-isi-tinta {
+  fill: #191918;
+}
+.sorotan-svg-isi-putih {
+  fill: #ffffff;
+}
+.sorotan-svg-isi-pipi {
+  fill: var(--danger-soft);
+}
+.sorotan-svg-isi-merek {
+  fill: var(--brand-dot);
+}
+.sorotan-svg-isi-kilau {
+  fill: var(--highlight-active);
+}
+.sorotan-svg-isi-sorot {
+  fill: var(--highlight);
+}
+.sorotan-svg-garis-tinta {
+  stroke: #191918;
+}
+.sorotan-svg-garis-putih {
+  stroke: #ffffff;
+}
+.sorotan-svg-garis-tema {
+  stroke: var(--border-strong);
+}
+
+/* Partikel hati & kilau saat mencapai tulang ikan */
+.sorotan-partikel-pesta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 30;
+}
+
+.sorotan-partikel-pesta.aktif {
+  animation: sorotanMelayangPesta 1.15s ease-out forwards;
+}
+
+@keyframes sorotanMelayangPesta {
+  0% {
+    transform: translate(var(--tx), var(--ty)) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--tx) + var(--dx)), calc(var(--ty) - 46px)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* =================================================================
+   RESPONSIF LAYAR SEMPIT / PONSEL & REDUCED MOTION
+   ================================================================= */
+@media (max-width: 840px) {
+  .sorotan-baris-fitur,
+  .sorotan-baris-fitur.terbalik {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .sorotan-baris-fitur.terbalik .sorotan-kartu-pratinjau {
+    order: 2;
+  }
+  .sorotan-baris-fitur.terbalik .sorotan-kolom-teks {
+    order: 1;
+  }
+  .sorotan-grid-banding,
+  .sorotan-grid-hari {
+    grid-template-columns: 1fr;
+  }
+  .sorotan-baris-opsi-retensi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sorotan-lapis-kucing {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorotan-kartu-pratinjau.mendarat,
+  .sorotan-piring-tulang-ikan.goyang,
+  .sorotan-partikel-pesta.aktif {
+    animation: none;
+  }
+  .sorotan-lapis-kucing {
+    display: none;
+  }
+}
+
+/* Watermark penutup raksasa di bagian bawah landing page */
+.penutup-watermark {
+  user-select: none;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  opacity: 0.14;
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 94%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 94%);
+}
