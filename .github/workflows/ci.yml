@@ -24,6 +24,9 @@ jobs:
       - name: Pasang dependensi
         run: npm ci
 
+      - name: Bangun paket dan aplikasi
+        run: npm run build
+
       - name: Pemeriksaan lint
         run: npm run lint
 
@@ -37,7 +40,7 @@ jobs:
         run: npm run nlp:eval
 
       - name: Pasang browser Playwright
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Uji E2E
         run: npm run test:e2e

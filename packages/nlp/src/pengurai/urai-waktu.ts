@@ -8,12 +8,12 @@ const OFFSET_ZONA_WIB_MENIT: Record<string, number> = {
   'Etc/UTC': 0,
 };
 
-function ambilOffsetMenitDariIntl(utcMsPerkiraan: number, tz: string): number {
-  const petaTetap = OFFSET_ZONA_WIB_MENIT[tz];
-  if (petaTetap !== undefined) return petaTetap;
+const CACHE_PEMFORMAT_UTC = new Map<string, Intl.DateTimeFormat>();
 
-  try {
-    const pemformat = new Intl.DateTimeFormat('en-US', {
+function ambilPemformatZona(tz: string): Intl.DateTimeFormat {
+  let fmt = CACHE_PEMFORMAT_UTC.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,
       year: 'numeric',
       month: '2-digit',
@@ -23,6 +23,17 @@ function ambilOffsetMenitDariIntl(utcMsPerkiraan: number, tz: string): number {
       second: '2-digit',
       hour12: false,
     });
+    CACHE_PEMFORMAT_UTC.set(tz, fmt);
+  }
+  return fmt;
+}
+
+function ambilOffsetMenitDariIntl(utcMsPerkiraan: number, tz: string): number {
+  const petaTetap = OFFSET_ZONA_WIB_MENIT[tz];
+  if (petaTetap !== undefined) return petaTetap;
+
+  try {
+    const pemformat = ambilPemformatZona(tz);
     const bagian = pemformat.formatToParts(new Date(utcMsPerkiraan));
     const peta = new Map<string, number>();
     for (const item of bagian) {

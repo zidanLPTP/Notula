@@ -16,7 +16,7 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspace=@notula/shared && npm run typecheck --workspace=@notula/nlp && npm run typecheck --workspace=@notula/api && npm run typecheck --workspace=@notula/web",
+    "typecheck": "npm run build --workspace=@notula/shared && npm run build --workspace=@notula/nlp && npm run typecheck --workspace=@notula/shared && npm run typecheck --workspace=@notula/nlp && npm run typecheck --workspace=@notula/api && npm run typecheck --workspace=@notula/web",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "nlp:eval": "npm run eval --workspace=@notula/nlp",

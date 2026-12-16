@@ -33,11 +33,33 @@ interface KalenderLokal {
 const RE_HARI_DALAM_MINGGU =
   /\b(hari\s+)?(senin|selasa|rabu|kamis|jum'at|jumat|sabtu|minggu|ahad)(?:\s+(ini|depan|besok|lalu))?\b/i;
 
-function uraikanKalenderLokal(anchorIso: string, tz: string): KalenderLokal {
-  const waktu = new Date(anchorIso);
-  const msAman = Number.isNaN(waktu.getTime()) ? Date.UTC(2026, 11, 14, 2, 0, 0) : waktu.getTime();
-  try {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
+const CACHE_PEMFORMAT_LOKAL = new Map<string, Intl.DateTimeFormat>();
+const CACHE_RE_BULAN = new WeakMap<AturanBahasaId, RegExp>();
+
+const OFFSET_TETAP_ZONA_MENIT: Record<string, number> = {
+  'Asia/Jakarta': 7 * 60,
+  'Asia/Pontianak': 7 * 60,
+  'Asia/Makassar': 8 * 60,
+  'Asia/Ujung_Pandang': 8 * 60,
+  'Asia/Jayapura': 9 * 60,
+  UTC: 0,
+  'Etc/UTC': 0,
+};
+
+function ambilRegexBulan(aturan: AturanBahasaId): RegExp {
+  let re = CACHE_RE_BULAN.get(aturan);
+  if (!re) {
+    const daftarBulanRegex = Object.keys(aturan.bulan_id).join('|');
+    re = new RegExp(`\\b(\\d{1,2})\\s+(${daftarBulanRegex})(?:\\s+(\\d{4}))?\\b`, 'i');
+    CACHE_RE_BULAN.set(aturan, re);
+  }
+  return re;
+}
+
+function ambilPemformatLokal(tz: string): Intl.DateTimeFormat {
+  let fmt = CACHE_PEMFORMAT_LOKAL.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: tz,
       year: 'numeric',
       month: '2-digit',
@@ -47,6 +69,29 @@ function uraikanKalenderLokal(anchorIso: string, tz: string): KalenderLokal {
       weekday: 'short',
       hour12: false,
     });
+    CACHE_PEMFORMAT_LOKAL.set(tz, fmt);
+  }
+  return fmt;
+}
+
+function uraikanKalenderLokal(anchorIso: string, tz: string): KalenderLokal {
+  const waktu = new Date(anchorIso);
+  const msAman = Number.isNaN(waktu.getTime()) ? Date.UTC(2026, 11, 14, 2, 0, 0) : waktu.getTime();
+  const offsetTetap = OFFSET_TETAP_ZONA_MENIT[tz];
+  if (offsetTetap !== undefined) {
+    const dt = new Date(msAman + offsetTetap * 60_000);
+    const jsDay = dt.getUTCDay();
+    return {
+      tahun: dt.getUTCFullYear(),
+      bulan: dt.getUTCMonth() + 1,
+      hari: dt.getUTCDate(),
+      jam: dt.getUTCHours(),
+      menit: dt.getUTCMinutes(),
+      hariMingguIso: jsDay === 0 ? 7 : jsDay,
+    };
+  }
+  try {
+    const fmt = ambilPemformatLokal(tz);
     const parts = fmt.formatToParts(new Date(msAman));
     const map = new Map<string, string>();
     for (const p of parts) {
@@ -251,8 +296,7 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
 
   // 2. Tanggal dengan nama bulan Indonesia: "20 Desember 2026" atau "20 Des"
   if (!targetTanggal) {
-    const daftarBulanRegex = Object.keys(aturan.bulan_id).join('|');
-    const reBulan = new RegExp(`\\b(\\d{1,2})\\s+(${daftarBulanRegex})(?:\\s+(\\d{4}))?\\b`, 'i');
+    const reBulan = ambilRegexBulan(aturan);
     const mBulan = reBulan.exec(teksAsli);
     if (mBulan && mBulan.index !== undefined) {
       const d = Number(mBulan[1]);

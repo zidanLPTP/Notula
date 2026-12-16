@@ -51,7 +51,7 @@ export default defineConfig({
       },
     },
     {
-      command: `npx --workspace=@notula/web vite --host 127.0.0.1 --port ${portWebUji} --strictPort`,
+      command: `npm --workspace=@notula/web exec -- vite --host 127.0.0.1 --port ${portWebUji} --strictPort`,
       url: `http://127.0.0.1:${portWebUji}/`,
       reuseExistingServer: false,
       timeout: 30_000,

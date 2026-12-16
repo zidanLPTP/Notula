@@ -3,7 +3,10 @@ import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import type { HasilUraiSumber } from '../pengurai/tipe-pengurai.js';
 import { buildTitle } from './judul.js';
 import { normalize, type HasilNormalisasi } from './normalisasi.js';
-import { resolveAssignee } from './penanggung-jawab.js';
+import {
+  ekstrakDaftarPembicaraPercakapan,
+  resolveAssignee,
+} from './penanggung-jawab.js';
 import { cekPertanyaanTerjawab } from './pertanyaan-terjawab.js';
 import { segmentasiKalimat } from './segmentasi.js';
 import { resolveDates } from './tanggal.js';
@@ -183,6 +186,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
 
   const items: ItemEkstraksi[] = [];
   const statusProposals: UsulanStatusEkstraksi[] = [];
+  const pembicaraPercakapan = ekstrakDaftarPembicaraPercakapan(parsed);
   let totalKandidat = 0;
 
   for (let i = 0; i < parsed.segments.length; i += 1) {
@@ -239,6 +243,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
               indeksSegmen: i,
               parsed,
               konteks,
+              pembicaraPercakapan,
             })
           : { needsCheck: false };
 

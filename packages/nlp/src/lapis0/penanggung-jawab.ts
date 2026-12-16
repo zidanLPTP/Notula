@@ -35,16 +35,53 @@ function kapitalisasiNama(nama: string): string {
     .join(' ');
 }
 
+interface CacheAturanPj {
+  stopwords: Set<string>;
+  bukanNama: Set<string>;
+  namaUmum: Set<string>;
+  kelompok: Set<string>;
+  gantiAmbigu: Set<string>;
+  direktif: Set<string>;
+  kataKerja: Set<string>;
+  konfirmasiPendek: Set<string>;
+  reDirektifNama: RegExp;
+}
+
+const CACHE_ATURAN_PJ = new WeakMap<AturanBahasaId, CacheAturanPj>();
+
+function ambilCachePj(aturan: AturanBahasaId): CacheAturanPj {
+  let c = CACHE_ATURAN_PJ.get(aturan);
+  if (!c) {
+    const daftarAksi = aturan.penanda.kata_kerja_perintah.join('|');
+    c = {
+      stopwords: new Set(aturan.stopwords),
+      bukanNama: new Set(aturan.bukan_nama),
+      namaUmum: new Set(aturan.nama_umum),
+      kelompok: new Set(aturan.penanda.kata_kelompok_tanpa_pj),
+      gantiAmbigu: new Set(aturan.penanda.kata_ganti_ambigu),
+      direktif: new Set(aturan.penanda.direktif),
+      kataKerja: new Set(aturan.penanda.kata_kerja_perintah),
+      konfirmasiPendek: new Set(aturan.penanda.konfirmasi_pendek),
+      reDirektifNama: new RegExp(
+        `\\b(?:tolong|minta|mohon|harap|bantu)\\s+([a-z]{3,15})\\s+(?:${daftarAksi})\\b`,
+      ),
+    };
+    CACHE_ATURAN_PJ.set(aturan, c);
+  }
+  return c;
+}
+
 function apakahKataTerlarangSebagaiNama(kata: string, aturan: AturanBahasaId): boolean {
   const k = kata.toLowerCase().trim();
   if (k.length < 2) return true;
   if (/^\d+$/.test(k)) return true;
-  if (aturan.stopwords.includes(k)) return true;
-  if (aturan.bukan_nama.includes(k)) return true;
-  if (aturan.penanda.kata_kelompok_tanpa_pj.includes(k)) return true;
-  if (aturan.penanda.kata_ganti_ambigu.includes(k)) return true;
-  if (aturan.penanda.direktif.includes(k)) return true;
-  if (aturan.penanda.kata_kerja_perintah.includes(k)) return true;
+  const cache = ambilCachePj(aturan);
+  if (cache.stopwords.has(k)) return true;
+  if (cache.bukanNama.has(k)) return true;
+  if (cache.kelompok.has(k)) return true;
+  if (cache.gantiAmbigu.has(k)) return true;
+  if (cache.direktif.has(k)) return true;
+  if (cache.kataKerja.has(k)) return true;
   if (aturan.hari_id[k] !== undefined || aturan.bulan_id[k] !== undefined) return true;
   return false;
 }
@@ -85,7 +122,7 @@ function cocokanDenganDaftarOrang(
   return null;
 }
 
-function ekstrakDaftarPembicaraPercakapan(parsed: HasilUraiSumber): Set<string> {
+export function ekstrakDaftarPembicaraPercakapan(parsed: HasilUraiSumber): Set<string> {
   const hasil = new Set<string>();
   for (const s of parsed.segments) {
     if (s.speaker_label && !s.is_phone_label) {
@@ -102,7 +139,7 @@ function cariKandidatColdStartDalamKalimat(
   pembicaraPercakapan: Set<string>,
   aturan: AturanBahasaId,
 ): { nama: string; dariSapaanAtauPosisi: boolean } | null {
-  // Hapus token @mention terlebih dahulu agar tidak bentrok dengan langkah 1
+  const cache = ambilCachePj(aturan);
   const kataKata = teksNorm.match(/[a-z]{2,15}/g) ?? [];
 
   // (a) Pola sapaan eksplisit: "pak hendra", "bu rina", "mas budi", "mbak dina", "kak tari"
@@ -128,11 +165,7 @@ function cariKandidatColdStartDalamKalimat(
   }
 
   // (c) Pola direktif diikuti nama sebelum kata kerja: "tolong sari perbarui...", "minta budi cek..."
-  const daftarAksi = aturan.penanda.kata_kerja_perintah.join('|');
-  const reDirektifNama = new RegExp(
-    `\\b(?:tolong|minta|mohon|harap|bantu)\\s+([a-z]{3,15})\\s+(?:${daftarAksi})\\b`,
-  );
-  const mDirNama = reDirektifNama.exec(teksNorm);
+  const mDirNama = cache.reDirektifNama.exec(teksNorm);
   if (mDirNama) {
     const calon = mDirNama[1]!;
     if (!apakahKataTerlarangSebagaiNama(calon, aturan)) {
@@ -148,9 +181,8 @@ function cariKandidatColdStartDalamKalimat(
   }
 
   // (e) Cocok dengan daftar nama panggilan umum Indonesia (rules/id.json -> nama_umum)
-  const namaUmumSet = new Set(aturan.nama_umum);
   for (const kata of kataKata) {
-    if (namaUmumSet.has(kata) && !apakahKataTerlarangSebagaiNama(kata, aturan)) {
+    if (cache.namaUmum.has(kata) && !apakahKataTerlarangSebagaiNama(kata, aturan)) {
       return { nama: kapitalisasiNama(kata), dariSapaanAtauPosisi: false };
     }
   }
@@ -228,6 +260,7 @@ export function resolveAssignee(params: {
   indeksSegmen: number;
   parsed: HasilUraiSumber;
   konteks: KonteksEkstraksi;
+  pembicaraPercakapan?: Set<string>;
 }): HasilResolusiPj {
   const { hasilNorm, segmenSaatIni, indeksSegmen, parsed, konteks } = params;
   const aturan = konteks.aturan ?? ATURAN_ID;
@@ -293,7 +326,8 @@ export function resolveAssignee(params: {
   }
 
   // 2b. Cold-start nama pada teks polos (tahan huruf kecil)
-  const pembicaraPercakapan = ekstrakDaftarPembicaraPercakapan(parsed);
+  const pembicaraPercakapan =
+    params.pembicaraPercakapan ?? ekstrakDaftarPembicaraPercakapan(parsed);
   const kandidatColdStart = cariKandidatColdStartDalamKalimat(
     teksNorm,
     pembicaraPercakapan,
