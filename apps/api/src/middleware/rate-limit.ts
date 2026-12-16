@@ -27,7 +27,8 @@ export function buatRateLimiterSumber(aktif: boolean = true) {
       res.status(429).json({
         error: {
           code: 'TERLALU_BANYAK_PERMINTAAN',
-          message: 'Terlalu banyak unggahan sumber dalam satu menit. Tunggu sebentar lalu coba lagi.',
+          message:
+            'Terlalu banyak unggahan sumber dalam satu menit. Tunggu sebentar lalu coba lagi.',
         },
       });
     },

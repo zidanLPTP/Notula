@@ -11,7 +11,7 @@ function bacaFixture(nama: string): string {
   return fs.readFileSync(path.join(folderFixture, nama), 'utf8');
 }
 
-describe('extract() Lapis 0 — penanda, possiblyAnswered, judul, fixture, & anti-ReDoS', () => {
+describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-ReDoS', () => {
   it('hanya mengekstrak note bila ada penanda eksplisit (catatan:/info:/nb:/FYI:/penting:)', () => {
     const teks = [
       '14/12/26 09.00 - Tari: Catatan: ruangan pindah ke Lab RPL lantai 2.',

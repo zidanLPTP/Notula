@@ -3,12 +3,7 @@ import type { AturanBahasaId } from '../aturan/muat-aturan.js';
 import type { ModelKlasifier } from '../klasifier/tipe-klasifier.js';
 
 export type AlasanPj =
-  | 'mention'
-  | 'name'
-  | 'candidate_name'
-  | 'commit'
-  | 'owner_voice_note'
-  | 'ack';
+  'mention' | 'name' | 'candidate_name' | 'commit' | 'owner_voice_note' | 'ack';
 
 export interface OrangKonteks {
   id: string;

@@ -1,16 +1,24 @@
 import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
 import {
+  skemaAksiMassalItem,
+  skemaBuatItemManual,
   skemaBuatOrang,
   skemaBuatProyek,
   skemaBuatSumber,
   skemaDaftar,
+  skemaDetailItem,
   skemaDetailSumber,
+  skemaFilterItem,
+  skemaGabungItem,
+  skemaItem,
   skemaMasuk,
   skemaOrang,
   skemaProfilSaya,
+  skemaProposalItem,
   skemaProyek,
   skemaResponBuatSumber,
   skemaSumber,
+  skemaSuntingItem,
   skemaSuntingOrang,
   skemaSuntingProfil,
   skemaSuntingProyek,
@@ -399,13 +407,192 @@ export function buatSpesifikasiOpenApi() {
     method: 'delete',
     path: '/api/v1/sources/{id}/raw',
     tags: ['Sumber'],
-    summary: 'Hapus teks mentah dan segmen sumber dengan mempertahankan metadata sumber',
+    summary: 'Hapus teks mentah, segmen sumber, dan token indeks pencarian sambil mempertahankan metadata sumber',
     security: [{ cookieSesi: [] }],
     request: { params: z.object({ id: z.string() }) },
     responses: {
       200: {
         description: 'Teks mentah dan segmen berhasil dihapus',
         content: { 'application/json': { schema: z.object({ source: skemaSumber }) } },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/items',
+    tags: ['Item'],
+    summary: 'Daftar dan cari item komitmen (FTS5) dengan filter proyek dan status',
+    security: [{ cookieSesi: [] }],
+    request: { query: skemaFilterItem },
+    responses: {
+      200: {
+        description: 'Daftar item',
+        content: { 'application/json': { schema: z.object({ items: z.array(skemaItem) }) } },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/items',
+    tags: ['Item'],
+    summary: 'Buat item atau catatan manual di Meja Koreksi',
+    security: [{ cookieSesi: [] }],
+    request: { body: { content: { 'application/json': { schema: skemaBuatItemManual } } } },
+    responses: {
+      201: {
+        description: 'Item manual dibuat',
+        content: { 'application/json': { schema: skemaDetailItem } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/items/{id}',
+    tags: ['Item'],
+    summary: 'Detail lengkap Side Peek item beserta bukti teragregasi, riwayat, dan usulan',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: {
+        description: 'Detail item',
+        content: { 'application/json': { schema: skemaDetailItem } },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/items/{id}',
+    tags: ['Item'],
+    summary: 'Sunting atribut, status tinjau, atau status pengerjaan item',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+      body: { content: { 'application/json': { schema: skemaSuntingItem } } },
+    },
+    responses: {
+      200: {
+        description: 'Item diperbarui',
+        content: { 'application/json': { schema: skemaDetailItem } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/items/bulk',
+    tags: ['Item'],
+    summary: 'Aksi massal penerimaan atau penolakan draf di Meja Koreksi',
+    security: [{ cookieSesi: [] }],
+    request: { body: { content: { 'application/json': { schema: skemaAksiMassalItem } } } },
+    responses: {
+      200: {
+        description: 'Daftar item yang diperbarui',
+        content: { 'application/json': { schema: z.object({ items: z.array(skemaItem) }) } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/items/{id}/merge',
+    tags: ['Item'],
+    summary: 'Gabungkan item ke item target tanpa menghapus bukti asalnya',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+      body: { content: { 'application/json': { schema: skemaGabungItem } } },
+    },
+    responses: {
+      200: {
+        description: 'Item digabung',
+        content: { 'application/json': { schema: skemaDetailItem } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/items/{id}/unmerge',
+    tags: ['Item'],
+    summary: 'Batalkan penggabungan item dan pulihkan bukti asli secara utuh',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: {
+        description: 'Penggabungan dibatalkan',
+        content: { 'application/json': { schema: skemaDetailItem } },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/projects/{projectId}/proposals',
+    tags: ['Usulan'],
+    summary: 'Daftar usulan penggabungan atau perubahan status dalam proyek',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ projectId: z.string() }) },
+    responses: {
+      200: {
+        description: 'Daftar usulan',
+        content: {
+          'application/json': { schema: z.object({ proposals: z.array(skemaProposalItem) }) },
+        },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/proposals/{id}/accept',
+    tags: ['Usulan'],
+    summary: 'Setujui usulan perubahan status atau penggabungan',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: {
+        description: 'Usulan disetujui',
+        content: { 'application/json': { schema: z.object({ proposal: skemaProposalItem }) } },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/proposals/{id}/dismiss',
+    tags: ['Usulan'],
+    summary: 'Abaikan usulan perubahan status atau penggabungan',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: {
+        description: 'Usulan diabaikan',
+        content: { 'application/json': { schema: z.object({ proposal: skemaProposalItem }) } },
       },
       401: responGalat[401],
       403: responGalat[403],

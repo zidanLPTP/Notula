@@ -8,7 +8,12 @@ const RE_RENTANG_SUBTITEL =
 
 const RE_TAG_SUARA_VTT = /^<v(?:\.[^>\s]+)?\s+([^>]+)>(.+)$/i;
 
-function hitungMs(jamStr: string | undefined, menitStr: string, detikStr: string, msStr: string): number {
+function hitungMs(
+  jamStr: string | undefined,
+  menitStr: string,
+  detikStr: string,
+  msStr: string,
+): number {
   const jam = jamStr ? Number(jamStr) : 0;
   return ((jam * 60 + Number(menitStr)) * 60 + Number(detikStr)) * 1000 + Number(msStr);
 }
@@ -87,7 +92,8 @@ export function cobaUraiSubtitel(
     const startMs = hitungMs(matchWaktu[1], matchWaktu[2]!, matchWaktu[3]!, matchWaktu[4]!);
     const endMs = hitungMs(matchWaktu[5], matchWaktu[6]!, matchWaktu[7]!, matchWaktu[8]!);
 
-    const batasBawah = k + 1 < indeksRentang.length ? indeksRentang[k + 1]! : barisDenganOffset.length;
+    const batasBawah =
+      k + 1 < indeksRentang.length ? indeksRentang[k + 1]! : barisDenganOffset.length;
     const barisIsi: Array<{ teks: string; offsetStart: number; offsetEnd: number }> = [];
 
     for (let j = idxWaktu + 1; j < batasBawah; j += 1) {

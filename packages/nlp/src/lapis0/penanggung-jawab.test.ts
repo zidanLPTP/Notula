@@ -8,10 +8,11 @@ const ORANG_CONTOH = [
   { id: 'u-budi', displayName: 'Budi', aliases: ['mas budi'] },
 ];
 
-describe('resolveAssignee() — prioritas 1–6, cold-start, dan mode tanpa pembicara', () => {
+describe('resolveAssignee() - prioritas 1-6, cold-start, dan mode tanpa pembicara', () => {
   it('mengutamakan @mention, nama/alias (dengan toleransi salah ketik 1 huruf), dan cold-start huruf kecil', () => {
     const parsed = parseSource({
-      rawText: 'raka: coba cek.\n@dina tolong cek RAB.\ndinaa tolong periksa bab 2.\ntolong pak hendra tanda tangan besok.',
+      rawText:
+        'raka: coba cek.\n@dina tolong cek RAB.\ndinaa tolong periksa bab 2.\ntolong pak hendra tanda tangan besok.',
       type: 'text',
     });
 

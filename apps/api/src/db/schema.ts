@@ -1,4 +1,12 @@
-import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -135,4 +143,145 @@ export const segments = sqliteTable(
     text: text('text').notNull(),
   },
   (tabel) => [index('idx_segments_source_idx').on(tabel.source_id, tabel.idx)],
+);
+
+export const items = sqliteTable(
+  'items',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    display_number: integer('display_number').notNull(),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    assignee_person_id: text('assignee_person_id').references(() => people.id, {
+      onDelete: 'set null',
+    }),
+    assignee_reason: text('assignee_reason'),
+    candidate_assignee_name: text('candidate_assignee_name'),
+    due_at: text('due_at'),
+    due_raw: text('due_raw'),
+    due_approx: integer('due_approx', { mode: 'boolean' }).notNull().default(false),
+    review_state: text('review_state').notNull().default('draft'),
+    work_state: text('work_state').notNull().default('todo'),
+    confidence: real('confidence').notNull().default(0.5),
+    needs_check: integer('needs_check', { mode: 'boolean' }).notNull().default(false),
+    possibly_answered: integer('possibly_answered', { mode: 'boolean' }).notNull().default(false),
+    extractor_tier: text('extractor_tier').notNull().default('rules'),
+    canonical_id: text('canonical_id'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (tabel) => [
+    index('idx_items_scope_states').on(
+      tabel.workspace_id,
+      tabel.project_id,
+      tabel.review_state,
+      tabel.work_state,
+      tabel.due_at,
+    ),
+    uniqueIndex('uq_items_workspace_display').on(tabel.workspace_id, tabel.display_number),
+    index('idx_items_canonical').on(tabel.canonical_id),
+  ],
+);
+
+export const itemMentions = sqliteTable(
+  'item_mentions',
+  {
+    id: text('id').primaryKey(),
+    item_id: text('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    source_id: text('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    segment_id: text('segment_id').references(() => segments.id, { onDelete: 'set null' }),
+    segment_idx: integer('segment_idx'),
+    start_offset: integer('start_offset'),
+    end_offset: integer('end_offset'),
+    quote: text('quote').notNull(),
+    created_at: text('created_at').notNull(),
+  },
+  (tabel) => [
+    index('idx_item_mentions_item').on(tabel.item_id),
+    index('idx_item_mentions_source').on(tabel.source_id),
+  ],
+);
+
+export const itemEvents = sqliteTable(
+  'item_events',
+  {
+    id: text('id').primaryKey(),
+    item_id: text('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    actor_label: text('actor_label').notNull(),
+    payload: text('payload').notNull().default('{}'),
+    created_at: text('created_at').notNull(),
+  },
+  (tabel) => [index('idx_item_events_item').on(tabel.item_id, tabel.created_at)],
+);
+
+export const itemProposals = sqliteTable(
+  'item_proposals',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    source_id: text('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    draft_item_id: text('draft_item_id').references(() => items.id, { onDelete: 'cascade' }),
+    target_item_id: text('target_item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    proposal_type: text('proposal_type').notNull(),
+    proposed_payload: text('proposed_payload').notNull().default('{}'),
+    score: real('score'),
+    status: text('status').notNull().default('pending'),
+    created_at: text('created_at').notNull(),
+    resolved_at: text('resolved_at'),
+  },
+  (tabel) => [index('idx_item_proposals_project_status').on(tabel.project_id, tabel.status)],
+);
+
+export const labelSamples = sqliteTable(
+  'label_samples',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    label: text('label').notNull(),
+    origin: text('origin').notNull().default('review_correction'),
+    created_at: text('created_at').notNull(),
+  },
+  (tabel) => [index('idx_label_samples_workspace').on(tabel.workspace_id, tabel.created_at)],
+);
+
+export const jobs = sqliteTable(
+  'jobs',
+  {
+    id: text('id').primaryKey(),
+    type: text('type').notNull(),
+    payload: text('payload').notNull().default('{}'),
+    status: text('status').notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    run_at: text('run_at').notNull(),
+    last_error: text('last_error'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (tabel) => [index('idx_jobs_status_run_at').on(tabel.status, tabel.run_at)],
 );

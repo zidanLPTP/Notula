@@ -13,6 +13,8 @@ import {
 import { GalatUraiSumber, parseSource } from '@notula/nlp';
 import type { KonfigurasiEnv } from '../../config/env.js';
 import { GalatAplikasi } from '../../infra/error.js';
+import type { AntreanRepository } from '../antrean/antrean.repository.js';
+import type { PengelolaWorker } from '../antrean/worker.js';
 import type { ProyekRepository } from '../proyek/proyek.repository.js';
 import type { SumberRepository } from './sumber.repository.js';
 
@@ -36,6 +38,8 @@ export class SumberService {
     private readonly repo: SumberRepository,
     private readonly proyekRepo: ProyekRepository,
     private readonly env: KonfigurasiEnv,
+    private readonly antreanRepo?: AntreanRepository,
+    private readonly worker?: PengelolaWorker,
   ) {}
 
   daftarPerProyek(workspaceId: string, projectId: string): SumberDto[] {
@@ -135,8 +139,10 @@ export class SumberService {
       stt_adapter: masukan.audio_meta?.adapter ?? null,
     };
 
-    const hapusSegera = masukan.retention === 'delete_after_processing';
-    const segmenUntukSimpan = hapusSegera
+    const gunakanAntrean = Boolean(this.antreanRepo);
+    const hapusSegeraTanpaAntrean =
+      !gunakanAntrean && masukan.retention === 'delete_after_processing';
+    const segmenUntukSimpan = hapusSegeraTanpaAntrean
       ? []
       : hasilUrai.segments.map((s) => ({
           id: crypto.randomUUID(),
@@ -160,12 +166,14 @@ export class SumberService {
         title: masukan.title,
         occurred_at: masukan.occurred_at ?? null,
         content_hash: contentHash,
-        raw_text: hapusSegera ? null : masukan.raw_text,
+        raw_text: hapusSegeraTanpaAntrean ? null : masukan.raw_text,
         meta: JSON.stringify(metaObj),
-        status: 'done',
-        progress_step: hapusSegera
-          ? 'Segmen selesai diurai; teks mentah dibersihkan sesuai retensi.'
-          : 'Segmen sumber siap diperiksa.',
+        status: gunakanAntrean ? 'pending' : 'done',
+        progress_step: gunakanAntrean
+          ? 'Menunggu antrean ekstraksi...'
+          : hapusSegeraTanpaAntrean
+            ? 'Segmen selesai diurai; teks mentah dibersihkan sesuai retensi.'
+            : 'Segmen sumber siap diperiksa.',
         retention: masukan.retention,
         delete_at: hitungTanggalHapus(masukan.retention, sekarangMs),
         created_by: userId,
@@ -174,6 +182,11 @@ export class SumberService {
       },
       segmenList: segmenUntukSimpan,
     });
+
+    if (this.antreanRepo) {
+      this.antreanRepo.antrekanJob('extract_source', { sourceId, mode: 'initial' });
+      this.worker?.bangunkan();
+    }
 
     return {
       source: detail.source,
@@ -228,18 +241,30 @@ export class SumberService {
       text: s.text,
     }));
 
+    const gunakanAntrean = Boolean(this.antreanRepo);
     const hasil = this.repo.simpanHasilProsesUlang({
       workspaceId: params.workspaceId,
       sourceId: params.sourceId,
       metaJson: JSON.stringify(metaBaru),
-      status: 'done',
-      progressStep: 'Sumber berhasil diproses ulang.',
+      status: gunakanAntrean ? 'pending' : 'done',
+      progressStep: gunakanAntrean
+        ? 'Menunggu antrean ekstraksi ulang...'
+        : 'Sumber berhasil diproses ulang.',
       segmenList: segmenBaru,
     });
 
     if (!hasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Sumber tidak ditemukan.');
     }
+
+    if (this.antreanRepo) {
+      this.antreanRepo.antrekanJob('extract_source', {
+        sourceId: params.sourceId,
+        mode: 'reprocess',
+      });
+      this.worker?.bangunkan();
+    }
+
     return hasil;
   }
 

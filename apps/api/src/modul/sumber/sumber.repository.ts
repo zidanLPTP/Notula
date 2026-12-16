@@ -252,6 +252,8 @@ export class SumberRepository {
     });
 
     const baris = jalankan();
-    return baris ? petakanBarisSource(baris, 0) : null;
+    if (!baris) return null;
+    this.sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
+    return petakanBarisSource(baris, 0);
   }
 }

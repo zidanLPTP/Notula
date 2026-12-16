@@ -20,9 +20,7 @@ export function buatMiddlewareAuth(authRepo: AuthRepository) {
       typeof req.cookies?.[NAMA_COOKIE_SESI] === 'string' ? req.cookies[NAMA_COOKIE_SESI] : '';
 
     if (!tokenMentah) {
-      return next(
-        new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Silakan masuk terlebih dahulu.'),
-      );
+      return next(new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Silakan masuk terlebih dahulu.'));
     }
 
     const tokenHash = hashToken(tokenMentah);

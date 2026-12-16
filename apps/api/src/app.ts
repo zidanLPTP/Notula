@@ -13,12 +13,20 @@ import { buatPenanganGalat } from './middleware/error-handler.js';
 import { pasangMiddlewareKeamanan } from './middleware/keamanan.js';
 import { buatRateLimiterAuth, buatRateLimiterSumber } from './middleware/rate-limit.js';
 import { buatMiddlewareRequestId } from './middleware/request-id.js';
+import { AntreanRepository } from './modul/antrean/antrean.repository.js';
+import { PengelolaWorker } from './modul/antrean/worker.js';
 import { AuthRepository } from './modul/auth/auth.repository.js';
 import { AuthService } from './modul/auth/auth.service.js';
 import { buatRouterAuth } from './modul/auth/auth.routes.js';
+import { ItemRepository } from './modul/item/item.repository.js';
+import { ItemService } from './modul/item/item.service.js';
+import { buatRouterItem } from './modul/item/item.routes.js';
 import { OrangRepository } from './modul/orang/orang.repository.js';
 import { OrangService } from './modul/orang/orang.service.js';
 import { buatRouterOrang } from './modul/orang/orang.routes.js';
+import { ProposalRepository } from './modul/proposal/proposal.repository.js';
+import { ProposalService } from './modul/proposal/proposal.service.js';
+import { buatRouterProposal } from './modul/proposal/proposal.routes.js';
 import { ProyekRepository } from './modul/proyek/proyek.repository.js';
 import { ProyekService } from './modul/proyek/proyek.service.js';
 import { buatRouterProyek } from './modul/proyek/proyek.routes.js';
@@ -64,6 +72,10 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const wajibAuth = buatMiddlewareAuth(authRepo);
   const rateLimiterAuth = buatRateLimiterAuth(env.NODE_ENV !== 'test');
 
+  const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
+  const worker = new PengelolaWorker(koneksiDb, env.DATABASE_PATH, env.WORKER_ENABLED);
+  worker.mulai();
+
   const proyekRepo = new ProyekRepository(koneksiDb.db);
   const proyekService = new ProyekService(proyekRepo);
 
@@ -71,8 +83,14 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const orangService = new OrangService(orangRepo);
 
   const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.sqlite);
-  const sumberService = new SumberService(sumberRepo, proyekRepo, env);
+  const sumberService = new SumberService(sumberRepo, proyekRepo, env, antreanRepo, worker);
   const rateLimiterSumber = buatRateLimiterSumber(env.NODE_ENV !== 'test');
+
+  const itemRepo = new ItemRepository(koneksiDb.db, koneksiDb.sqlite);
+  const itemService = new ItemService(itemRepo, proyekRepo);
+
+  const proposalRepo = new ProposalRepository(koneksiDb.db, koneksiDb.sqlite);
+  const proposalService = new ProposalService(proposalRepo, proyekRepo);
 
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
@@ -82,6 +100,8 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   routerV1.use(buatRouterProyek(proyekService, wajibAuth));
   routerV1.use(buatRouterOrang(orangService, wajibAuth));
   routerV1.use(buatRouterSumber({ service: sumberService, wajibAuth, rateLimiterSumber }));
+  routerV1.use(buatRouterItem(itemService, wajibAuth));
+  routerV1.use(buatRouterProposal(proposalService, wajibAuth));
 
   app.use('/api/v1', routerV1);
 
@@ -96,5 +116,5 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
 
   app.use(buatPenanganGalat(pencatat));
 
-  return { app, pencatat };
+  return { app, pencatat, worker };
 }

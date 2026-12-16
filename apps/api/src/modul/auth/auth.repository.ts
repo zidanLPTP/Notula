@@ -149,10 +149,6 @@ export class AuthRepository {
   }
 
   perbaruiProfil(userId: string, pembaruan: { name?: string; tz?: string }) {
-    this.db
-      .update(users)
-      .set(pembaruan)
-      .where(eq(users.id, userId))
-      .run();
+    this.db.update(users).set(pembaruan).where(eq(users.id, userId)).run();
   }
 }

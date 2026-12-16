@@ -1,8 +1,4 @@
-import {
-  BATAS_BARIS_TEKS,
-  BATAS_UKURAN_TEKS_BYTE,
-  type SegmenTranskripStt,
-} from '@notula/shared';
+import { BATAS_BARIS_TEKS, BATAS_UKURAN_TEKS_BYTE, type SegmenTranskripStt } from '@notula/shared';
 import { apakahLabelNomorTelepon } from './deteksi-nomor.js';
 import {
   GalatUraiSumber,
@@ -159,10 +155,7 @@ function uraiTeksBebas(barisDenganOffset: BarisDenganOffset[]): SegmenTerurai[] 
   return segmen;
 }
 
-function konversiPreparsed(
-  preparsed: SegmenTranskripStt[],
-  teksNormal: string,
-): SegmenTerurai[] {
+function konversiPreparsed(preparsed: SegmenTranskripStt[], teksNormal: string): SegmenTerurai[] {
   let kursor = 0;
   return preparsed
     .map((item, i) => {
@@ -189,6 +182,32 @@ function konversiPreparsed(
     .filter((s) => s.text.length > 0);
 }
 
+function potongBerdasarkanPenandaPercakapan(
+  barisDenganOffset: BarisDenganOffset[],
+): BarisDenganOffset[] {
+  let indeksMulai = 0;
+  let indeksAkhir = barisDenganOffset.length;
+
+  for (let i = 0; i < barisDenganOffset.length; i += 1) {
+    const kecil = barisDenganOffset[i]!.teks.toLowerCase();
+    if (kecil.includes('memulai percakapan')) {
+      indeksMulai = i + 1;
+      break;
+    }
+  }
+
+  for (let i = indeksMulai; i < barisDenganOffset.length; i += 1) {
+    const kecil = barisDenganOffset[i]!.teks.toLowerCase();
+    if (kecil.includes('akhiri percakapan')) {
+      indeksAkhir = i;
+      break;
+    }
+  }
+
+  const hasil = barisDenganOffset.slice(indeksMulai, indeksAkhir);
+  return hasil.length > 0 ? hasil : barisDenganOffset;
+}
+
 /**
  * Menguraikan masukan Teks atau hasil transkrip Audio dengan deteksi struktur otomatis
  * (tanpa pilihan format manual di UI), disertai batas ukuran dan baris aman anti-ReDoS.
@@ -212,13 +231,15 @@ export function parseSource(masukan: MasukanUraiSumber): HasilUraiSumber {
     throw new GalatUraiSumber('TEKS_KOSONG', 'Isi teks atau transkrip tidak boleh kosong.');
   }
 
-  const barisDenganOffset = pecahBarisDenganOffset(teksNormal);
-  if (barisDenganOffset.length > maxLines) {
+  const semuaBaris = pecahBarisDenganOffset(teksNormal);
+  if (semuaBaris.length > maxLines) {
     throw new GalatUraiSumber(
       'BARIS_MELEBIHI_BATAS',
       `Jumlah baris melebihi batas maksimal ${maxLines.toLocaleString('id-ID')} baris.`,
     );
   }
+
+  const barisDenganOffset = potongBerdasarkanPenandaPercakapan(semuaBaris);
 
   let detectedFormat: HasilUraiSumber['detected_format'] = 'free_text';
   let segments: SegmenTerurai[] = [];
@@ -254,7 +275,9 @@ export function parseSource(masukan: MasukanUraiSumber): HasilUraiSumber {
   // Untuk audio tanpa diarisasi pembicara, has_speakers bernilai false (kecuali ada pemisah pembicara eksplisit).
   const jumlahPunyaPembicara = segments.filter((s) => Boolean(s.speaker_label)).length;
   const hasSpeakers =
-    masukan.type === 'audio' ? jumlahPunyaPembicara > 0 && segments.length > 0 : jumlahPunyaPembicara > 0;
+    masukan.type === 'audio'
+      ? jumlahPunyaPembicara > 0 && segments.length > 0
+      : jumlahPunyaPembicara > 0;
 
   const pesertaSet = new Set<string>();
   for (const s of segments) {

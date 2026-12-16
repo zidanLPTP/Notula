@@ -11,7 +11,7 @@ function bacaFixture(namaBerkas: string): string {
   return fs.readFileSync(path.join(folderFixture, namaBerkas), 'utf8');
 }
 
-describe('parseSource() — deteksi struktur otomatis dan ketahanan', () => {
+describe('parseSource() - deteksi struktur otomatis dan ketahanan', () => {
   it('AC-01: menguraikan chat Android multibaris, menyaring baris sistem, mendeteksi nomor telepon dan urutan dd/mm', () => {
     const teks = bacaFixture('01-chat-android-multibaris.txt');
     const hasil = parseSource({ rawText: teks, type: 'text', tz: 'Asia/Jakarta' });
@@ -24,7 +24,9 @@ describe('parseSource() — deteksi struktur otomatis dan ketahanan', () => {
     // Pesan multibaris Dina harus tergabung dalam 1 segmen.
     expect(hasil.segments[1]?.speaker_label).toBe('Dina');
     expect(hasil.segments[1]?.text).toContain('1. Draf bab metodologi diperbaiki');
-    expect(hasil.segments[1]?.text).toContain('2. Lampiran jadwal wawancara dikirim sebelum Jumat depan');
+    expect(hasil.segments[1]?.text).toContain(
+      '2. Lampiran jadwal wawancara dikirim sebelum Jumat depan',
+    );
 
     // Kontak tak tersimpan ditandai is_phone_label dan tidak masuk participants.
     expect(hasil.segments[2]?.speaker_label).toBe('+62 811-0000-0001');
@@ -141,5 +143,21 @@ describe('parseSource() — deteksi struktur otomatis dan ketahanan', () => {
 
     expect(hasil.detected_format).toBe('free_text');
     expect(durasiMs).toBeLessThan(300);
+  });
+
+  it('memotong obrolan panjang berdasarkan penanda "memulai percakapan" dan "akhiri percakapan"', () => {
+    const teks = [
+      '14/12/26 08.00 - Budi: Basa basi pagi sebelum bahas proyek.',
+      '14/12/26 08.01 - Budi: memulai percakapan',
+      '14/12/26 08.05 - Dina: Tolong Raka siapkan slide demo besok.',
+      '14/12/26 08.06 - Raka: Siap, aku kerjakan malam ini.',
+      '14/12/26 08.10 - Budi: akhiri percakapan',
+      '14/12/26 08.15 - Dina: Ini obrolan makan siang di luar topik.',
+    ].join('\n');
+
+    const hasil = parseSource({ rawText: teks, type: 'text' });
+    expect(hasil.segments).toHaveLength(2);
+    expect(hasil.segments[0]?.text).toContain('siapkan slide demo');
+    expect(hasil.segments[1]?.text).toContain('kerjakan malam ini');
   });
 });

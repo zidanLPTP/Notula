@@ -1,11 +1,7 @@
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import type { HasilUraiSumber, SegmenTerurai } from '../pengurai/tipe-pengurai.js';
 import type { HasilNormalisasi } from './normalisasi.js';
-import type {
-  HasilResolusiPj,
-  KonteksEkstraksi,
-  OrangKonteks,
-} from './tipe-ekstraksi.js';
+import type { HasilResolusiPj, KonteksEkstraksi, OrangKonteks } from './tipe-ekstraksi.js';
 
 function jarakLevenshtein(a: string, b: string): number {
   if (a === b) return 0;
@@ -86,10 +82,7 @@ function apakahKataTerlarangSebagaiNama(kata: string, aturan: AturanBahasaId): b
   return false;
 }
 
-function cocokanDenganDaftarOrang(
-  token: string,
-  people: OrangKonteks[],
-): OrangKonteks | null {
+function cocokanDenganDaftarOrang(token: string, people: OrangKonteks[]): OrangKonteks | null {
   const target = token.toLowerCase().replace(/^@/, '').trim();
   if (!target) return null;
 
@@ -148,7 +141,10 @@ function cariKandidatColdStartDalamKalimat(
     const sapaan = mSapaan[1]!;
     const nama = mSapaan[2]!;
     if (!apakahKataTerlarangSebagaiNama(nama, aturan)) {
-      return { nama: `${kapitalisasiNama(sapaan)} ${kapitalisasiNama(nama)}`, dariSapaanAtauPosisi: true };
+      return {
+        nama: `${kapitalisasiNama(sapaan)} ${kapitalisasiNama(nama)}`,
+        dariSapaanAtauPosisi: true,
+      };
     }
   }
 
@@ -235,7 +231,11 @@ function cariPenanggungJawabKonfirmasi(params: {
     }
 
     const teksKecil = berikut.text.trim().toLowerCase();
-    const kataPertama = teksKecil.replace(/[!.,?]+/g, '').trim().split(/\s+/)[0] ?? '';
+    const kataPertama =
+      teksKecil
+        .replace(/[!.,?]+/g, '')
+        .trim()
+        .split(/\s+/)[0] ?? '';
     const adaEmoji = aturan.emoji_konfirmasi.some((em) => berikut.text.includes(em));
 
     if (konfirmasiSet.has(kataPertama) || adaEmoji) {
@@ -297,7 +297,10 @@ export function resolveAssignee(params: {
     const semuaSebutan = [orang.displayName, ...(orang.aliases ?? [])];
     for (const sebutan of semuaSebutan) {
       const bersih = sebutan.toLowerCase().trim();
-      if (bersih.length >= 2 && new RegExp(`\\b${bersih.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(teksNorm)) {
+      if (
+        bersih.length >= 2 &&
+        new RegExp(`\\b${bersih.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(teksNorm)
+      ) {
         return {
           assignee: {
             personId: orang.id,

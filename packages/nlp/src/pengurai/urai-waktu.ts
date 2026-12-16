@@ -94,7 +94,18 @@ export function konversiLokalKeIsoUtc(komponen: {
   tz: string;
 }): string | null {
   const { tahun, bulan, hari, jam, menit, detik, tz } = komponen;
-  if (bulan < 1 || bulan > 12 || hari < 1 || hari > 31 || jam < 0 || jam > 23 || menit < 0 || menit > 59 || detik < 0 || detik > 59) {
+  if (
+    bulan < 1 ||
+    bulan > 12 ||
+    hari < 1 ||
+    hari > 31 ||
+    jam < 0 ||
+    jam > 23 ||
+    menit < 0 ||
+    menit > 59 ||
+    detik < 0 ||
+    detik > 59
+  ) {
     return null;
   }
   const kandidatUtc = Date.UTC(tahun, bulan - 1, hari, jam, menit, detik);

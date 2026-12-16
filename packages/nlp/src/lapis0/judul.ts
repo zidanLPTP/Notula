@@ -61,7 +61,10 @@ export function buildTitle(params: {
       `\\b(?:(?:paling\\s+lambat|selambatnya|selambat-lambatnya|maksimal|deadline|batas(?:\\s+waktu)?|sebelum|pada)\\s+)?${escaped}\\b`,
       'i',
     );
-    const kandidatTanpaTanggal = judul.replace(reTanggalDenganPengantar, ' ').replace(/\s+/g, ' ').trim();
+    const kandidatTanpaTanggal = judul
+      .replace(reTanggalDenganPengantar, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (hitungKata(kandidatTanpaTanggal) >= 3) {
       judul = kandidatTanpaTanggal;
     }
@@ -90,7 +93,8 @@ export function buildTitle(params: {
       .replace(/[.!?,;:]+$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
-    const dasarFallback = kind === 'question' && !fallback.endsWith('?') ? `${fallback}?` : fallback;
+    const dasarFallback =
+      kind === 'question' && !fallback.endsWith('?') ? `${fallback}?` : fallback;
     return kapitalAwal(potongMaks80(dasarFallback));
   }
 

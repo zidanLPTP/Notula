@@ -195,7 +195,10 @@ export function evaluasiPercakapan(
   pasangan: MasukanEvaluasiPercakapan[],
   aturan: AturanBahasaId = ATURAN_ID,
 ): HasilEvaluasi {
-  const hitungJenis: Record<'task' | 'decision' | 'question' | 'note', { tp: number; fp: number; fn: number }> = {
+  const hitungJenis: Record<
+    'task' | 'decision' | 'question' | 'note',
+    { tp: number; fp: number; fn: number }
+  > = {
     task: { tp: 0, fp: 0, fn: 0 },
     decision: { tp: 0, fp: 0, fn: 0 },
     question: { tp: 0, fp: 0, fn: 0 },

@@ -79,6 +79,8 @@ export const skemaMetaSumber = z.object({
   filtered_system_count: z.number().int().nonnegative(),
   line_count: z.number().int().nonnegative(),
   parse_ms: z.number().nonnegative(),
+  nlp_ms: z.number().nonnegative().optional(),
+  llm_ms: z.number().nonnegative().optional(),
   audio_file_name: z.string().nullable().optional(),
   audio_size_bytes: z.number().int().nonnegative().nullable().optional(),
   stt_adapter: z.string().nullable().optional(),

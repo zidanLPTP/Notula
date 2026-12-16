@@ -4,10 +4,7 @@ import { classify } from '../klasifier/inferensi.js';
 import type { HasilUraiSumber } from '../pengurai/tipe-pengurai.js';
 import { buildTitle } from './judul.js';
 import { normalize, type HasilNormalisasi } from './normalisasi.js';
-import {
-  ekstrakDaftarPembicaraPercakapan,
-  resolveAssignee,
-} from './penanggung-jawab.js';
+import { ekstrakDaftarPembicaraPercakapan, resolveAssignee } from './penanggung-jawab.js';
 import { cekPertanyaanTerjawab } from './pertanyaan-terjawab.js';
 import { segmentasiKalimat } from './segmentasi.js';
 import { resolveDates } from './tanggal.js';
@@ -133,7 +130,11 @@ function deteksiJenisDanPenanda(
 
   // Pertanyaan eksplisit ('?' atau kata tanya tanpa perintah direktif kuat)
   const adaTandaTanya = teksAsliKalimat.includes('?');
-  if ((adaTandaTanya || tanyaCocok.length > 0) && direktifCocok.length === 0 && komitmenCocok.length === 0) {
+  if (
+    (adaTandaTanya || tanyaCocok.length > 0) &&
+    direktifCocok.length === 0 &&
+    komitmenCocok.length === 0
+  ) {
     if (adaTandaTanya) triggers.push('tanda:?');
     triggers.push(...tanyaCocok.map((t) => `tanya:${t}`));
     return {
@@ -183,7 +184,8 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   const mulai = performance.now();
   const aturan = konteks.aturan ?? ATURAN_ID;
   const tz = konteks.tz ?? 'Asia/Jakarta';
-  const anchorDefault = konteks.occurredAt ?? konteks.anchorFallbackIso ?? '2026-12-14T09:00:00+07:00';
+  const anchorDefault =
+    konteks.occurredAt ?? konteks.anchorFallbackIso ?? '2026-12-14T09:00:00+07:00';
 
   const items: ItemEkstraksi[] = [];
   const statusProposals: UsulanStatusEkstraksi[] = [];
@@ -191,7 +193,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   let totalKandidat = 0;
 
   const mode = konteks.mode ?? (konteks.model ? 'hybrid' : 'rules_only');
-  const modelAktif = mode === 'hybrid' ? konteks.model ?? null : null;
+  const modelAktif = mode === 'hybrid' ? (konteks.model ?? null) : null;
 
   for (let i = 0; i < parsed.segments.length; i += 1) {
     const seg = parsed.segments[i]!;

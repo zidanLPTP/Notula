@@ -16,7 +16,14 @@ export function apakahLabelNomorTelepon(label: string | null | undefined): boole
     } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
       adaHuruf = true;
       break;
-    } else if (ch !== '+' && ch !== '-' && ch !== ' ' && ch !== '(' && ch !== ')' && ch !== '\u00A0') {
+    } else if (
+      ch !== '+' &&
+      ch !== '-' &&
+      ch !== ' ' &&
+      ch !== '(' &&
+      ch !== ')' &&
+      ch !== '\u00A0'
+    ) {
       return false;
     }
   }

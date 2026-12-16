@@ -83,7 +83,9 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
 
     // Pastikan cookie sesi tidak disimpan mentah di DB (hanya sha256 token_hash).
     const setCookieHeader = resDaftar.headers['set-cookie'];
-    const cookieStrings = Array.isArray(setCookieHeader) ? setCookieHeader : [String(setCookieHeader)];
+    const cookieStrings = Array.isArray(setCookieHeader)
+      ? setCookieHeader
+      : [String(setCookieHeader)];
     const cookieSesi = cookieStrings.find((c) => c.startsWith('notula_session='));
     expect(cookieSesi).toBeDefined();
     const tokenMentah = cookieSesi!.split(';')[0]!.replace('notula_session=', '');

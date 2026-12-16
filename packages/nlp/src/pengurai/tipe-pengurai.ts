@@ -1,8 +1,5 @@
 export type FormatTerdeteksi =
-  | 'chat_timestamp'
-  | 'transcript_timestamp'
-  | 'plain_dialog'
-  | 'free_text';
+  'chat_timestamp' | 'transcript_timestamp' | 'plain_dialog' | 'free_text';
 
 export interface SegmenTerurai {
   idx: number;
@@ -44,10 +41,7 @@ export interface HasilUraiSumber {
   segments: SegmenTerurai[];
 }
 
-export type KodeGalatUrai =
-  | 'TEKS_KOSONG'
-  | 'UKURAN_MELEBIHI_BATAS'
-  | 'BARIS_MELEBIHI_BATAS';
+export type KodeGalatUrai = 'TEKS_KOSONG' | 'UKURAN_MELEBIHI_BATAS' | 'BARIS_MELEBIHI_BATAS';
 
 export class GalatUraiSumber extends Error {
   readonly kode: KodeGalatUrai;

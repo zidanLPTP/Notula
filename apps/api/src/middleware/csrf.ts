@@ -36,7 +36,11 @@ export function validasiCsrf(req: Request, _res: Response, next: NextFunction) {
 
   if (!tokenCookie || !tokenHeader || !bandingkanAman(tokenCookie, tokenHeader)) {
     return next(
-      new GalatAplikasi(403, 'CSRF_TIDAK_VALID', 'Token keamanan permintaan tidak valid atau kedaluwarsa.'),
+      new GalatAplikasi(
+        403,
+        'CSRF_TIDAK_VALID',
+        'Token keamanan permintaan tidak valid atau kedaluwarsa.',
+      ),
     );
   }
 

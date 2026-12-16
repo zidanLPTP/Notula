@@ -11,6 +11,7 @@ describe('Integrasi API Sumber (Teks & Kontrak Audio STT)', () => {
   let folderSementara: string;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
+  let worker: ReturnType<typeof buatAplikasi>['worker'];
 
   beforeAll(() => {
     folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-sumber-uji-'));
@@ -25,7 +26,9 @@ describe('Integrasi API Sumber (Teks & Kontrak Audio STT)', () => {
       API_DOCS_ENABLED: 'true',
     });
     koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    app = buatAplikasi(koneksiDb, env).app;
+    const dibuat = buatAplikasi(koneksiDb, env);
+    app = dibuat.app;
+    worker = dibuat.worker;
   });
 
   afterAll(() => {
@@ -145,7 +148,7 @@ describe('Integrasi API Sumber (Teks & Kontrak Audio STT)', () => {
     const pemilikA = await daftarDanBuatProyek('pemilik-a-sumber@notula.local', 'Proyek A');
     const pemilikB = await daftarDanBuatProyek('pemilik-b-sumber@notula.local', 'Proyek B');
 
-    // Retensi delete_after_processing langsung mengosongkan raw_text & segments.
+    // Retensi delete_after_processing mengosongkan raw_text & segments setelah worker mengekstrak.
     const resRetensi = await pemilikA.agen
       .post(`/api/v1/projects/${pemilikA.projectId}/sources`)
       .set('X-CSRF-Token', pemilikA.csrf)
@@ -165,10 +168,15 @@ describe('Integrasi API Sumber (Teks & Kontrak Audio STT)', () => {
       })
       .expect(201);
 
-    expect(resRetensi.body.source.raw_text).toBeNull();
-    expect(resRetensi.body.segments).toHaveLength(0);
-    expect(resRetensi.body.source.meta.has_speakers).toBe(false);
-    expect(resRetensi.body.source.meta.single_speaker_owner).toBe(true);
+    await worker.tick();
+    const detailPascaRetensi = await pemilikA.agen
+      .get(`/api/v1/sources/${resRetensi.body.source.id}`)
+      .expect(200);
+
+    expect(detailPascaRetensi.body.source.raw_text).toBeNull();
+    expect(detailPascaRetensi.body.segments).toHaveLength(0);
+    expect(detailPascaRetensi.body.source.meta.has_speakers).toBe(false);
+    expect(detailPascaRetensi.body.source.meta.single_speaker_owner).toBe(true);
 
     const sourceIdA = resRetensi.body.source.id as string;
 

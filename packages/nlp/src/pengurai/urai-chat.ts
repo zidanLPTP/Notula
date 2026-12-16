@@ -71,7 +71,10 @@ function apakahBarisSistemAtauLampiran(speaker: string | null, isi: string): boo
   const teksUntukCek = (speaker === null ? isi : `${speaker}: ${isi}`).trim().toLowerCase();
   if (!teksUntukCek) return true;
   if (ISI_MEDIA_TERHAPUS.has(isi.trim().toLowerCase())) return true;
-  if (isi.toLowerCase().includes('(file terlampir)') || isi.toLowerCase().includes('(file attached)')) {
+  if (
+    isi.toLowerCase().includes('(file terlampir)') ||
+    isi.toLowerCase().includes('(file attached)')
+  ) {
     return true;
   }
   if (speaker === null) {

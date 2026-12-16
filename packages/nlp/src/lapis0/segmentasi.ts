@@ -81,7 +81,10 @@ export function segmentasiKalimat(
     }
 
     // 2. Pemecahan pada butir daftar "- ", "• " setelah spasi/di awal baris
-    if ((ch === '•' || (ch === '-' && teksAsli[i + 1] === ' ')) && (i === awalSegmen || /\s/.test(teksAsli[i - 1]!))) {
+    if (
+      (ch === '•' || (ch === '-' && teksAsli[i + 1] === ' ')) &&
+      (i === awalSegmen || /\s/.test(teksAsli[i - 1]!))
+    ) {
       const sebelum = pangkasDenganOffset(teksAsli, awalSegmen, i);
       if (sebelum) hasil.push(sebelum);
       awalSegmen = i;
