@@ -80,3 +80,59 @@ export const sessions = sqliteTable(
   },
   (tabel) => [index('idx_sessions_expires').on(tabel.expires_at)],
 );
+
+export const sources = sqliteTable(
+  'sources',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    title: text('title').notNull(),
+    occurred_at: text('occurred_at'),
+    content_hash: text('content_hash').notNull(),
+    raw_text: text('raw_text'),
+    meta: text('meta').notNull().default('{}'),
+    status: text('status').notNull().default('done'),
+    progress_step: text('progress_step'),
+    retention: text('retention').notNull().default('keep'),
+    delete_at: text('delete_at'),
+    created_by: text('created_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    created_at: text('created_at').notNull(),
+    error: text('error'),
+  },
+  (tabel) => [
+    index('idx_sources_workspace_project_created').on(
+      tabel.workspace_id,
+      tabel.project_id,
+      tabel.created_at,
+    ),
+    index('idx_sources_project_hash').on(tabel.project_id, tabel.content_hash),
+    index('idx_sources_retention_delete').on(tabel.retention, tabel.delete_at),
+  ],
+);
+
+export const segments = sqliteTable(
+  'segments',
+  {
+    id: text('id').primaryKey(),
+    source_id: text('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    idx: integer('idx').notNull(),
+    speaker_label: text('speaker_label'),
+    is_phone_label: integer('is_phone_label', { mode: 'boolean' }).notNull().default(false),
+    person_id: text('person_id').references(() => people.id, { onDelete: 'set null' }),
+    ts: text('ts'),
+    start_ms: integer('start_ms'),
+    end_ms: integer('end_ms'),
+    text: text('text').notNull(),
+  },
+  (tabel) => [index('idx_segments_source_idx').on(tabel.source_id, tabel.idx)],
+);

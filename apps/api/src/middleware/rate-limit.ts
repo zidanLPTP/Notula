@@ -16,3 +16,20 @@ export function buatRateLimiterAuth(aktif: boolean = true) {
     },
   });
 }
+
+export function buatRateLimiterSumber(aktif: boolean = true) {
+  return rateLimit({
+    windowMs: 60_000,
+    max: aktif ? 30 : 1000,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'TERLALU_BANYAK_PERMINTAAN',
+          message: 'Terlalu banyak unggahan sumber dalam satu menit. Tunggu sebentar lalu coba lagi.',
+        },
+      });
+    },
+  });
+}

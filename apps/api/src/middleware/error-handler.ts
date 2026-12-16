@@ -14,6 +14,20 @@ export function buatPenanganGalat(pencatat: Pencatat) {
       });
     }
 
+    if (
+      typeof err === 'object' &&
+      err !== null &&
+      (('type' in err && err.type === 'entity.too.large') ||
+        ('status' in err && err.status === 413))
+    ) {
+      return res.status(413).json({
+        error: {
+          code: 'MUATAN_TERLALU_BESAR',
+          message: 'Ukuran berkas atau isi catatan melebihi batas maksimal yang diizinkan.',
+        },
+      });
+    }
+
     const pesan = err instanceof Error ? err.message : 'Kesalahan tidak diketahui';
     pencatat.error({ path: req.path, method: req.method, pesan }, 'galat_tak_terduga');
 

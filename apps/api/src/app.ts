@@ -11,7 +11,7 @@ import { buatMiddlewareAuth } from './middleware/auth.js';
 import { buatHandlerTokenCsrf, validasiCsrf } from './middleware/csrf.js';
 import { buatPenanganGalat } from './middleware/error-handler.js';
 import { pasangMiddlewareKeamanan } from './middleware/keamanan.js';
-import { buatRateLimiterAuth } from './middleware/rate-limit.js';
+import { buatRateLimiterAuth, buatRateLimiterSumber } from './middleware/rate-limit.js';
 import { buatMiddlewareRequestId } from './middleware/request-id.js';
 import { AuthRepository } from './modul/auth/auth.repository.js';
 import { AuthService } from './modul/auth/auth.service.js';
@@ -22,6 +22,9 @@ import { buatRouterOrang } from './modul/orang/orang.routes.js';
 import { ProyekRepository } from './modul/proyek/proyek.repository.js';
 import { ProyekService } from './modul/proyek/proyek.service.js';
 import { buatRouterProyek } from './modul/proyek/proyek.routes.js';
+import { SumberRepository } from './modul/sumber/sumber.repository.js';
+import { SumberService } from './modul/sumber/sumber.service.js';
+import { buatRouterSumber } from './modul/sumber/sumber.routes.js';
 
 export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const app = express();
@@ -32,7 +35,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
 
   pasangMiddlewareKeamanan(app, env);
   app.use(buatMiddlewareRequestId(pencatat));
-  app.use(express.json({ limit: '256kb' }));
+  app.use(express.json({ limit: `${env.UPLOAD_MAX_TEXT_KB + 512}kb` }));
   app.use(cookieParser());
 
   // Cek kesehatan proses dan status WAL SQLite.
@@ -67,6 +70,10 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   const orangRepo = new OrangRepository(koneksiDb.db);
   const orangService = new OrangService(orangRepo);
 
+  const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.sqlite);
+  const sumberService = new SumberService(sumberRepo, proyekRepo, env);
+  const rateLimiterSumber = buatRateLimiterSumber(env.NODE_ENV !== 'test');
+
   const routerV1 = Router();
   routerV1.get('/openapi.json', (_req, res) => res.json(dokumenOpenApi));
   routerV1.get('/csrf-token', buatHandlerTokenCsrf(isProduksi));
@@ -74,6 +81,7 @@ export function buatAplikasi(koneksiDb: KoneksiBasisData, env: KonfigurasiEnv) {
   routerV1.use(buatRouterAuth({ service: authService, wajibAuth, rateLimiterAuth, isProduksi }));
   routerV1.use(buatRouterProyek(proyekService, wajibAuth));
   routerV1.use(buatRouterOrang(orangService, wajibAuth));
+  routerV1.use(buatRouterSumber({ service: sumberService, wajibAuth, rateLimiterSumber }));
 
   app.use('/api/v1', routerV1);
 
