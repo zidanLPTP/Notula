@@ -77,6 +77,18 @@ export function HalamanPengaturan() {
             >
               {TEKS_UI.pengaturan.tabOrang}
             </Link>
+            <Link
+              to="/settings/processing"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+            >
+              {TEKS_UI.pemeriksaan.tabPemeriksaan}
+            </Link>
+            <Link
+              to="/settings/usage"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+            >
+              {TEKS_UI.pemeriksaan.tabKuota}
+            </Link>
           </div>
         </header>
 

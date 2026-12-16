@@ -9,6 +9,7 @@ import { HalamanMejaKoreksi } from '../features/koreksi/HalamanMejaKoreksi.js';
 import { HalamanBuatProyek } from '../features/onboarding/HalamanBuatProyek.js';
 import { HalamanDaftarItem } from '../features/papan/HalamanDaftarItem.js';
 import { HalamanPapanTugas } from '../features/papan/HalamanPapanTugas.js';
+import { HalamanPemeriksaanLanjutan } from '../features/pengaturan/HalamanPemeriksaanLanjutan.js';
 import { HalamanPengaturan } from '../features/pengaturan/HalamanPengaturan.js';
 import {
   HalamanKalenderProyekPlaceholder,
@@ -185,6 +186,22 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanPengaturan />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/settings/processing"
+          element={
+            <RuteTerlindungi>
+              <HalamanPemeriksaanLanjutan />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/settings/usage"
+          element={
+            <RuteTerlindungi>
+              <HalamanPemeriksaanLanjutan />
             </RuteTerlindungi>
           }
         />

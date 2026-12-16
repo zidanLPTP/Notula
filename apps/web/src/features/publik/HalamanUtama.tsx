@@ -32,12 +32,6 @@ export function HalamanUtama() {
           <div className="flex items-center gap-2 sm:gap-3">
             <TombolTema />
             <Link
-              to="/login"
-              className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              {TEKS_UI.publik.tautanMasuk}
-            </Link>
-            <Link
               to="/register"
               className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
             >
@@ -69,12 +63,6 @@ export function HalamanUtama() {
               >
                 <span>{TEKS_UI.publik.ctaUtama}</span>
                 <ArrowRight size={16} />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-              >
-                {TEKS_UI.publik.tautanMasuk}
               </Link>
             </div>
           </div>
