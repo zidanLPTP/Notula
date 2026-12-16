@@ -1,0 +1,300 @@
+{
+  "conversation_id": "dev-chat-09",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Arif",
+    "Nadia",
+    "Teguh"
+  ],
+  "raw_text": "14/12/26 09.00 - Arif: Halo tim backend, bagaimana hasil uji beban antrean pekerjaan?\n14/12/26 09.03 - Nadia: Seribu segmen berhasil selesai di bawah satu detik di lokal.\n14/12/26 09.05 - Teguh: Tolong Nadia tulis ringkasan angka latensi p95 ke tabel laporan.\n14/12/26 09.07 - Nadia: Oke nanti sore aku masukkan datanya.\n14/12/26 09.09 - Arif: Skrip pembersihan sesi kedaluwarsa biar aku uji sekalian hari ini.\n14/12/26 09.11 - Teguh: Sepakat kita pisahkan jalur worker agar server web tidak macet.\n14/12/26 09.13 - Nadia: Catatan: batas unggahan teks tetap dikunci satu megabita.\n14/12/26 09.15 - Arif: Migrasi tabel sumber dan segmen sudah beres semua.\n14/12/26 09.17 - Teguh: Siapa yang mau bantu rapikan pesan kesalahan API supaya mudah dibaca?\n14/12/26 09.19 - Nadia: Biar aku cek daftar pesannya besok pagi.\n14/12/26 09.21 - Arif: Mantap terima kasih Nad.\n14/12/26 09.23 - Teguh: Kapan kita adakan tinjauan kode akhir?\n14/12/26 09.25 - Nadia: Gimana kalau minggu depan sebelum libur?\n14/12/26 09.27 - Arif: Boleh setuju, biar tenang saat libur.\n14/12/26 09.29 - Teguh: Jangan lupa nyalakan pembaruan otomatis dependensi di hari kerja saja ya.\n14/12/26 09.31 - Nadia: Oke sip!\n14/12/26 09.33 - Arif: Istirahat siang dulu yuk.\n14/12/26 09.35 - Teguh: Yuk!\n14/12/26 09.57 - Arif: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.00 - Nadia: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.\n14/12/26 10.03 - Teguh: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 10.06 - Arif: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 10.09 - Nadia: Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 1,
+      "text": "Halo tim backend, bagaimana hasil uji beban antrean pekerjaan?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 2,
+      "text": "Seribu segmen berhasil selesai di bawah satu detik di lokal.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 3,
+      "text": "Tolong Nadia tulis ringkasan angka latensi p95 ke tabel laporan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 4,
+      "text": "Oke nanti sore aku masukkan datanya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 5,
+      "text": "Skrip pembersihan sesi kedaluwarsa biar aku uji sekalian hari ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 6,
+      "text": "Sepakat kita pisahkan jalur worker agar server web tidak macet.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 7,
+      "text": "Catatan: batas unggahan teks tetap dikunci satu megabita.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 8,
+      "text": "Migrasi tabel sumber dan segmen sudah beres semua.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 9,
+      "text": "Siapa yang mau bantu rapikan pesan kesalahan API supaya mudah dibaca?",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 10,
+      "text": "Biar aku cek daftar pesannya besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 11,
+      "text": "Mantap terima kasih Nad.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 12,
+      "text": "Kapan kita adakan tinjauan kode akhir?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 13,
+      "text": "Gimana kalau minggu depan sebelum libur?",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 14,
+      "text": "Boleh setuju, biar tenang saat libur.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 15,
+      "text": "Jangan lupa nyalakan pembaruan otomatis dependensi di hari kerja saja ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 16,
+      "text": "Oke sip!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 17,
+      "text": "Istirahat siang dulu yuk.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 18,
+      "text": "Yuk!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 19,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 20,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 21,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 22,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-09",
+      "segment_idx": 23,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Bagaimana hasil uji beban antrean pekerjaan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Tulis ringkasan angka latensi p95 ke tabel laporan",
+      "assignee": "Nadia",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Masukkan data latensi p95 sore ini",
+      "assignee": "Nadia",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Uji skrip pembersihan sesi kedaluwarsa",
+      "assignee": "Arif",
+      "due": "2026-12-14",
+      "due_precision": "date",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Pisahkan jalur worker agar server web tidak macet",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Batas unggahan teks dikunci satu megabita",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan pesan kesalahan API",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek daftar pesan kesalahan API besok pagi",
+      "assignee": "Nadia",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan tinjauan kode akhir?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Nadia",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Migrasi tabel sumber dan segmen",
+      "evidence_segments": [
+        8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "conversation_id": "dev-chat-12",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Irfan",
+    "Tika",
+    "Pandu"
+  ],
+  "raw_text": "14/12/26 09.00 - Irfan: Pagi tim lapangan, perlengkapan dokumentasi foto perlu dicek baterai nya.\n14/12/26 09.02 - Tika: Kamera utama dan kartu memori sudah diisi penuh semalam.\n14/12/26 09.04 - Pandu: Tolong Tika kirim daftar lokasi wawancara ke grup sebelum jam 12.\n14/12/26 09.06 - Tika: Oke bentar lagi aku unggah petanya.\n14/12/26 09.08 - Irfan: Sepakat kita berangkat dari gerbang utama pukul 07.30.\n14/12/26 09.10 - Pandu: Penting: bawa surat tugas resmi karena pos satpam akan memeriksa.\n14/12/26 09.12 - Irfan: Formulir pengamatan biar aku bawa 20 eksemplar.\n14/12/26 09.14 - Tika: Siapa yang bertanggung jawab menyimpan hasil foto mentah?\n14/12/26 09.16 - Pandu: Aku saja yang salin ke hardisk cadangan nanti sore.\n14/12/26 09.18 - Irfan: Sip mantap Pan.\n14/12/26 09.20 - Tika: Jangan lupa pakai sepatu yang nyaman ya buat jalan jauh.\n14/12/26 09.22 - Pandu: Oke siap sudah disiapkan.\n14/12/26 09.24 - Irfan: Kunjungan ke pos kedua dibatalkan karena lokasi sedang direnovasi.\n14/12/26 09.26 - Tika: Baik berarti kita fokus di pos pertama saja.\n14/12/26 09.28 - Pandu: Oke tidur cepat malam ini.\n14/12/26 09.30 - Irfan: Selamat malam semuanya.\n14/12/26 09.51 - Irfan: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 09.54 - Tika: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tika rapikan halaman lampirannya sore ini.\n14/12/26 09.57 - Pandu: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 10.00 - Irfan: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 10.03 - Tika: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/12/26 10.06 - Pandu: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n14/12/26 10.09 - Irfan: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 1,
+      "text": "Pagi tim lapangan, perlengkapan dokumentasi foto perlu dicek baterai nya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 2,
+      "text": "Kamera utama dan kartu memori sudah diisi penuh semalam.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 3,
+      "text": "Tolong Tika kirim daftar lokasi wawancara ke grup sebelum jam 12.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 4,
+      "text": "Oke bentar lagi aku unggah petanya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 5,
+      "text": "Sepakat kita berangkat dari gerbang utama pukul 07.30.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 6,
+      "text": "Penting: bawa surat tugas resmi karena pos satpam akan memeriksa.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 7,
+      "text": "Formulir pengamatan biar aku bawa 20 eksemplar.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 8,
+      "text": "Siapa yang bertanggung jawab menyimpan hasil foto mentah?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 9,
+      "text": "Aku saja yang salin ke hardisk cadangan nanti sore.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 10,
+      "text": "Sip mantap Pan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 11,
+      "text": "Jangan lupa pakai sepatu yang nyaman ya buat jalan jauh.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 12,
+      "text": "Oke siap sudah disiapkan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 13,
+      "text": "Kunjungan ke pos kedua dibatalkan karena lokasi sedang direnovasi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 14,
+      "text": "Baik berarti kita fokus di pos pertama saja.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 15,
+      "text": "Oke tidur cepat malam ini.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 16,
+      "text": "Selamat malam semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 17,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 18,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tika rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 19,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 20,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 21,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 22,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-12",
+      "segment_idx": 23,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Cek baterai perlengkapan dokumentasi foto",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim daftar lokasi wawancara ke grup",
+      "assignee": "Tika",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Unggah peta lokasi wawancara",
+      "assignee": "Tika",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Berangkat dari gerbang utama pukul 07.30",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Bawa surat tugas resmi untuk pemeriksaan pos satpam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Bawa formulir pengamatan 20 eksemplar",
+      "assignee": "Irfan",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Siapa yang menyimpan hasil foto mentah?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Salin hasil foto mentah ke hardisk cadangan",
+      "assignee": "Pandu",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Tika",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Siapkan kamera utama dan kartu memori",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "type": "drop",
+      "target_title": "Kunjungan ke pos kedua",
+      "evidence_segments": [
+        13
+      ]
+    }
+  ]
+}

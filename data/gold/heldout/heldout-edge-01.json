@@ -1,0 +1,337 @@
+{
+  "conversation_id": "heldout-edge-01",
+  "category": "edge",
+  "type": "text",
+  "anchor": "2027-01-19T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Kurnia",
+    "Bayu"
+  ],
+  "raw_text": "19/01/27 09.00 - Kurnia: Halo Bay, jangan lupa makan siang ya biar tidak masuk angin.\n19/01/27 09.02 - Bayu: Makasih Kur, nanti formulir pendaftaran biar aku rapikan sore ini.\n19/01/27 09.04 - Kurnia: Tolong cek kembali jadwal kumpul hari minggu depan.\n19/01/27 09.06 - Bayu: Info: berkas fotokopi KTP peserta tidak perlu disimpan di server.\n19/01/27 09.08 - Kurnia: Kapan kita bisa pinjam ruang rapat dosen?\n19/01/27 09.10 - Bayu: Tadi katanya masih dipakai ujian sampai lusa.\n19/01/27 09.12 - Kurnia: Daftar alat tulis kantor sudah dibeli kemarin siang.\n19/01/27 09.14 - Bayu: Fix kita rapikan seluruh berkas sebelum demo.\n19/01/27 09.27 - Kurnia: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n19/01/27 09.30 - Bayu: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bayu rapikan halaman lampirannya sore ini.\n19/01/27 09.33 - Kurnia: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n19/01/27 09.36 - Kurnia: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n19/01/27 09.39 - Bayu: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n19/01/27 09.42 - Kurnia: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n19/01/27 09.45 - Kurnia: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n19/01/27 09.48 - Bayu: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n19/01/27 09.51 - Kurnia: Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.\n19/01/27 09.54 - Kurnia: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n19/01/27 09.57 - Bayu: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n19/01/27 10.00 - Kurnia: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n19/01/27 10.03 - Kurnia: Catatan: jangan mengubah kolom baku pada templat utama.\n19/01/27 10.06 - Bayu: Baik terima kasih pengingatnya, selamat beraktivitas semuanya.\n19/01/27 10.09 - Kurnia: Oke kita lanjutkan progres masing-masing ya.\n19/01/27 10.12 - Kurnia: Eh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.\n19/01/27 10.15 - Bayu: Bagian ringkasan akhir nanti Kurnia kirimkan ke pembimbing lewat email.\n19/01/27 10.18 - Kurnia: Sip mantap ditunggu kabarnya ya.",
+  "sentences": [
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 1,
+      "text": "Halo Bay, jangan lupa makan siang ya biar tidak masuk angin.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 2,
+      "text": "Makasih Kur, nanti formulir pendaftaran biar aku rapikan sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 3,
+      "text": "Tolong cek kembali jadwal kumpul hari minggu depan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 4,
+      "text": "Info: berkas fotokopi KTP peserta tidak perlu disimpan di server.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 5,
+      "text": "Kapan kita bisa pinjam ruang rapat dosen?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 6,
+      "text": "Tadi katanya masih dipakai ujian sampai lusa.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 7,
+      "text": "Daftar alat tulis kantor sudah dibeli kemarin siang.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 8,
+      "text": "Fix kita rapikan seluruh berkas sebelum demo.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 9,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 10,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bayu rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 11,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 12,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 13,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 14,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 15,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 16,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 17,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 18,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 19,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 20,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 21,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 22,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 23,
+      "text": "Oke kita lanjutkan progres masing-masing ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 24,
+      "text": "Eh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 25,
+      "text": "Bagian ringkasan akhir nanti Kurnia kirimkan ke pembimbing lewat email.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-edge-01",
+      "segment_idx": 26,
+      "text": "Sip mantap ditunggu kabarnya ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Rapikan formulir pendaftaran sore ini",
+      "assignee": "Bayu",
+      "due": "2027-01-19",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek kembali jadwal kumpul hari minggu depan",
+      "assignee": null,
+      "due": "2027-01-31",
+      "due_precision": "date",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Berkas fotokopi KTP peserta tidak disimpan di server",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan bisa pinjam ruang rapat dosen?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Rapikan seluruh berkas sebelum demo",
+      "assignee": null,
+      "due": null,
+      "due_precision": "event",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Bayu",
+      "due": "2027-01-19",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirimkan bagian ringkasan akhir ke pembimbing",
+      "assignee": "Kurnia",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        25
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Beli daftar alat tulis kantor",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        18
+      ]
+    }
+  ]
+}

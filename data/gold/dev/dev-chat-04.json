@@ -1,0 +1,290 @@
+{
+  "conversation_id": "dev-chat-04",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Fajar",
+    "Hana",
+    "Rizal"
+  ],
+  "raw_text": "14/12/26 09.00 - Fajar: Selamat pagi tim desain, gimana hasil survei warna kemarin?\n14/12/26 09.03 - Hana: Mayoritas responden suka mode terang netral hitam putih.\n14/12/26 09.05 - Fajar: Fix kita kunci palet terang dan gelap tanpa krem.\n14/12/26 09.07 - Rizal: Hana tolong perbarui berkas token warna besok pagi.\n14/12/26 09.08 - Hana: Siap, aku perbarui sekalian kontras tombolnya.\n14/12/26 09.10 - Fajar: Ilustrasi kucing untuk halaman kosong biar aku selesaikan malam ini.\n14/12/26 09.12 - Rizal: NB: semua font harus dibundel lokal agar jalan offline.\n14/12/26 09.14 - Hana: Font Onest dan JetBrains sudah selesai dipasang kemarin.\n14/12/26 09.16 - Fajar: Bagus kalau begitu.\n14/12/26 09.18 - Rizal: Siapa yang bisa uji tampilan di layar HP kecil minggu ini?\n14/12/26 09.20 - Hana: Aku punya perangkat uji 360 piksel di rumah.\n14/12/26 09.22 - Fajar: Tolong bagikan hasil tangkapan layarnya ke sini nanti ya Han.\n14/12/26 09.24 - Hana: Oke pasti.\n14/12/26 09.26 - Rizal: Halo kucingku barusan nyenggol gelas kopi.\n14/12/26 09.28 - Fajar: Hahaha ati-ati kena laptop Zal.\n14/12/26 09.30 - Rizal: Untung keyboardnya aman.\n14/12/26 09.32 - Hana: Apakah halaman privasi perlu tautan balik ke beranda?\n14/12/26 09.34 - Fajar: Ya perlu biar pengunjung gampang kembali.\n14/12/26 09.36 - Rizal: Baik sudah dicatat.\n14/12/26 09.38 - Fajar: Terima kasih semuanya.\n14/12/26 10.03 - Fajar: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Hana: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Hana rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Rizal: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 1,
+      "text": "Selamat pagi tim desain, gimana hasil survei warna kemarin?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 2,
+      "text": "Mayoritas responden suka mode terang netral hitam putih.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 3,
+      "text": "Fix kita kunci palet terang dan gelap tanpa krem.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 4,
+      "text": "Hana tolong perbarui berkas token warna besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 5,
+      "text": "Siap, aku perbarui sekalian kontras tombolnya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 6,
+      "text": "Ilustrasi kucing untuk halaman kosong biar aku selesaikan malam ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 7,
+      "text": "NB: semua font harus dibundel lokal agar jalan offline.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 8,
+      "text": "Font Onest dan JetBrains sudah selesai dipasang kemarin.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 9,
+      "text": "Bagus kalau begitu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 10,
+      "text": "Siapa yang bisa uji tampilan di layar HP kecil minggu ini?",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 11,
+      "text": "Aku punya perangkat uji 360 piksel di rumah.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 12,
+      "text": "Tolong bagikan hasil tangkapan layarnya ke sini nanti ya Han.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 13,
+      "text": "Oke pasti.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 14,
+      "text": "Halo kucingku barusan nyenggol gelas kopi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 15,
+      "text": "Hahaha ati-ati kena laptop Zal.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 16,
+      "text": "Untung keyboardnya aman.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 17,
+      "text": "Apakah halaman privasi perlu tautan balik ke beranda?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 18,
+      "text": "Ya perlu biar pengunjung gampang kembali.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 19,
+      "text": "Baik sudah dicatat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 20,
+      "text": "Terima kasih semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Hana rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-04",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Gimana hasil survei warna kemarin?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Kunci palet terang dan gelap tanpa krem",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Perbarui berkas token warna",
+      "assignee": "Hana",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Perbarui kontras tombol",
+      "assignee": "Hana",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Selesaikan ilustrasi kucing halaman kosong",
+      "assignee": "Fajar",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Semua font harus dibundel lokal agar jalan offline",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Uji tampilan di layar HP kecil",
+      "assignee": null,
+      "due": "2026-12-20",
+      "due_precision": "date",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Bagikan hasil tangkapan layar ke grup",
+      "assignee": "Hana",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah halaman privasi perlu tautan balik ke beranda?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Hana",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Pasang font Onest dan JetBrains",
+      "evidence_segments": [
+        8
+      ]
+    }
+  ]
+}

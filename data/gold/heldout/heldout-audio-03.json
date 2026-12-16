@@ -1,0 +1,320 @@
+{
+  "conversation_id": "heldout-audio-03",
+  "category": "audio",
+  "type": "text",
+  "anchor": "2027-01-18T14:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": false,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Taufik",
+    "Ratna"
+  ],
+  "raw_text": "Ringkasan Rapat Koordinasi Publikasi Kampus\nTolong Taufik unggah artikel liputan kegiatan sebelum tanggal 25 Januari.\nRatna sunting video kilas balik menjadi durasi satu menit.\nDisepakati unggahan utama ditayangkan serentak hari Senin pagi.\nApakah logo mitra sudah disetujui untuk ditampilkan di akhir video?\nDesain sampul buletin edisi Januari sudah beres.\nRapat koordinasi berakhir pukul tiga sore.\nNgomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.\nOh iya bener tadi kelihatan pas dibuka di laptop, biar Ratna rapikan halaman lampirannya sore ini.\nOke kalau sudah dirapikan langsung kabari lewat grup ini ya.\nBtw apakah daftar pustaka sudah mengikuti format terbaru?\nSudah aku sesuaikan semua sitasinya dua hari lalu.\nMantap, tinggal kita pastikan ukuran margin halaman seragam semua.\nJangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\nSiap noted, kemarin juga botolku ketinggalan di ruang lab.\nFix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.\nRingkasan versi sebelumnya sudah aku arsipkan di folder lama.\nKira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\nPaling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\nCatatan: jangan mengubah kolom baku pada templat utama.\nBaik terima kasih pengingatnya, selamat beraktivitas semuanya.\nOke kita lanjutkan progres masing-masing ya.\nEh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.\nBagian ringkasan akhir nanti Taufik kirimkan ke pembimbing lewat email.\nSip mantap ditunggu kabarnya ya.",
+  "sentences": [
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 1,
+      "text": "Ringkasan Rapat Koordinasi Publikasi Kampus",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 2,
+      "text": "Tolong Taufik unggah artikel liputan kegiatan sebelum tanggal 25 Januari.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 3,
+      "text": "Ratna sunting video kilas balik menjadi durasi satu menit.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 4,
+      "text": "Disepakati unggahan utama ditayangkan serentak hari Senin pagi.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 5,
+      "text": "Apakah logo mitra sudah disetujui untuk ditampilkan di akhir video?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 6,
+      "text": "Desain sampul buletin edisi Januari sudah beres.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 7,
+      "text": "Rapat koordinasi berakhir pukul tiga sore.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 8,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 9,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Ratna rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 10,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 11,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 12,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 13,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 14,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 15,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 16,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 17,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 18,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 19,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 20,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 21,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 22,
+      "text": "Oke kita lanjutkan progres masing-masing ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 23,
+      "text": "Eh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 24,
+      "text": "Bagian ringkasan akhir nanti Taufik kirimkan ke pembimbing lewat email.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-audio-03",
+      "segment_idx": 25,
+      "text": "Sip mantap ditunggu kabarnya ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Unggah artikel liputan kegiatan",
+      "assignee": "Taufik",
+      "due": "2027-01-25",
+      "due_precision": "date",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Sunting video kilas balik menjadi satu menit",
+      "assignee": "Ratna",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Unggahan utama ditayangkan hari Senin pagi",
+      "assignee": null,
+      "due": "2027-01-25",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah logo mitra sudah disetujui untuk akhir video?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Ratna",
+      "due": "2027-01-18",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        11
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        16
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirimkan bagian ringkasan akhir ke pembimbing",
+      "assignee": "Taufik",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        24
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Desain sampul buletin edisi Januari",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        17
+      ]
+    }
+  ]
+}

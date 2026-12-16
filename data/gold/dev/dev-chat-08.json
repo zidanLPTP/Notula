@@ -1,0 +1,287 @@
+{
+  "conversation_id": "dev-chat-08",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Reza",
+    "Lina",
+    "Wawan"
+  ],
+  "raw_text": "14/12/26 09.00 - Reza: Daftar pengeluaran divisi perlengkapan tolong segera direkap ya.\n14/12/26 09.03 - Lina: Nota pembelian spanduk dan tali sudah aku kumpulkan di map.\n14/12/26 09.05 - Wawan: Bagian rincian biaya transportasi biar aku ketik malam ini.\n14/12/26 09.07 - Reza: Apakah bendahara sudah mencairkan dana tahap kedua?\n14/12/26 09.09 - Lina: Sudah ditransfer ke rekening panitia pagi tadi.\n14/12/26 09.11 - Wawan: Jadi kita pakai kuitansi bermaterai untuk transaksi di atas lima juta.\n14/12/26 09.13 - Reza: Penting: LPJ keuangan dikumpulkan maksimal hari Jumat jam 15.00.\n14/12/26 09.15 - Lina: Siap noted Za.\n14/12/26 09.17 - Wawan: Ada yang mau bantu cek kesesuaian saldo rekening koran?\n14/12/26 09.19 - Reza: Biar aku cek bareng Lina besok siang.\n14/12/26 09.21 - Lina: Oke besok jam 12 kita ketemu di sekretariat.\n14/12/26 09.23 - Wawan: Hati-hati di jalan ya nanti pas pulang.\n14/12/26 09.25 - Reza: Makasih Wan, di sini lagi gerimis.\n14/12/26 09.27 - Lina: Pembelian kipas angin tambahan batal ya karena ruangan sudah dingin.\n14/12/26 09.29 - Wawan: Oke hemat anggaran dong.\n14/12/26 09.31 - Reza: Iya lumayan buat cadangan operasional.\n14/12/26 09.33 - Lina: Sampai ketemu besok di kampus.\n14/12/26 09.35 - Wawan: Sip sampai besok.\n14/12/26 09.57 - Reza: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.00 - Lina: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Lina rapikan halaman lampirannya sore ini.\n14/12/26 10.03 - Wawan: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 10.06 - Reza: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 10.09 - Lina: Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 1,
+      "text": "Daftar pengeluaran divisi perlengkapan tolong segera direkap ya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 2,
+      "text": "Nota pembelian spanduk dan tali sudah aku kumpulkan di map.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 3,
+      "text": "Bagian rincian biaya transportasi biar aku ketik malam ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 4,
+      "text": "Apakah bendahara sudah mencairkan dana tahap kedua?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 5,
+      "text": "Sudah ditransfer ke rekening panitia pagi tadi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 6,
+      "text": "Jadi kita pakai kuitansi bermaterai untuk transaksi di atas lima juta.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 7,
+      "text": "Penting: LPJ keuangan dikumpulkan maksimal hari Jumat jam 15.00.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 8,
+      "text": "Siap noted Za.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 9,
+      "text": "Ada yang mau bantu cek kesesuaian saldo rekening koran?",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 10,
+      "text": "Biar aku cek bareng Lina besok siang.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 11,
+      "text": "Oke besok jam 12 kita ketemu di sekretariat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 12,
+      "text": "Hati-hati di jalan ya nanti pas pulang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 13,
+      "text": "Makasih Wan, di sini lagi gerimis.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 14,
+      "text": "Pembelian kipas angin tambahan batal ya karena ruangan sudah dingin.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 15,
+      "text": "Oke hemat anggaran dong.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 16,
+      "text": "Iya lumayan buat cadangan operasional.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 17,
+      "text": "Sampai ketemu besok di kampus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 18,
+      "text": "Sip sampai besok.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 19,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 20,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Lina rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 21,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 22,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-08",
+      "segment_idx": 23,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Rekap daftar pengeluaran divisi perlengkapan",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Ketik rincian biaya transportasi",
+      "assignee": "Wawan",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah bendahara sudah mencairkan dana tahap kedua?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Pakai kuitansi bermaterai untuk transaksi di atas lima juta",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "LPJ keuangan dikumpulkan maksimal hari Jumat jam 15.00",
+      "assignee": null,
+      "due": "2026-12-18",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek kesesuaian saldo rekening koran",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek saldo rekening koran bareng Lina",
+      "assignee": "Reza",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Lina",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Kumpulkan nota pembelian spanduk",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "type": "drop",
+      "target_title": "Pembelian kipas angin tambahan",
+      "evidence_segments": [
+        14
+      ]
+    }
+  ]
+}

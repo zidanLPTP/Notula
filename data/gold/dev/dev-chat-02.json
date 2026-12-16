@@ -1,0 +1,297 @@
+{
+  "conversation_id": "dev-chat-02",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Raka",
+    "Sari",
+    "Adi"
+  ],
+  "raw_text": "14/12/26 09.00 - Raka: Halo semua, rancangan anggaran acara sudah perlu dicek nih.\n14/12/26 09.02 - Sari: Bagian konsumsi biar nanti malam aku susun ulang.\n14/12/26 09.04 - Adi: Apakah vendor panggung sudah kasih penawaran harga?\n14/12/26 09.06 - Raka: Sudah masuk lewat email pagi tadi.\n14/12/26 09.08 - Sari: Tolong Adi hubungi sponsor utama sebelum Jumat depan.\n14/12/26 09.10 - Adi: Oke siap, nanti aku kirim proposal ke mereka.\n14/12/26 09.12 - Raka: Disepakati tema poster acara memakai warna monokrom.\n14/12/26 09.14 - Sari: Info: batas pengajuan izin ruang aula adalah tanggal 20 Desember.\n14/12/26 09.16 - Adi: Surat peminjaman proyektor sudah beres tadi siang.\n14/12/26 09.18 - Raka: Jangan lupa jaga kesehatan semua, cuaca lagi sering hujan.\n14/12/26 09.20 - Sari: Iya nih, kemarin juga hujannya deras banget.\n14/12/26 09.22 - Adi: Rapat koordinasi divisi diundur ke lusa jam 4 sore ya.\n14/12/26 09.24 - Raka: Siapa yang pegang kunci gudang logistik sekarang?\n14/12/26 09.26 - Sari: Kemarin dipegang Bagas.\n14/12/26 09.28 - Adi: Nanti aku mampir ke kosan Bagas sepulang kampus buat ambil kunci.\n14/12/26 09.30 - Raka: Makasih banyak Di!\n14/12/26 09.32 - Sari: Daftar tamu undangan biar aku rapikan besok pagi.\n14/12/26 09.34 - Adi: Sama-sama, kabari kalau butuh bantuan.\n14/12/26 09.36 - Raka: Siap, kita akhiri dulu diskusi siang ini.\n14/12/26 09.38 - Sari: Sampai besok.\n14/12/26 10.03 - Raka: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Sari: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Sari rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Adi: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 1,
+      "text": "Halo semua, rancangan anggaran acara sudah perlu dicek nih.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 2,
+      "text": "Bagian konsumsi biar nanti malam aku susun ulang.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 3,
+      "text": "Apakah vendor panggung sudah kasih penawaran harga?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 4,
+      "text": "Sudah masuk lewat email pagi tadi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 5,
+      "text": "Tolong Adi hubungi sponsor utama sebelum Jumat depan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 6,
+      "text": "Oke siap, nanti aku kirim proposal ke mereka.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 7,
+      "text": "Disepakati tema poster acara memakai warna monokrom.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 8,
+      "text": "Info: batas pengajuan izin ruang aula adalah tanggal 20 Desember.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 9,
+      "text": "Surat peminjaman proyektor sudah beres tadi siang.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 10,
+      "text": "Jangan lupa jaga kesehatan semua, cuaca lagi sering hujan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 11,
+      "text": "Iya nih, kemarin juga hujannya deras banget.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 12,
+      "text": "Rapat koordinasi divisi diundur ke lusa jam 4 sore ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 13,
+      "text": "Siapa yang pegang kunci gudang logistik sekarang?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 14,
+      "text": "Kemarin dipegang Bagas.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 15,
+      "text": "Nanti aku mampir ke kosan Bagas sepulang kampus buat ambil kunci.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 16,
+      "text": "Makasih banyak Di!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 17,
+      "text": "Daftar tamu undangan biar aku rapikan besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 18,
+      "text": "Sama-sama, kabari kalau butuh bantuan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 19,
+      "text": "Siap, kita akhiri dulu diskusi siang ini.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 20,
+      "text": "Sampai besok.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Sari rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-02",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Cek rancangan anggaran acara",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Susun ulang bagian konsumsi",
+      "assignee": "Sari",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah vendor panggung sudah kasih penawaran harga?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Hubungi sponsor utama",
+      "assignee": "Adi",
+      "due": "2026-12-25",
+      "due_precision": "date",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Tema poster acara memakai warna monokrom",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Batas pengajuan izin ruang aula tanggal 20 Desember",
+      "assignee": null,
+      "due": "2026-12-20",
+      "due_precision": "date",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Siapa yang pegang kunci gudang logistik?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Ambil kunci gudang logistik di kosan Bagas",
+      "assignee": "Adi",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        15
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan daftar tamu undangan",
+      "assignee": "Sari",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Sari",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Surat peminjaman proyektor",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "type": "postpone",
+      "target_title": "Rapat koordinasi divisi",
+      "evidence_segments": [
+        12
+      ]
+    }
+  ]
+}

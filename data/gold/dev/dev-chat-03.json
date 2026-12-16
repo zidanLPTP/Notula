@@ -1,0 +1,287 @@
+{
+  "conversation_id": "dev-chat-03",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Nia",
+    "Yoga",
+    "Maya"
+  ],
+  "raw_text": "14/12/26 09.00 - Nia: Teman-teman, uji coba sistem autentikasi gimana progresnya?\n14/12/26 09.02 - Yoga: Alur masuk dan keluar sudah selesai diuji semua.\n14/12/26 09.04 - Maya: Tolong cek batas ukuran unggahan di halaman web ya Yoga.\n14/12/26 09.06 - Yoga: Baik, sore ini aku tambahkan uji batas 1 MB.\n14/12/26 09.08 - Nia: Bagian dokumentasi API nanti malam aku lengkapi pelan-pelan.\n14/12/26 09.10 - Maya: Jadi kita sepakati deployment memakai server Linux saja.\n14/12/26 09.12 - Nia: Penting: kunci enkripsi tidak boleh masuk ke repositori publik.\n14/12/26 09.14 - Yoga: Iya aman sudah masuk daftar abaikan.\n14/12/26 09.16 - Maya: Kira-kira kapan demo ke dosen pembimbing dilakukan?\n14/12/26 09.20 - Nia: Rencananya tgl 20 di ruangan dosen.\n14/12/26 09.22 - Yoga: Bikin slide ringkas lima halaman sebelum demo ya Maya.\n14/12/26 09.24 - Maya: Oke nanti kubuatkan draf awalnya.\n14/12/26 09.26 - Nia: Btw makan siang bareng yuk di kantin teknik.\n14/12/26 09.28 - Yoga: Gas, aku sudah lapar juga nih.\n14/12/26 09.30 - Maya: Duluan aja, aku nyusul sepuluh menit lagi.\n14/12/26 09.32 - Nia: Siap kami pesan tempat dulu.\n14/12/26 09.34 - Yoga: Rencana pakai server tambahan dibatalkan ya karena satu cukup.\n14/12/26 09.36 - Maya: Sip setuju biar hemat biaya.\n14/12/26 09.38 - Nia: Oke lanjut nanti sore ya.\n14/12/26 09.40 - Yoga: Oke.\n14/12/26 10.03 - Nia: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Yoga: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Yoga rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Maya: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 1,
+      "text": "Teman-teman, uji coba sistem autentikasi gimana progresnya?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 2,
+      "text": "Alur masuk dan keluar sudah selesai diuji semua.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 3,
+      "text": "Tolong cek batas ukuran unggahan di halaman web ya Yoga.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 4,
+      "text": "Baik, sore ini aku tambahkan uji batas 1 MB.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 5,
+      "text": "Bagian dokumentasi API nanti malam aku lengkapi pelan-pelan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 6,
+      "text": "Jadi kita sepakati deployment memakai server Linux saja.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 7,
+      "text": "Penting: kunci enkripsi tidak boleh masuk ke repositori publik.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 8,
+      "text": "Iya aman sudah masuk daftar abaikan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 9,
+      "text": "Kira-kira kapan demo ke dosen pembimbing dilakukan?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 10,
+      "text": "Rencananya tgl 20 di ruangan dosen.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 11,
+      "text": "Bikin slide ringkas lima halaman sebelum demo ya Maya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 12,
+      "text": "Oke nanti kubuatkan draf awalnya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 13,
+      "text": "Btw makan siang bareng yuk di kantin teknik.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 14,
+      "text": "Gas, aku sudah lapar juga nih.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 15,
+      "text": "Duluan aja, aku nyusul sepuluh menit lagi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 16,
+      "text": "Siap kami pesan tempat dulu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 17,
+      "text": "Rencana pakai server tambahan dibatalkan ya karena satu cukup.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 18,
+      "text": "Sip setuju biar hemat biaya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 19,
+      "text": "Oke lanjut nanti sore ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 20,
+      "text": "Oke.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Yoga rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-03",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Progres uji coba sistem autentikasi?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek batas ukuran unggahan di halaman web",
+      "assignee": "Yoga",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Tambahkan uji batas 1 MB",
+      "assignee": "Yoga",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Lengkapi bagian dokumentasi API",
+      "assignee": "Nia",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Deployment memakai server Linux saja",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Kunci enkripsi tidak boleh masuk ke repositori publik",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan demo ke dosen pembimbing dilakukan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Bikin slide ringkas lima halaman sebelum demo",
+      "assignee": "Maya",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        11
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Yoga",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Uji alur masuk dan keluar",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "type": "drop",
+      "target_title": "Pakai server tambahan",
+      "evidence_segments": [
+        17
+      ]
+    }
+  ]
+}

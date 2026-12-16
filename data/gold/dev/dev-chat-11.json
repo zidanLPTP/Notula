@@ -1,0 +1,300 @@
+{
+  "conversation_id": "dev-chat-11",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Galih",
+    "Citra",
+    "Fauzan"
+  ],
+  "raw_text": "14/12/26 09.00 - Galih: Halo, gimana kelanjutan kerja sama dengan mitra kampus?\n14/12/26 09.03 - Citra: Draf nota kesepahaman sudah diperiksa bagian hukum.\n14/12/26 09.05 - Fauzan: Tolong Citra jadwalkan penandatanganan berkas dengan dosen pembimbing.\n14/12/26 09.07 - Citra: Baik nanti siang aku kirim pesan ke beliau.\n14/12/26 09.09 - Galih: Berkas pengantar izin KP biar aku ambil di loket prodi besok.\n14/12/26 09.11 - Fauzan: Fix kita serahkan salinan laporan ke mitra setiap akhir bulan.\n14/12/26 09.13 - Citra: Catatan: cap basah hanya berlaku untuk lembar asli.\n14/12/26 09.15 - Galih: Oke terima kasih pengingatnya Cit.\n14/12/26 09.17 - Fauzan: Kapan kita bisa kumpul buat latihan tanya jawab?\n14/12/26 09.19 - Galih: Kumpul minggu aja di perpustakaan.\n14/12/26 09.21 - Citra: Boleh, jam sepuluh pagi ya.\n14/12/26 09.23 - Fauzan: Makan siang bakso nanti traktir ya Gal kalau lolos sidang.\n14/12/26 09.25 - Galih: Siap aman beres hahaha.\n14/12/26 09.27 - Citra: Slide perkenalan topik biar aku rapikan besok sore.\n14/12/26 09.29 - Fauzan: Sip lanjutkan.\n14/12/26 09.31 - Galih: Terima kasih semuanya.\n14/12/26 09.33 - Citra: Sama-sama.\n14/12/26 09.54 - Galih: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 09.57 - Citra: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Citra rapikan halaman lampirannya sore ini.\n14/12/26 10.00 - Fauzan: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 10.03 - Galih: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 10.06 - Citra: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/12/26 10.09 - Fauzan: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 1,
+      "text": "Halo, gimana kelanjutan kerja sama dengan mitra kampus?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 2,
+      "text": "Draf nota kesepahaman sudah diperiksa bagian hukum.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 3,
+      "text": "Tolong Citra jadwalkan penandatanganan berkas dengan dosen pembimbing.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 4,
+      "text": "Baik nanti siang aku kirim pesan ke beliau.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 5,
+      "text": "Berkas pengantar izin KP biar aku ambil di loket prodi besok.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 6,
+      "text": "Fix kita serahkan salinan laporan ke mitra setiap akhir bulan.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 7,
+      "text": "Catatan: cap basah hanya berlaku untuk lembar asli.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 8,
+      "text": "Oke terima kasih pengingatnya Cit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 9,
+      "text": "Kapan kita bisa kumpul buat latihan tanya jawab?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 10,
+      "text": "Kumpul minggu aja di perpustakaan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 11,
+      "text": "Boleh, jam sepuluh pagi ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 12,
+      "text": "Makan siang bakso nanti traktir ya Gal kalau lolos sidang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 13,
+      "text": "Siap aman beres hahaha.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 14,
+      "text": "Slide perkenalan topik biar aku rapikan besok sore.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 15,
+      "text": "Sip lanjutkan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 16,
+      "text": "Terima kasih semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 17,
+      "text": "Sama-sama.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 18,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 19,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Citra rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 20,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 21,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 22,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-11",
+      "segment_idx": 23,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Gimana kelanjutan kerja sama dengan mitra kampus?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Jadwalkan penandatanganan berkas dengan dosen pembimbing",
+      "assignee": "Citra",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim pesan ke dosen pembimbing siang ini",
+      "assignee": "Citra",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Ambil berkas pengantar izin KP di loket prodi",
+      "assignee": "Galih",
+      "due": "2026-12-15",
+      "due_precision": "date",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Serahkan salinan laporan ke mitra tiap akhir bulan",
+      "assignee": null,
+      "due": "2026-12-31",
+      "due_precision": "date",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Cap basah hanya berlaku untuk lembar asli",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan latihan tanya jawab?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan slide perkenalan topik",
+      "assignee": "Citra",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Citra",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        23
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Periksa draf nota kesepahaman",
+      "evidence_segments": [
+        2
+      ]
+    }
+  ]
+}

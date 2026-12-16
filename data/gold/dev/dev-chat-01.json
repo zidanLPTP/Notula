@@ -1,0 +1,290 @@
+{
+  "conversation_id": "dev-chat-01",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Dina",
+    "Budi",
+    "Tari"
+  ],
+  "raw_text": "14/12/26 09.00 - Dina: Pagi teman-teman, gimana kabar persiapan bab tiga?\n14/12/26 09.02 - Budi: Pagi Din, lagi ngerapiin daftar tabel sih.\n14/12/26 09.04 - Dina: Budi tolong kirim rekap tabel lampiran besok jam 10 ya.\n14/12/26 09.05 - Budi: Siap kak!\n14/12/26 09.07 - Tari: Bagian diagram alur biar aku rapikan sore nanti sepulang praktikum.\n14/12/26 09.09 - Dina: Sepakat kita pakai format PDF untuk berkas kumpul ke dosen.\n14/12/26 09.11 - Tari: Catatan: link folder bersama ada di deskripsi grup.\n14/12/26 09.13 - Budi: Oke makasih infonya ya.\n14/12/26 09.15 - Dina: Jangan lupa sarapan dulu semuanya sebelum kerja.\n14/12/26 09.17 - Tari: Bab dua sudah selesai aku unggah semalam.\n14/12/26 09.19 - Budi: Mantap sekali, lanjut!\n14/12/26 09.21 - Dina: Kapan kita jadwalkan latihan presentasi?\n14/12/26 09.23 - Tari: Hari minggu pagi aja gimana?\n14/12/26 09.25 - Budi: Setuju sih, jam sembilan pas.\n14/12/26 09.27 - Dina: Fix latihan presentasi hari minggu jam 9 pagi.\n14/12/26 09.29 - Tari: Sip sampai ketemu di lab.\n14/12/26 09.31 - Budi: Oke deh.\n14/12/26 09.33 - Dina: Eh satu lagi, daftar hadir tolong dicetak sebelum rapat ya Tari.\n14/12/26 09.34 - Tari: Aman Din, aku cetak besok pagi.\n14/12/26 09.36 - Budi: Semangat ya tim!\n14/12/26 10.03 - Dina: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Budi: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Tari: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 1,
+      "text": "Pagi teman-teman, gimana kabar persiapan bab tiga?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 2,
+      "text": "Pagi Din, lagi ngerapiin daftar tabel sih.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 3,
+      "text": "Budi tolong kirim rekap tabel lampiran besok jam 10 ya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 4,
+      "text": "Siap kak!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 5,
+      "text": "Bagian diagram alur biar aku rapikan sore nanti sepulang praktikum.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 6,
+      "text": "Sepakat kita pakai format PDF untuk berkas kumpul ke dosen.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 7,
+      "text": "Catatan: link folder bersama ada di deskripsi grup.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 8,
+      "text": "Oke makasih infonya ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 9,
+      "text": "Jangan lupa sarapan dulu semuanya sebelum kerja.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 10,
+      "text": "Bab dua sudah selesai aku unggah semalam.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 11,
+      "text": "Mantap sekali, lanjut!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 12,
+      "text": "Kapan kita jadwalkan latihan presentasi?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 13,
+      "text": "Hari minggu pagi aja gimana?",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 14,
+      "text": "Setuju sih, jam sembilan pas.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 15,
+      "text": "Fix latihan presentasi hari minggu jam 9 pagi.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 16,
+      "text": "Sip sampai ketemu di lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 17,
+      "text": "Oke deh.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 18,
+      "text": "Eh satu lagi, daftar hadir tolong dicetak sebelum rapat ya Tari.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 19,
+      "text": "Aman Din, aku cetak besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 20,
+      "text": "Semangat ya tim!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-01",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Gimana kabar persiapan bab tiga?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim rekap tabel lampiran",
+      "assignee": "Budi",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan bagian diagram alur",
+      "assignee": "Tari",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Pakai format PDF untuk berkas kumpul ke dosen",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Link folder bersama ada di deskripsi grup",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan kita jadwalkan latihan presentasi?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Latihan presentasi hari minggu jam 9 pagi",
+      "assignee": null,
+      "due": "2026-12-20",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        15
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cetak daftar hadir sebelum rapat",
+      "assignee": "Tari",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cetak daftar hadir besok pagi",
+      "assignee": "Tari",
+      "due": "2026-12-15",
+      "due_precision": "date",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Budi",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Unggah bab dua",
+      "evidence_segments": [
+        10
+      ]
+    }
+  ]
+}

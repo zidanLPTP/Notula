@@ -1,0 +1,552 @@
+{"conversation_id":"dev-chat-01","segment_idx":1,"text":"Pagi teman-teman, gimana kabar persiapan bab tiga?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":2,"text":"Pagi Din, lagi ngerapiin daftar tabel sih.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":3,"text":"Budi tolong kirim rekap tabel lampiran besok jam 10 ya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":4,"text":"Siap kak!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":5,"text":"Bagian diagram alur biar aku rapikan sore nanti sepulang praktikum.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":6,"text":"Sepakat kita pakai format PDF untuk berkas kumpul ke dosen.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":7,"text":"Catatan: link folder bersama ada di deskripsi grup.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":8,"text":"Oke makasih infonya ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":9,"text":"Jangan lupa sarapan dulu semuanya sebelum kerja.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":10,"text":"Bab dua sudah selesai aku unggah semalam.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":11,"text":"Mantap sekali, lanjut!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":12,"text":"Kapan kita jadwalkan latihan presentasi?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":13,"text":"Hari minggu pagi aja gimana?","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":14,"text":"Setuju sih, jam sembilan pas.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":15,"text":"Fix latihan presentasi hari minggu jam 9 pagi.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":16,"text":"Sip sampai ketemu di lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":17,"text":"Oke deh.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":18,"text":"Eh satu lagi, daftar hadir tolong dicetak sebelum rapat ya Tari.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":19,"text":"Aman Din, aku cetak besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":20,"text":"Semangat ya tim!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-01","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":1,"text":"Halo semua, rancangan anggaran acara sudah perlu dicek nih.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":2,"text":"Bagian konsumsi biar nanti malam aku susun ulang.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":3,"text":"Apakah vendor panggung sudah kasih penawaran harga?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":4,"text":"Sudah masuk lewat email pagi tadi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":5,"text":"Tolong Adi hubungi sponsor utama sebelum Jumat depan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":6,"text":"Oke siap, nanti aku kirim proposal ke mereka.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":7,"text":"Disepakati tema poster acara memakai warna monokrom.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":8,"text":"Info: batas pengajuan izin ruang aula adalah tanggal 20 Desember.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":9,"text":"Surat peminjaman proyektor sudah beres tadi siang.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":10,"text":"Jangan lupa jaga kesehatan semua, cuaca lagi sering hujan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":11,"text":"Iya nih, kemarin juga hujannya deras banget.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":12,"text":"Rapat koordinasi divisi diundur ke lusa jam 4 sore ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":13,"text":"Siapa yang pegang kunci gudang logistik sekarang?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":14,"text":"Kemarin dipegang Bagas.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":15,"text":"Nanti aku mampir ke kosan Bagas sepulang kampus buat ambil kunci.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":16,"text":"Makasih banyak Di!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":17,"text":"Daftar tamu undangan biar aku rapikan besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":18,"text":"Sama-sama, kabari kalau butuh bantuan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":19,"text":"Siap, kita akhiri dulu diskusi siang ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":20,"text":"Sampai besok.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Sari rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-02","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":1,"text":"Teman-teman, uji coba sistem autentikasi gimana progresnya?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":2,"text":"Alur masuk dan keluar sudah selesai diuji semua.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":3,"text":"Tolong cek batas ukuran unggahan di halaman web ya Yoga.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":4,"text":"Baik, sore ini aku tambahkan uji batas 1 MB.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":5,"text":"Bagian dokumentasi API nanti malam aku lengkapi pelan-pelan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":6,"text":"Jadi kita sepakati deployment memakai server Linux saja.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":7,"text":"Penting: kunci enkripsi tidak boleh masuk ke repositori publik.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":8,"text":"Iya aman sudah masuk daftar abaikan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":9,"text":"Kira-kira kapan demo ke dosen pembimbing dilakukan?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":10,"text":"Rencananya tgl 20 di ruangan dosen.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":11,"text":"Bikin slide ringkas lima halaman sebelum demo ya Maya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":12,"text":"Oke nanti kubuatkan draf awalnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":13,"text":"Btw makan siang bareng yuk di kantin teknik.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":14,"text":"Gas, aku sudah lapar juga nih.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":15,"text":"Duluan aja, aku nyusul sepuluh menit lagi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":16,"text":"Siap kami pesan tempat dulu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":17,"text":"Rencana pakai server tambahan dibatalkan ya karena satu cukup.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":18,"text":"Sip setuju biar hemat biaya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":19,"text":"Oke lanjut nanti sore ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":20,"text":"Oke.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Yoga rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-03","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":1,"text":"Selamat pagi tim desain, gimana hasil survei warna kemarin?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":2,"text":"Mayoritas responden suka mode terang netral hitam putih.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":3,"text":"Fix kita kunci palet terang dan gelap tanpa krem.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":4,"text":"Hana tolong perbarui berkas token warna besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":5,"text":"Siap, aku perbarui sekalian kontras tombolnya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":6,"text":"Ilustrasi kucing untuk halaman kosong biar aku selesaikan malam ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":7,"text":"NB: semua font harus dibundel lokal agar jalan offline.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":8,"text":"Font Onest dan JetBrains sudah selesai dipasang kemarin.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":9,"text":"Bagus kalau begitu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":10,"text":"Siapa yang bisa uji tampilan di layar HP kecil minggu ini?","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":11,"text":"Aku punya perangkat uji 360 piksel di rumah.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":12,"text":"Tolong bagikan hasil tangkapan layarnya ke sini nanti ya Han.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":13,"text":"Oke pasti.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":14,"text":"Halo kucingku barusan nyenggol gelas kopi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":15,"text":"Hahaha ati-ati kena laptop Zal.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":16,"text":"Untung keyboardnya aman.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":17,"text":"Apakah halaman privasi perlu tautan balik ke beranda?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":18,"text":"Ya perlu biar pengunjung gampang kembali.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":19,"text":"Baik sudah dicatat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":20,"text":"Terima kasih semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Hana rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-04","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":1,"text":"Kapan kita mulai wawancara pengguna dengan tiga mahasiswa?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":2,"text":"Rabu besok jam dua siang sudah dikonfirmasi dua orang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":3,"text":"Tolong Bagas siapkan daftar pertanyaan evaluasi sebelum lusa.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":4,"text":"Siap, naskah panduan sudah aku simpan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":5,"text":"Formulir persetujuan perekaman suara biar aku cetak 5 lembar hari ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":6,"text":"Sepakat kita pakai durasi wawancara maksimal 20 menit per orang.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":7,"text":"FYI: rekaman suara tidak boleh disebar ke luar kelompok riset.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":8,"text":"Siap paham.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":9,"text":"Rekap hasil survei awal sudah selesai diolah kemarin sore.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":10,"text":"Bagus Dew, nanti lampirkan grafiknya ke laporan KP ya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":11,"text":"Oke nanti malam aku masukkan ke folder bab empat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":12,"text":"Tolong sampaikan salam ke Pak Hendra kalau ketemu di koridor.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":13,"text":"Siap Gas kalau beliau ada di ruangan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":14,"text":"Jadwal bimbingan minggu depan gimana ya?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":15,"text":"Belum ada balasan dari dosen.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":16,"text":"Kita tunggu saja konfirmasi resminya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":17,"text":"Oke makasih.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":18,"text":"Jangan lupa bawa flashdisk cadangan besok.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":19,"text":"Oke siap!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":20,"text":"Sampai besok pagi semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bagas rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-05","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":1,"text":"Pagi, modul cadangan basis data SQLite perlu diuji hari ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":2,"text":"Skrip backup otomatis nanti aku tes di lingkungan Linux lokal.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":3,"text":"Apakah rotasi berkas cadangan sudah diatur tujuh hari?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":4,"text":"Sudah diatur tujuh hari di skripnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":5,"text":"Disepakati berkas cadangan disimpan di volume terpisah dari kode.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":6,"text":"Catatan: retensi penghapusan teks mentah juga harus membersihkan indeks.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":7,"text":"Uji integrasi keamanan CSRF sudah kelar pagi ini.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":8,"text":"Tolong Eko buat panduan singkat instalasi Docker paling lambat 3 hari lagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":9,"text":"Siap Dim.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":10,"text":"Kopi di kantin hari ini enak banget.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":11,"text":"Wah jadi pengen beli juga pas istirahat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":12,"text":"Nanti kabari ya kalau mau turun bareng.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":13,"text":"Oke jam dua belas siang ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":14,"text":"Laporan pemakaian memori nanti malam aku rekap ke dokumen.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":15,"text":"Mantap Put!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":16,"text":"Siapa yang bertugas mengawasi antrean build malam ini?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":17,"text":"Dimas yang pegang akses server utama kan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":18,"text":"Iya biar aku pantau sampai selesai.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":19,"text":"Makasih banyak Mas.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":20,"text":"Selamat istirahat semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":21,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":22,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Putri rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-06","segment_idx":23,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":1,"text":"Halo semua, kita perlu cek ulang jadwal seminar proposal.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":2,"text":"Naskah proposal versi final sudah aku kirim ke bagian akademik.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":3,"text":"Bagian tinjauan pustaka nanti aku perbaiki setelah dapat masukan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":4,"text":"Tolong Ilham pesan ruang rapat lantai tiga sebelum akhir bulan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":5,"text":"Siap, besok pagi aku ke tata usaha.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":6,"text":"Apakah penguji kedua sudah memberi konfirmasi hadir?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":7,"text":"Belum ada balasan di pesan singkat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":8,"text":"Fix presentasi memakai proyektor dan layar cadangan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":9,"text":"Info: pakaian peserta seminar wajib kemeja rapi warna putih.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":10,"text":"Jangan lupa istirahat cukup malam ini ya teman-teman.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":11,"text":"Iya Git, kemarin begadang soalnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":12,"text":"Semoga besok lancar semua urusannya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":13,"text":"Amin terima kasih Mira.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":14,"text":"Kumpulan berkas lampiran sebaiknya dikompilasi sebelum UTS.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":15,"text":"Nanti aku bantu gabungkan PDF lampirannya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":16,"text":"Terima kasih banyak Mir.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":17,"text":"Sama-sama semangat!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":18,"text":"Oke tidur dulu ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":19,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":20,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Ilham rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":21,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":22,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-07","segment_idx":23,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":1,"text":"Daftar pengeluaran divisi perlengkapan tolong segera direkap ya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":2,"text":"Nota pembelian spanduk dan tali sudah aku kumpulkan di map.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":3,"text":"Bagian rincian biaya transportasi biar aku ketik malam ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":4,"text":"Apakah bendahara sudah mencairkan dana tahap kedua?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":5,"text":"Sudah ditransfer ke rekening panitia pagi tadi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":6,"text":"Jadi kita pakai kuitansi bermaterai untuk transaksi di atas lima juta.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":7,"text":"Penting: LPJ keuangan dikumpulkan maksimal hari Jumat jam 15.00.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":8,"text":"Siap noted Za.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":9,"text":"Ada yang mau bantu cek kesesuaian saldo rekening koran?","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":10,"text":"Biar aku cek bareng Lina besok siang.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":11,"text":"Oke besok jam 12 kita ketemu di sekretariat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":12,"text":"Hati-hati di jalan ya nanti pas pulang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":13,"text":"Makasih Wan, di sini lagi gerimis.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":14,"text":"Pembelian kipas angin tambahan batal ya karena ruangan sudah dingin.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":15,"text":"Oke hemat anggaran dong.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":16,"text":"Iya lumayan buat cadangan operasional.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":17,"text":"Sampai ketemu besok di kampus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":18,"text":"Sip sampai besok.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":19,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":20,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Lina rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":21,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":22,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-08","segment_idx":23,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":1,"text":"Halo tim backend, bagaimana hasil uji beban antrean pekerjaan?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":2,"text":"Seribu segmen berhasil selesai di bawah satu detik di lokal.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":3,"text":"Tolong Nadia tulis ringkasan angka latensi p95 ke tabel laporan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":4,"text":"Oke nanti sore aku masukkan datanya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":5,"text":"Skrip pembersihan sesi kedaluwarsa biar aku uji sekalian hari ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":6,"text":"Sepakat kita pisahkan jalur worker agar server web tidak macet.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":7,"text":"Catatan: batas unggahan teks tetap dikunci satu megabita.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":8,"text":"Migrasi tabel sumber dan segmen sudah beres semua.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":9,"text":"Siapa yang mau bantu rapikan pesan kesalahan API supaya mudah dibaca?","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":10,"text":"Biar aku cek daftar pesannya besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":11,"text":"Mantap terima kasih Nad.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":12,"text":"Kapan kita adakan tinjauan kode akhir?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":13,"text":"Gimana kalau minggu depan sebelum libur?","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":14,"text":"Boleh setuju, biar tenang saat libur.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":15,"text":"Jangan lupa nyalakan pembaruan otomatis dependensi di hari kerja saja ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":16,"text":"Oke sip!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":17,"text":"Istirahat siang dulu yuk.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":18,"text":"Yuk!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":19,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":20,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":21,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":22,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-09","segment_idx":23,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":1,"text":"Rundown acara workshop hari Sabtu perlu dicek ulang nih.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":2,"text":"Susunan materi pembicara nanti malam aku kirim ke grup.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":3,"text":"Apakah sertifikat peserta sudah selesai dicetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":4,"text":"Sudah diambil dari percetakan kemarin sore.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":5,"text":"Tolong Sinta siapkan daftar hadir meja registrasi besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":6,"text":"Siap Dan!","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":7,"text":"Disepakati registrasi peserta dibuka mulai pukul 08.00.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":8,"text":"Info: akses wifi ruangan menggunakan kata sandi acara2026.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":9,"text":"Makasih infonya Ay dan Dan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":10,"text":"Sesi foto bersama diundur ke akhir sesi penutupan ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":11,"text":"Oke masuk akal biar tidak kepotong istirahat.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":12,"text":"Konsumsi roti dan air mineral biar aku cek ulang besok.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":13,"text":"Siapa yang bawa kabel rol cadangan?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":14,"text":"Nanti aku bawa dua buah dari sekretariat.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":15,"text":"Keren, aman berarti listriknya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":16,"text":"Jangan lupa bawa jaket ya di aula AC-nya dingin banget.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":17,"text":"Bener banget kemarin menggigil aku.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":18,"text":"Sip sampai ketemu di lokasi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":19,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":20,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Dani rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":21,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":22,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-10","segment_idx":23,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":1,"text":"Halo, gimana kelanjutan kerja sama dengan mitra kampus?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":2,"text":"Draf nota kesepahaman sudah diperiksa bagian hukum.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":3,"text":"Tolong Citra jadwalkan penandatanganan berkas dengan dosen pembimbing.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":4,"text":"Baik nanti siang aku kirim pesan ke beliau.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":5,"text":"Berkas pengantar izin KP biar aku ambil di loket prodi besok.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":6,"text":"Fix kita serahkan salinan laporan ke mitra setiap akhir bulan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":7,"text":"Catatan: cap basah hanya berlaku untuk lembar asli.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":8,"text":"Oke terima kasih pengingatnya Cit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":9,"text":"Kapan kita bisa kumpul buat latihan tanya jawab?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":10,"text":"Kumpul minggu aja di perpustakaan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":11,"text":"Boleh, jam sepuluh pagi ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":12,"text":"Makan siang bakso nanti traktir ya Gal kalau lolos sidang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":13,"text":"Siap aman beres hahaha.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":14,"text":"Slide perkenalan topik biar aku rapikan besok sore.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":15,"text":"Sip lanjutkan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":16,"text":"Terima kasih semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":17,"text":"Sama-sama.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":18,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":19,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Citra rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":20,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":21,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":22,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-11","segment_idx":23,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":1,"text":"Pagi tim lapangan, perlengkapan dokumentasi foto perlu dicek baterai nya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":2,"text":"Kamera utama dan kartu memori sudah diisi penuh semalam.","label":"done","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":3,"text":"Tolong Tika kirim daftar lokasi wawancara ke grup sebelum jam 12.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":4,"text":"Oke bentar lagi aku unggah petanya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":5,"text":"Sepakat kita berangkat dari gerbang utama pukul 07.30.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":6,"text":"Penting: bawa surat tugas resmi karena pos satpam akan memeriksa.","label":"note","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":7,"text":"Formulir pengamatan biar aku bawa 20 eksemplar.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":8,"text":"Siapa yang bertanggung jawab menyimpan hasil foto mentah?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":9,"text":"Aku saja yang salin ke hardisk cadangan nanti sore.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":10,"text":"Sip mantap Pan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":11,"text":"Jangan lupa pakai sepatu yang nyaman ya buat jalan jauh.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":12,"text":"Oke siap sudah disiapkan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":13,"text":"Kunjungan ke pos kedua dibatalkan karena lokasi sedang direnovasi.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":14,"text":"Baik berarti kita fokus di pos pertama saja.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":15,"text":"Oke tidur cepat malam ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":16,"text":"Selamat malam semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":17,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":18,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tika rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":19,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":20,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":21,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":22,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-chat-12","segment_idx":23,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":1,"text":"Selamat pagi semuanya, mari kita mulai rapat evaluasi mingguan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":2,"text":"Pertama, tolong Dina kirim rekap nilai uji coba paling lambat besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":3,"text":"Nanti aku yang susun jadwal presentasi kalau ruangan sudah kosong.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":4,"text":"Siap, nanti segera dikerjakan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":5,"text":"Disepakati batas akhir pengumpulan naskah bab empat pada hari Jumat depan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":6,"text":"Apakah Budi sudah menerima salinan jadwal wawancara?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":7,"text":"Catatan: semua dokumen dikumpulkan dengan format penamaan baku.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":8,"text":"Pemasangan font lokal sudah selesai sejak kemarin.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":9,"text":"Terima kasih banyak atas perhatiannya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":10,"text":"Sampai jumpa pada sesi berikutnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":11,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":12,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":13,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":14,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":15,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":16,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":17,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":18,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":19,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":20,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":21,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":22,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-01","segment_idx":23,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":1,"text":"Catatan suara pribadi setelah bimbingan bersama dosen pembimbing.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":2,"text":"Aku harus memperbaiki diagram arsitektur di bab perancangan besok.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":3,"text":"Nanti aku juga kirim pesan ke Raka untuk minta contoh tabel uji.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":4,"text":"Penting: tabel perbandingan wajib memisahkan metrik berpembicara dan tanpa pembicara.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":5,"text":"Jadi diputuskan evaluasi akhir memakai Set Uji Beku yang berbeda.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":6,"text":"Bab pendahuluan sudah selesai ditandatangani hari ini.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":7,"text":"Kapan jadinya tanggal pengumpulan draf cetak ke jurusan?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":8,"text":"Jangan lupa istirahat dulu sesampainya di rumah.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":9,"text":"Baik itu saja catatan suara siang ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":10,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":11,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar aku rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":12,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":13,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":14,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":15,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":16,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":17,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":18,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":19,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":20,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":21,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":22,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-02","segment_idx":23,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":1,"text":"Rekaman diskusi singkat mengenai fitur berbagi tautan tanpa login.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":2,"text":"Tolong Sari periksa keamanan token tautan sebelum dirilis.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":3,"text":"Nomor telepon dan email pada cuplikan harus disensor otomatis.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":4,"text":"Disepakati tamu tanpa akun mendapat nama panggilan bertema kucing.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":5,"text":"Apakah Adi sudah menambahkan uji integrasi untuk proyek yang diarsipkan?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":6,"text":"Info: proyek arsip otomatis menolak akses tautan dengan kode empat nol empat.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":7,"text":"Pengujian halaman utama sudah beres.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":8,"text":"Kita akhiri rekaman diskusi kali ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":9,"text":"Terima kasih.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":10,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":11,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Adi rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":12,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":13,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":14,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":15,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":16,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":17,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":18,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":19,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":20,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":21,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":22,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-03","segment_idx":23,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":1,"text":"Rapat panitia lomba desain poster antar mahasiswa.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":2,"text":"Siapkan formulir pendaftaran daring paling lambat tanggal 20 Desember.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":3,"text":"Tolong Bima hubungi dua juri tamu dari program studi sebelah.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":4,"text":"Jadi kita pakai kriteria penilaian orisinalitas dan kejelasan pesan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":5,"text":"Berapa jumlah maksimal ukuran berkas karya peserta?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":6,"text":"Desain spanduk utama sudah selesai dan siap cetak.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":7,"text":"Tari cek ulang daftar hadiah sebelum akhir bulan ya.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":8,"text":"Semoga acaranya ramai peminatnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":9,"text":"Sekian catatan rapat siang ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":10,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":11,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bima rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":12,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":13,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":14,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":15,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":16,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":17,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":18,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":19,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":20,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":21,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":22,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-04","segment_idx":23,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":1,"text":"Memo suara pagi untuk merencanakan pekerjaan hari ini.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":2,"text":"Aku akan merapikan laporan pengamatan lapangan sebelum jam 3 sore.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":3,"text":"Nanti aku kirim berkas presentasi ke ruang kerja kelompok.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":4,"text":"Catatan: semua kutipan sumber harus disertai nomor segmen asal.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":5,"text":"Pengumpulan data percakapan fiktif sudah selesai semua.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":6,"text":"Apakah ada istilah baru yang belum masuk kamus domain?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":7,"text":"Sepakat kita jaga ukuran kalimat uji di bawah satu megabita.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":8,"text":"Baik semangat memulai pagi hari.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar aku rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":22,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-05","segment_idx":23,"text":"Oke kita lanjutkan progres masing-masing ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":1,"text":"Notulen Rapat Harian Tim Pengembangan","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":2,"text":"Tolong Yoga perbaiki pemetaan tanggal pada format iOS hari ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":3,"text":"Nadia siapkan data latih kalimat manual 500 baris.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":4,"text":"Diputuskan pelatihan model memakai lima kelas tanpa label catatan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":5,"text":"Penting: set uji beku dilarang keras disentuh selama pelatihan.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":6,"text":"Pemasangan linter dan pengecekan tipe sudah selesai dijalankan.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":7,"text":"Bagaimana rencana pengujian kinerja untuk seribu kalimat sekaligus?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":8,"text":"Rapat ditutup pukul sebelas siang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":22,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-06","segment_idx":23,"text":"Oke kita lanjutkan progres masing-masing ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":1,"text":"Transkrip kuliah tamu mengenai pengujian perangkat lunak.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":2,"text":"Tolong mahasiswa buat rangkuman materi pengujian unit paling lambat lusa.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":3,"text":"Fajar pastikan contoh kasus uji berjalan deterministik tanpa ketergantungan jaringan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":4,"text":"Hana bagikan tautan rekaman kuliah kepada kelas paralel setelah selesai.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":5,"text":"Kapan tenggat pengumpulan tugas praktikum minggu ini?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":6,"text":"Disepakati bobot nilai pengujian otomatis sebesar tiga puluh persen.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":7,"text":"Info: kehadiran kuliah hari ini dicatat lewat presensi digital.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":8,"text":"Kuliah tamu berjalan lancar tanpa kendala.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Hana rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":22,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-07","segment_idx":23,"text":"Oke kita lanjutkan progres masing-masing ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":1,"text":"Ringkasan Catatan Persiapan Pameran Karya Mahasiswa","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":2,"text":"Cek ulang kebutuhan kabel listrik stan sebelum hari Jumat.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":3,"text":"Tolong Rizal bawa dua monitor cadangan besok pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":4,"text":"Mira siapkan brosur panduan demo untuk pengunjung stan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":5,"text":"Fix posisi stan kita berada di dekat pintu utara gedung serbaguna.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":6,"text":"Pengajuan surat izin pasang spanduk sudah selesai kemarin.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":7,"text":"Siapa yang akan menjaga stan pada sesi shift siang?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":8,"text":"Sampai bertemu di hari pameran nanti.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Mira rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":22,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-audio-08","segment_idx":23,"text":"Oke kita lanjutkan progres masing-masing ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":1,"text":"Pagi semua, jangan lupa minum air putih ya hari ini panas banget.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":2,"text":"Iya Din makasih perhatiannya, nanti tolong sampaikan salam ke ibu di rumah.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":3,"text":"Oke pasti, eh bagian slide nanti malam aku selesaikan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":4,"text":"Coba lihat langit sore ini bagus warnanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":5,"text":"Tolong Budi revisi bab kesimpulan sebelum besok jam 10.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":6,"text":"Beres, sudah aku unggah barusan ke folder.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":7,"text":"Pastikan kita selalu menjaga kekompakan sampai akhir ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":8,"text":"Amin pasti dong.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":9,"text":"Kapan kita kumpulkan laporan akhir ke prodi?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":10,"text":"Jumat depan tanggal 25.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":11,"text":"Fix pengumpulan laporan hari Jumat depan.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":12,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":13,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":14,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":15,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":16,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":17,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":18,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":19,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":20,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":21,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":22,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-01","segment_idx":23,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":1,"text":"Halo tim, saya perwakilan lab ingin tanya jadwal pemakaian ruangan.","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":2,"text":"Halo pak, pemakaian ruangan kita pakai dari jam satu sampai tiga siang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":3,"text":"Tolong Tari rapikan kabel meja lab sebelum ditinggal pulang.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":4,"text":"Siap pak nanti kami rapikan.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":5,"text":"Daftar alat pinjaman:","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":5,"text":"- Dua buah mikrofon","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":5,"text":"- Satu proyektor HDMI","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":6,"text":"Catatan: nomor kontak penanggung jawab lab tidak boleh dibagikan ke luar.","label":"note","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":7,"text":"Surat izin pinjam alat sudah selesai ditandatangani.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":8,"text":"Terima kasih banyak atas kerja samanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tari rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-02","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":1,"text":"Eh minggu depan kira-kira sibuk gak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":2,"text":"Lumayan sih ada dua kuis, tapi bagian halaman bantu nanti malam tetap aku kerjakan.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":3,"text":"Keren Sar, kalau butuh apa-apa bilang aja.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":4,"text":"Tolong cek kembali jadwal kumpul minggu aja ya Di.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":5,"text":"Sip aman, jadwal diundur ke awal bulan aja gimana?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":6,"text":"Jangan, tetap sebelum UTS aja biar lebih cepat kelar.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":7,"text":"Sepakat kita selesaikan seluruh modul sebelum UTS.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":8,"text":"Oke deh semangat belajarnya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":9,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":10,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Sari rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":11,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":12,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":13,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":14,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":15,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":16,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":17,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":18,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":19,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":20,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":21,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":22,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-03","segment_idx":23,"text":"Oke kita lanjutkan progres masing-masing ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":1,"text":"Pesan penting ini bukan tugas ya, cuma kabarin kalau hujan turun deras di gerbang.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":2,"text":"Oke makasih kabarnya Nia.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":3,"text":"Btw berkas revisi dua sudah aku perbaiki semua malam tadi.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":4,"text":"Mantap, berkas pengajuan ke jurusan nanti biar aku antar besok jam 8 pagi.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":5,"text":"Siap makasih Ko!","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":6,"text":"Penting: jangan bawa minuman masuk ke ruang baca.","label":"note","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":7,"text":"Apakah formulir tanda terima sudah ditandatangani kepala lab?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":8,"text":"Belum, baru mau kuantar besok pagi sekalian.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":9,"text":"Oke hati-hati di jalan besok.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":10,"text":"Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":11,"text":"Oh iya bener tadi kelihatan pas dibuka di laptop, biar Eko rapikan halaman lampirannya sore ini.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":12,"text":"Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":13,"text":"Btw apakah daftar pustaka sudah mengikuti format terbaru?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":14,"text":"Sudah aku sesuaikan semua sitasinya dua hari lalu.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":15,"text":"Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.","label":"task","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":16,"text":"Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":17,"text":"Siap noted, kemarin juga botolku ketinggalan di ruang lab.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":18,"text":"Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.","label":"decision","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":19,"text":"Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.","label":"done","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":20,"text":"Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?","label":"question","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":21,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":22,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
+{"conversation_id":"dev-edge-04","segment_idx":23,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}

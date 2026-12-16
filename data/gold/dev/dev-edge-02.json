@@ -1,0 +1,286 @@
+{
+  "conversation_id": "dev-edge-02",
+  "category": "edge",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Raka",
+    "Tari"
+  ],
+  "raw_text": "14/12/26 09.00 - +62 811-0000-0001: Halo tim, saya perwakilan lab ingin tanya jadwal pemakaian ruangan.\n14/12/26 09.02 - Raka: Halo pak, pemakaian ruangan kita pakai dari jam satu sampai tiga siang.\n14/12/26 09.04 - +62 811-0000-0001: Tolong Tari rapikan kabel meja lab sebelum ditinggal pulang.\n14/12/26 09.06 - Tari: Siap pak nanti kami rapikan.\n14/12/26 09.08 - Raka: Daftar alat pinjaman:\n- Dua buah mikrofon\n- Satu proyektor HDMI\n14/12/26 09.10 - Tari: Catatan: nomor kontak penanggung jawab lab tidak boleh dibagikan ke luar.\n14/12/26 09.12 - Raka: Surat izin pinjam alat sudah selesai ditandatangani.\n14/12/26 09.14 - +62 811-0000-0001: Terima kasih banyak atas kerja samanya.\n14/12/26 09.27 - Raka: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 09.30 - Tari: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tari rapikan halaman lampirannya sore ini.\n14/12/26 09.33 - Raka: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 09.36 - Raka: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 09.39 - Tari: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/12/26 09.42 - Raka: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n14/12/26 09.45 - Raka: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n14/12/26 09.48 - Tari: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n14/12/26 09.51 - Raka: Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.\n14/12/26 09.54 - Raka: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n14/12/26 09.57 - Tari: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n14/12/26 10.00 - Raka: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n14/12/26 10.03 - Raka: Catatan: jangan mengubah kolom baku pada templat utama.",
+  "sentences": [
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 1,
+      "text": "Halo tim, saya perwakilan lab ingin tanya jadwal pemakaian ruangan.",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 2,
+      "text": "Halo pak, pemakaian ruangan kita pakai dari jam satu sampai tiga siang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 3,
+      "text": "Tolong Tari rapikan kabel meja lab sebelum ditinggal pulang.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 4,
+      "text": "Siap pak nanti kami rapikan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 5,
+      "text": "Daftar alat pinjaman:",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 5,
+      "text": "- Dua buah mikrofon",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 5,
+      "text": "- Satu proyektor HDMI",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 6,
+      "text": "Catatan: nomor kontak penanggung jawab lab tidak boleh dibagikan ke luar.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 7,
+      "text": "Surat izin pinjam alat sudah selesai ditandatangani.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 8,
+      "text": "Terima kasih banyak atas kerja samanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 9,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 10,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Tari rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 11,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 12,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 13,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 14,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 15,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 16,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 17,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 18,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 19,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 20,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-02",
+      "segment_idx": 21,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Tanya jadwal pemakaian ruangan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan kabel meja lab sebelum pulang",
+      "assignee": "Tari",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Nomor kontak penanggung jawab lab tidak dibagikan ke luar",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Tari",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Surat izin pinjam alat",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        18
+      ]
+    }
+  ]
+}

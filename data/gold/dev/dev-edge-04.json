@@ -1,0 +1,286 @@
+{
+  "conversation_id": "dev-edge-04",
+  "category": "edge",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Nia",
+    "Eko"
+  ],
+  "raw_text": "14/12/26 09.00 - Nia: Pesan penting ini bukan tugas ya, cuma kabarin kalau hujan turun deras di gerbang.\n14/12/26 09.02 - Eko: Oke makasih kabarnya Nia.\n14/12/26 09.04 - Nia: Btw berkas revisi dua sudah aku perbaiki semua malam tadi.\n14/12/26 09.06 - Eko: Mantap, berkas pengajuan ke jurusan nanti biar aku antar besok jam 8 pagi.\n14/12/26 09.08 - Nia: Siap makasih Ko!\n14/12/26 09.10 - Eko: Penting: jangan bawa minuman masuk ke ruang baca.\n14/12/26 09.12 - Nia: Apakah formulir tanda terima sudah ditandatangani kepala lab?\n14/12/26 09.14 - Eko: Belum, baru mau kuantar besok pagi sekalian.\n14/12/26 09.16 - Nia: Oke hati-hati di jalan besok.\n14/12/26 09.30 - Nia: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 09.33 - Eko: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Eko rapikan halaman lampirannya sore ini.\n14/12/26 09.36 - Nia: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 09.39 - Nia: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 09.42 - Eko: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/12/26 09.45 - Nia: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n14/12/26 09.48 - Nia: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n14/12/26 09.51 - Eko: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n14/12/26 09.54 - Nia: Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.\n14/12/26 09.57 - Nia: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n14/12/26 10.00 - Eko: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n14/12/26 10.03 - Nia: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n14/12/26 10.06 - Nia: Catatan: jangan mengubah kolom baku pada templat utama.\n14/12/26 10.09 - Eko: Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 1,
+      "text": "Pesan penting ini bukan tugas ya, cuma kabarin kalau hujan turun deras di gerbang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 2,
+      "text": "Oke makasih kabarnya Nia.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 3,
+      "text": "Btw berkas revisi dua sudah aku perbaiki semua malam tadi.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 4,
+      "text": "Mantap, berkas pengajuan ke jurusan nanti biar aku antar besok jam 8 pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 5,
+      "text": "Siap makasih Ko!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 6,
+      "text": "Penting: jangan bawa minuman masuk ke ruang baca.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 7,
+      "text": "Apakah formulir tanda terima sudah ditandatangani kepala lab?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 8,
+      "text": "Belum, baru mau kuantar besok pagi sekalian.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 9,
+      "text": "Oke hati-hati di jalan besok.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 10,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 11,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Eko rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 12,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 13,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 14,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 15,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 16,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 17,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 18,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 19,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 20,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 21,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 22,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-04",
+      "segment_idx": 23,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Antar berkas pengajuan ke jurusan besok jam 8 pagi",
+      "assignee": "Eko",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan bawa minuman masuk ke ruang baca",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah formulir tanda terima sudah ditandatangani kepala lab?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Eko",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        11
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        15
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Perbaiki berkas revisi dua",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        19
+      ]
+    }
+  ]
+}

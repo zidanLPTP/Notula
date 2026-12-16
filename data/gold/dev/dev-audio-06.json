@@ -1,0 +1,306 @@
+{
+  "conversation_id": "dev-audio-06",
+  "category": "audio",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": false,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Yoga",
+    "Nadia"
+  ],
+  "raw_text": "Notulen Rapat Harian Tim Pengembangan\nTolong Yoga perbaiki pemetaan tanggal pada format iOS hari ini.\nNadia siapkan data latih kalimat manual 500 baris.\nDiputuskan pelatihan model memakai lima kelas tanpa label catatan.\nPenting: set uji beku dilarang keras disentuh selama pelatihan.\nPemasangan linter dan pengecekan tipe sudah selesai dijalankan.\nBagaimana rencana pengujian kinerja untuk seribu kalimat sekaligus?\nRapat ditutup pukul sebelas siang.\nNgomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.\nOh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.\nOke kalau sudah dirapikan langsung kabari lewat grup ini ya.\nBtw apakah daftar pustaka sudah mengikuti format terbaru?\nSudah aku sesuaikan semua sitasinya dua hari lalu.\nMantap, tinggal kita pastikan ukuran margin halaman seragam semua.\nJangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\nSiap noted, kemarin juga botolku ketinggalan di ruang lab.\nFix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.\nRingkasan versi sebelumnya sudah aku arsipkan di folder lama.\nKira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\nPaling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\nCatatan: jangan mengubah kolom baku pada templat utama.\nBaik terima kasih pengingatnya, selamat beraktivitas semuanya.\nOke kita lanjutkan progres masing-masing ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 1,
+      "text": "Notulen Rapat Harian Tim Pengembangan",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 2,
+      "text": "Tolong Yoga perbaiki pemetaan tanggal pada format iOS hari ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 3,
+      "text": "Nadia siapkan data latih kalimat manual 500 baris.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 4,
+      "text": "Diputuskan pelatihan model memakai lima kelas tanpa label catatan.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 5,
+      "text": "Penting: set uji beku dilarang keras disentuh selama pelatihan.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 6,
+      "text": "Pemasangan linter dan pengecekan tipe sudah selesai dijalankan.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 7,
+      "text": "Bagaimana rencana pengujian kinerja untuk seribu kalimat sekaligus?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 8,
+      "text": "Rapat ditutup pukul sebelas siang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 9,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 10,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Nadia rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 11,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 12,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 13,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 14,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 15,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 16,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 17,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 18,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 19,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 20,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 21,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 22,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-06",
+      "segment_idx": 23,
+      "text": "Oke kita lanjutkan progres masing-masing ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Perbaiki pemetaan tanggal pada format iOS",
+      "assignee": "Yoga",
+      "due": "2026-12-14",
+      "due_precision": "date",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Siapkan data latih kalimat manual 500 baris",
+      "assignee": "Nadia",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Pelatihan model memakai lima kelas tanpa label catatan",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Set uji beku dilarang keras disentuh selama pelatihan",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Bagaimana rencana pengujian kinerja seribu kalimat?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Nadia",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Pemasangan linter dan pengecekan tipe",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        18
+      ]
+    }
+  ]
+}

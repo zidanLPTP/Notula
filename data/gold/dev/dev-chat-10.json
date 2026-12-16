@@ -1,0 +1,307 @@
+{
+  "conversation_id": "dev-chat-10",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Ayu",
+    "Dani",
+    "Sinta"
+  ],
+  "raw_text": "14/12/26 09.00 - Ayu: Rundown acara workshop hari Sabtu perlu dicek ulang nih.\n14/12/26 09.03 - Dani: Susunan materi pembicara nanti malam aku kirim ke grup.\n14/12/26 09.05 - Sinta: Apakah sertifikat peserta sudah selesai dicetak?\n14/12/26 09.07 - Ayu: Sudah diambil dari percetakan kemarin sore.\n14/12/26 09.09 - Dani: Tolong Sinta siapkan daftar hadir meja registrasi besok pagi.\n14/12/26 09.10 - Sinta: Siap Dan!\n14/12/26 09.12 - Ayu: Disepakati registrasi peserta dibuka mulai pukul 08.00.\n14/12/26 09.14 - Dani: Info: akses wifi ruangan menggunakan kata sandi acara2026.\n14/12/26 09.16 - Sinta: Makasih infonya Ay dan Dan.\n14/12/26 09.18 - Ayu: Sesi foto bersama diundur ke akhir sesi penutupan ya.\n14/12/26 09.20 - Dani: Oke masuk akal biar tidak kepotong istirahat.\n14/12/26 09.22 - Sinta: Konsumsi roti dan air mineral biar aku cek ulang besok.\n14/12/26 09.24 - Ayu: Siapa yang bawa kabel rol cadangan?\n14/12/26 09.26 - Dani: Nanti aku bawa dua buah dari sekretariat.\n14/12/26 09.28 - Sinta: Keren, aman berarti listriknya.\n14/12/26 09.30 - Ayu: Jangan lupa bawa jaket ya di aula AC-nya dingin banget.\n14/12/26 09.32 - Dani: Bener banget kemarin menggigil aku.\n14/12/26 09.34 - Sinta: Sip sampai ketemu di lokasi.\n14/12/26 09.57 - Ayu: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.00 - Dani: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Dani rapikan halaman lampirannya sore ini.\n14/12/26 10.03 - Sinta: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 10.06 - Ayu: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 10.09 - Dani: Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 1,
+      "text": "Rundown acara workshop hari Sabtu perlu dicek ulang nih.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 2,
+      "text": "Susunan materi pembicara nanti malam aku kirim ke grup.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 3,
+      "text": "Apakah sertifikat peserta sudah selesai dicetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 4,
+      "text": "Sudah diambil dari percetakan kemarin sore.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 5,
+      "text": "Tolong Sinta siapkan daftar hadir meja registrasi besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 6,
+      "text": "Siap Dan!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 7,
+      "text": "Disepakati registrasi peserta dibuka mulai pukul 08.00.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 8,
+      "text": "Info: akses wifi ruangan menggunakan kata sandi acara2026.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 9,
+      "text": "Makasih infonya Ay dan Dan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 10,
+      "text": "Sesi foto bersama diundur ke akhir sesi penutupan ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 11,
+      "text": "Oke masuk akal biar tidak kepotong istirahat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 12,
+      "text": "Konsumsi roti dan air mineral biar aku cek ulang besok.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 13,
+      "text": "Siapa yang bawa kabel rol cadangan?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 14,
+      "text": "Nanti aku bawa dua buah dari sekretariat.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 15,
+      "text": "Keren, aman berarti listriknya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 16,
+      "text": "Jangan lupa bawa jaket ya di aula AC-nya dingin banget.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 17,
+      "text": "Bener banget kemarin menggigil aku.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 18,
+      "text": "Sip sampai ketemu di lokasi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 19,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 20,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Dani rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 21,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 22,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-10",
+      "segment_idx": 23,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Cek ulang rundown acara workshop hari Sabtu",
+      "assignee": null,
+      "due": "2026-12-19",
+      "due_precision": "date",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim susunan materi pembicara",
+      "assignee": "Dani",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah sertifikat peserta sudah selesai dicetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Siapkan daftar hadir meja registrasi",
+      "assignee": "Sinta",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Registrasi peserta dibuka pukul 08.00",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Akses wifi ruangan menggunakan sandi acara2026",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cek ulang konsumsi roti dan air mineral",
+      "assignee": "Sinta",
+      "due": "2026-12-15",
+      "due_precision": "date",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Siapa yang bawa kabel rol cadangan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Bawa dua kabel rol dari sekretariat",
+      "assignee": "Dani",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Dani",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Cetak sertifikat peserta",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "type": "postpone",
+      "target_title": "Sesi foto bersama",
+      "evidence_segments": [
+        10
+      ]
+    }
+  ]
+}

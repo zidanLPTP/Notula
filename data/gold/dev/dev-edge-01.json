@@ -1,0 +1,286 @@
+{
+  "conversation_id": "dev-edge-01",
+  "category": "edge",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Dina",
+    "Budi"
+  ],
+  "raw_text": "14/12/26 09.00 - Dina: Pagi semua, jangan lupa minum air putih ya hari ini panas banget.\n14/12/26 09.02 - Budi: Iya Din makasih perhatiannya, nanti tolong sampaikan salam ke ibu di rumah.\n14/12/26 09.04 - Dina: Oke pasti, eh bagian slide nanti malam aku selesaikan.\n14/12/26 09.06 - Budi: Coba lihat langit sore ini bagus warnanya.\n14/12/26 09.08 - Dina: Tolong Budi revisi bab kesimpulan sebelum besok jam 10.\n14/12/26 09.10 - Budi: Beres, sudah aku unggah barusan ke folder.\n14/12/26 09.12 - Dina: Pastikan kita selalu menjaga kekompakan sampai akhir ya.\n14/12/26 09.14 - Budi: Amin pasti dong.\n14/12/26 09.16 - Dina: Kapan kita kumpulkan laporan akhir ke prodi?\n14/12/26 09.18 - Budi: Jumat depan tanggal 25.\n14/12/26 09.20 - Dina: Fix pengumpulan laporan hari Jumat depan.\n14/12/26 09.36 - Dina: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 09.39 - Budi: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.\n14/12/26 09.42 - Dina: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/12/26 09.45 - Dina: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/12/26 09.48 - Budi: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/12/26 09.51 - Dina: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n14/12/26 09.54 - Dina: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n14/12/26 09.57 - Budi: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n14/12/26 10.00 - Dina: Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.\n14/12/26 10.03 - Dina: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n14/12/26 10.06 - Budi: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n14/12/26 10.09 - Dina: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+  "sentences": [
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 1,
+      "text": "Pagi semua, jangan lupa minum air putih ya hari ini panas banget.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 2,
+      "text": "Iya Din makasih perhatiannya, nanti tolong sampaikan salam ke ibu di rumah.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 3,
+      "text": "Oke pasti, eh bagian slide nanti malam aku selesaikan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 4,
+      "text": "Coba lihat langit sore ini bagus warnanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 5,
+      "text": "Tolong Budi revisi bab kesimpulan sebelum besok jam 10.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 6,
+      "text": "Beres, sudah aku unggah barusan ke folder.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 7,
+      "text": "Pastikan kita selalu menjaga kekompakan sampai akhir ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 8,
+      "text": "Amin pasti dong.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 9,
+      "text": "Kapan kita kumpulkan laporan akhir ke prodi?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 10,
+      "text": "Jumat depan tanggal 25.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 11,
+      "text": "Fix pengumpulan laporan hari Jumat depan.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 12,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 13,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Budi rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 14,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 15,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 16,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 17,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 18,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 19,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 20,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 21,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 22,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-edge-01",
+      "segment_idx": 23,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Selesaikan bagian slide nanti malam",
+      "assignee": "Dina",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Revisi bab kesimpulan",
+      "assignee": "Budi",
+      "due": "2026-12-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan kumpulkan laporan akhir ke prodi?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Pengumpulan laporan hari Jumat depan",
+      "assignee": null,
+      "due": "2026-12-25",
+      "due_precision": "date",
+      "evidence_segments": [
+        11
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Budi",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        15
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        17
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Unggah revisi bab kesimpulan",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        21
+      ]
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "conversation_id": "heldout-chat-02",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2027-01-13T10:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Aldi",
+    "Wulan",
+    "Bayu"
+  ],
+  "raw_text": "13/01/27 10.00 - Aldi: Halo tim sistem perpustakaan, fitur pencarian buku masih agak lambat.\n13/01/27 10.02 - Wulan: Indeks teks judul buku biar aku perbaiki malam ini.\n13/01/27 10.04 - Bayu: Tolong Aldi uji ulang waktu respons halaman katalog besok siang.\n13/01/27 10.06 - Aldi: Oke siap, nanti laporan hasilnya kuunggah.\n13/01/27 10.08 - Wulan: Apakah halaman peminjaman sudah terhubung ke printer struk?\n13/01/27 10.10 - Bayu: Belum, kabel USB printer masih dicari di ruang teknisi.\n13/01/27 10.12 - Aldi: Fix kita tampilkan maksimal dua puluh baris per halaman di daftar katalog.\n13/01/27 10.14 - Wulan: Info: server perpustakaan dimatikan sementara tiap hari Minggu jam 02.00.\n13/01/27 10.16 - Bayu: Modul impor data anggota CSV sudah beres kemarin.\n13/01/27 10.18 - Aldi: Makasih Bay, mantap kerjanya!\n13/01/27 10.20 - Wulan: Yuk pulang sudah sore.\n13/01/27 10.22 - Bayu: Duluan ya semua.\n13/01/27 10.39 - Aldi: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n13/01/27 10.42 - Wulan: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Wulan rapikan halaman lampirannya sore ini.\n13/01/27 10.45 - Bayu: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n13/01/27 10.48 - Aldi: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n13/01/27 10.51 - Wulan: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n13/01/27 10.54 - Bayu: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n13/01/27 10.57 - Aldi: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n13/01/27 11.00 - Wulan: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n13/01/27 11.03 - Bayu: Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.\n13/01/27 11.06 - Aldi: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n13/01/27 11.09 - Wulan: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n13/01/27 11.12 - Bayu: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n13/01/27 11.15 - Aldi: Catatan: jangan mengubah kolom baku pada templat utama.\n13/01/27 11.18 - Wulan: Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+  "sentences": [
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 1,
+      "text": "Halo tim sistem perpustakaan, fitur pencarian buku masih agak lambat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 2,
+      "text": "Indeks teks judul buku biar aku perbaiki malam ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 3,
+      "text": "Tolong Aldi uji ulang waktu respons halaman katalog besok siang.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 4,
+      "text": "Oke siap, nanti laporan hasilnya kuunggah.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 5,
+      "text": "Apakah halaman peminjaman sudah terhubung ke printer struk?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 6,
+      "text": "Belum, kabel USB printer masih dicari di ruang teknisi.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 7,
+      "text": "Fix kita tampilkan maksimal dua puluh baris per halaman di daftar katalog.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 8,
+      "text": "Info: server perpustakaan dimatikan sementara tiap hari Minggu jam 02.00.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 9,
+      "text": "Modul impor data anggota CSV sudah beres kemarin.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 10,
+      "text": "Makasih Bay, mantap kerjanya!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 11,
+      "text": "Yuk pulang sudah sore.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 12,
+      "text": "Duluan ya semua.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 13,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 14,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Wulan rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 15,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 16,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 17,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 18,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 19,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 20,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 21,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 22,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 23,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 24,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 25,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-02",
+      "segment_idx": 26,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Perbaiki indeks teks judul buku",
+      "assignee": "Wulan",
+      "due": "2027-01-13",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Uji ulang waktu respons halaman katalog",
+      "assignee": "Aldi",
+      "due": "2027-01-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Unggah laporan hasil uji respons katalog",
+      "assignee": "Aldi",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah halaman peminjaman terhubung ke printer struk?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Tampilkan maksimal dua puluh baris per halaman katalog",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Server perpustakaan dimatikan sementara hari Minggu 02.00",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Wulan",
+      "due": "2027-01-13",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        16
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        23
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        25
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Modul impor data anggota CSV",
+      "evidence_segments": [
+        9
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ]
+}

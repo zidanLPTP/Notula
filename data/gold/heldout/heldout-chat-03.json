@@ -1,0 +1,338 @@
+{
+  "conversation_id": "heldout-chat-03",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2027-01-14T13:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Ratna",
+    "Cahyo",
+    "Vina"
+  ],
+  "raw_text": "14/01/27 13.00 - Ratna: Teman-teman klub fotografi, agenda pameran foto kampus makin dekat nih.\n14/01/27 13.02 - Cahyo: Kurasi tiga puluh foto terbaik sudah selesai dipilih dewan juri.\n14/01/27 13.04 - Vina: Tolong Cahyo cetak bingkai foto ukuran A3 sebelum lusa.\n14/01/27 13.05 - Cahyo: Siap Vina, sore ini aku ke percetakan.\n14/01/27 13.07 - Ratna: Teks keterangan tiap foto biar aku edit malam ini.\n14/01/27 13.09 - Vina: Jadi kita sepakati tema pameran kali ini adalah Sudut Kota Pagi.\n14/01/27 13.11 - Ratna: NB: pencahayaan galeri harus dicek ulang satu hari sebelum pembukaan.\n14/01/27 13.13 - Cahyo: Siapa yang mengisi acara akustik saat pembukaan?\n14/01/27 13.15 - Vina: Anak UKM musik sudah konfirmasi dua lagu.\n14/01/27 13.17 - Ratna: Keren banget pasti ramai nanti.\n14/01/27 13.19 - Cahyo: Jangan lupa sarapan sebelum angkut bingkai besok pagi ya.\n14/01/27 13.21 - Vina: Oke siap bos.\n14/01/27 13.39 - Ratna: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/01/27 13.42 - Cahyo: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Cahyo rapikan halaman lampirannya sore ini.\n14/01/27 13.45 - Vina: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n14/01/27 13.48 - Ratna: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n14/01/27 13.51 - Cahyo: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n14/01/27 13.54 - Vina: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n14/01/27 13.57 - Ratna: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n14/01/27 14.00 - Cahyo: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n14/01/27 14.03 - Vina: Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.\n14/01/27 14.06 - Ratna: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n14/01/27 14.09 - Cahyo: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n14/01/27 14.12 - Vina: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n14/01/27 14.15 - Ratna: Catatan: jangan mengubah kolom baku pada templat utama.\n14/01/27 14.18 - Cahyo: Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+  "sentences": [
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 1,
+      "text": "Teman-teman klub fotografi, agenda pameran foto kampus makin dekat nih.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 2,
+      "text": "Kurasi tiga puluh foto terbaik sudah selesai dipilih dewan juri.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 3,
+      "text": "Tolong Cahyo cetak bingkai foto ukuran A3 sebelum lusa.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 4,
+      "text": "Siap Vina, sore ini aku ke percetakan.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 5,
+      "text": "Teks keterangan tiap foto biar aku edit malam ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 6,
+      "text": "Jadi kita sepakati tema pameran kali ini adalah Sudut Kota Pagi.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 7,
+      "text": "NB: pencahayaan galeri harus dicek ulang satu hari sebelum pembukaan.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 8,
+      "text": "Siapa yang mengisi acara akustik saat pembukaan?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 9,
+      "text": "Anak UKM musik sudah konfirmasi dua lagu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 10,
+      "text": "Keren banget pasti ramai nanti.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 11,
+      "text": "Jangan lupa sarapan sebelum angkut bingkai besok pagi ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 12,
+      "text": "Oke siap bos.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 13,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 14,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Cahyo rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 15,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 16,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 17,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 18,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 19,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 20,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 21,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 22,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 23,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 24,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 25,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-03",
+      "segment_idx": 26,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Cetak bingkai foto ukuran A3",
+      "assignee": "Cahyo",
+      "due": "2027-01-16",
+      "due_precision": "date",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Ke percetakan sore ini",
+      "assignee": "Cahyo",
+      "due": "2027-01-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Edit teks keterangan tiap foto",
+      "assignee": "Ratna",
+      "due": "2027-01-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Tema pameran adalah Sudut Kota Pagi",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Pencahayaan galeri dicek ulang satu hari sebelum pembukaan",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Siapa yang mengisi acara akustik saat pembukaan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Cahyo",
+      "due": "2027-01-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        16
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        23
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        25
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Kurasi tiga puluh foto terbaik",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ]
+}

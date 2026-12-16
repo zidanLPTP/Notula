@@ -1,0 +1,280 @@
+{
+  "conversation_id": "dev-chat-05",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Laras",
+    "Bagas",
+    "Dewi"
+  ],
+  "raw_text": "14/12/26 09.00 - Laras: Kapan kita mulai wawancara pengguna dengan tiga mahasiswa?\n14/12/26 09.04 - Bagas: Rabu besok jam dua siang sudah dikonfirmasi dua orang.\n14/12/26 09.06 - Dewi: Tolong Bagas siapkan daftar pertanyaan evaluasi sebelum lusa.\n14/12/26 09.08 - Bagas: Siap, naskah panduan sudah aku simpan.\n14/12/26 09.10 - Laras: Formulir persetujuan perekaman suara biar aku cetak 5 lembar hari ini.\n14/12/26 09.12 - Dewi: Sepakat kita pakai durasi wawancara maksimal 20 menit per orang.\n14/12/26 09.14 - Laras: FYI: rekaman suara tidak boleh disebar ke luar kelompok riset.\n14/12/26 09.16 - Bagas: Siap paham.\n14/12/26 09.18 - Dewi: Rekap hasil survei awal sudah selesai diolah kemarin sore.\n14/12/26 09.20 - Laras: Bagus Dew, nanti lampirkan grafiknya ke laporan KP ya.\n14/12/26 09.22 - Dewi: Oke nanti malam aku masukkan ke folder bab empat.\n14/12/26 09.24 - Bagas: Tolong sampaikan salam ke Pak Hendra kalau ketemu di koridor.\n14/12/26 09.26 - Laras: Siap Gas kalau beliau ada di ruangan.\n14/12/26 09.28 - Dewi: Jadwal bimbingan minggu depan gimana ya?\n14/12/26 09.35 - Laras: Belum ada balasan dari dosen.\n14/12/26 09.38 - Bagas: Kita tunggu saja konfirmasi resminya.\n14/12/26 09.40 - Dewi: Oke makasih.\n14/12/26 09.42 - Laras: Jangan lupa bawa flashdisk cadangan besok.\n14/12/26 09.44 - Bagas: Oke siap!\n14/12/26 09.46 - Dewi: Sampai besok pagi semuanya.\n14/12/26 10.03 - Laras: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Bagas: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bagas rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Dewi: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 1,
+      "text": "Kapan kita mulai wawancara pengguna dengan tiga mahasiswa?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 2,
+      "text": "Rabu besok jam dua siang sudah dikonfirmasi dua orang.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 3,
+      "text": "Tolong Bagas siapkan daftar pertanyaan evaluasi sebelum lusa.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 4,
+      "text": "Siap, naskah panduan sudah aku simpan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 5,
+      "text": "Formulir persetujuan perekaman suara biar aku cetak 5 lembar hari ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 6,
+      "text": "Sepakat kita pakai durasi wawancara maksimal 20 menit per orang.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 7,
+      "text": "FYI: rekaman suara tidak boleh disebar ke luar kelompok riset.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 8,
+      "text": "Siap paham.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 9,
+      "text": "Rekap hasil survei awal sudah selesai diolah kemarin sore.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 10,
+      "text": "Bagus Dew, nanti lampirkan grafiknya ke laporan KP ya.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 11,
+      "text": "Oke nanti malam aku masukkan ke folder bab empat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 12,
+      "text": "Tolong sampaikan salam ke Pak Hendra kalau ketemu di koridor.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 13,
+      "text": "Siap Gas kalau beliau ada di ruangan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 14,
+      "text": "Jadwal bimbingan minggu depan gimana ya?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 15,
+      "text": "Belum ada balasan dari dosen.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 16,
+      "text": "Kita tunggu saja konfirmasi resminya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 17,
+      "text": "Oke makasih.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 18,
+      "text": "Jangan lupa bawa flashdisk cadangan besok.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 19,
+      "text": "Oke siap!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 20,
+      "text": "Sampai besok pagi semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Bagas rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-05",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Kapan mulai wawancara pengguna?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Siapkan daftar pertanyaan evaluasi",
+      "assignee": "Bagas",
+      "due": "2026-12-16",
+      "due_precision": "date",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Cetak formulir persetujuan perekaman suara 5 lembar",
+      "assignee": "Laras",
+      "due": "2026-12-14",
+      "due_precision": "date",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Durasi wawancara maksimal 20 menit per orang",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Rekaman suara tidak boleh disebar ke luar kelompok riset",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Lampirkan grafik ke laporan KP",
+      "assignee": "Dewi",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        10
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Jadwal bimbingan minggu depan?",
+      "assignee": null,
+      "due": "2026-12-27",
+      "due_precision": "date",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Bawa flashdisk cadangan",
+      "assignee": null,
+      "due": "2026-12-15",
+      "due_precision": "date",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Bagas",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Olah rekap hasil survei awal",
+      "evidence_segments": [
+        9
+      ]
+    }
+  ]
+}

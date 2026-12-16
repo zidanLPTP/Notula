@@ -1,0 +1,338 @@
+{
+  "conversation_id": "heldout-chat-04",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2027-01-15T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Lukman",
+    "Intan",
+    "Rendi"
+  ],
+  "raw_text": "15/01/27 09.00 - Lukman: Siapa yang pegang salinan kontrak sewa genset untuk pensi?\n15/01/27 09.03 - Intan: Ada di map biru sekretariat sama aku.\n15/01/27 09.05 - Rendi: Tolong Intan pindai kontraknya lalu kirim ke bendahara besok pagi.\n15/01/27 09.07 - Intan: Oke besok pagi segera kukirim.\n15/01/27 09.09 - Lukman: Disepakati cek suara panggung dimulai pukul 13.00 tepat.\n15/01/27 09.11 - Rendi: Penting: akses belakang panggung hanya untuk panitia berkalung kartu.\n15/01/27 09.13 - Lukman: Pembayaran uang muka tenda sudah beres tadi siang.\n15/01/27 09.15 - Intan: Minuman panitia nanti biar aku pesan dua dus lagi.\n15/01/27 09.17 - Rendi: Sip aman.\n15/01/27 09.19 - Lukman: Hati-hati pulang malam semua.\n15/01/27 09.33 - Lukman: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n15/01/27 09.36 - Intan: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Intan rapikan halaman lampirannya sore ini.\n15/01/27 09.39 - Rendi: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n15/01/27 09.42 - Lukman: Btw apakah daftar pustaka sudah mengikuti format terbaru?\n15/01/27 09.45 - Intan: Sudah aku sesuaikan semua sitasinya dua hari lalu.\n15/01/27 09.48 - Rendi: Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n15/01/27 09.51 - Lukman: Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n15/01/27 09.54 - Intan: Siap noted, kemarin juga botolku ketinggalan di ruang lab.\n15/01/27 09.57 - Rendi: Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.\n15/01/27 10.00 - Lukman: Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.\n15/01/27 10.03 - Intan: Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n15/01/27 10.06 - Rendi: Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n15/01/27 10.09 - Lukman: Catatan: jangan mengubah kolom baku pada templat utama.\n15/01/27 10.12 - Intan: Baik terima kasih pengingatnya, selamat beraktivitas semuanya.\n15/01/27 10.15 - Rendi: Oke kita lanjutkan progres masing-masing ya.\n15/01/27 10.18 - Lukman: Eh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.",
+  "sentences": [
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 1,
+      "text": "Siapa yang pegang salinan kontrak sewa genset untuk pensi?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 2,
+      "text": "Ada di map biru sekretariat sama aku.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 3,
+      "text": "Tolong Intan pindai kontraknya lalu kirim ke bendahara besok pagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 4,
+      "text": "Oke besok pagi segera kukirim.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 5,
+      "text": "Disepakati cek suara panggung dimulai pukul 13.00 tepat.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 6,
+      "text": "Penting: akses belakang panggung hanya untuk panitia berkalung kartu.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 7,
+      "text": "Pembayaran uang muka tenda sudah beres tadi siang.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 8,
+      "text": "Minuman panitia nanti biar aku pesan dua dus lagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 9,
+      "text": "Sip aman.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 10,
+      "text": "Hati-hati pulang malam semua.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 11,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 12,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Intan rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 13,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 14,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 15,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 16,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 17,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 18,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 19,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan HEL dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 20,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 21,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 22,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 23,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 24,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 25,
+      "text": "Oke kita lanjutkan progres masing-masing ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "heldout-chat-04",
+      "segment_idx": 26,
+      "text": "Eh tadi hujan gerimis sebentar terus langsung cerah lagi di parkiran.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "question",
+      "title": "Siapa yang pegang salinan kontrak sewa genset?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pindai kontrak dan kirim ke bendahara",
+      "assignee": "Intan",
+      "due": "2027-01-16",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim kontrak pindaian besok pagi",
+      "assignee": "Intan",
+      "due": "2027-01-16",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Cek suara panggung dimulai pukul 13.00 tepat",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Akses belakang panggung khusus panitia berkalung kartu",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pesan dua dus minuman panitia",
+      "assignee": "Intan",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Intan",
+      "due": "2027-01-15",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        12
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        16
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        19
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        21
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        23
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Pembayaran uang muka tenda",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        20
+      ]
+    }
+  ]
+}

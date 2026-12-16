@@ -1,0 +1,305 @@
+{
+  "conversation_id": "dev-audio-02",
+  "category": "audio",
+  "type": "audio",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": false,
+  "single_speaker_owner": true,
+  "owner_name": "Zidan",
+  "people": [
+    "Raka"
+  ],
+  "raw_text": "1\n00:00:01,000 --> 00:00:07,000\nCatatan suara pribadi setelah bimbingan bersama dosen pembimbing.\n\n2\n00:00:09,000 --> 00:00:15,000\nAku harus memperbaiki diagram arsitektur di bab perancangan besok.\n\n3\n00:00:17,000 --> 00:00:23,000\nNanti aku juga kirim pesan ke Raka untuk minta contoh tabel uji.\n\n4\n00:00:25,000 --> 00:00:31,000\nPenting: tabel perbandingan wajib memisahkan metrik berpembicara dan tanpa pembicara.\n\n5\n00:00:33,000 --> 00:00:39,000\nJadi diputuskan evaluasi akhir memakai Set Uji Beku yang berbeda.\n\n6\n00:00:41,000 --> 00:00:47,000\nBab pendahuluan sudah selesai ditandatangani hari ini.\n\n7\n00:00:49,000 --> 00:00:55,000\nKapan jadinya tanggal pengumpulan draf cetak ke jurusan?\n\n8\n00:00:57,000 --> 00:01:03,000\nJangan lupa istirahat dulu sesampainya di rumah.\n\n9\n00:01:05,000 --> 00:01:11,000\nBaik itu saja catatan suara siang ini.\n\n10\n00:01:13,000 --> 00:01:19,000\nNgomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.\n\n11\n00:01:21,000 --> 00:01:27,000\nOh iya bener tadi kelihatan pas dibuka di laptop, biar aku rapikan halaman lampirannya sore ini.\n\n12\n00:01:29,000 --> 00:01:35,000\nOke kalau sudah dirapikan langsung kabari lewat grup ini ya.\n\n13\n00:01:37,000 --> 00:01:43,000\nBtw apakah daftar pustaka sudah mengikuti format terbaru?\n\n14\n00:01:45,000 --> 00:01:51,000\nSudah aku sesuaikan semua sitasinya dua hari lalu.\n\n15\n00:01:53,000 --> 00:01:59,000\nMantap, tinggal kita pastikan ukuran margin halaman seragam semua.\n\n16\n00:02:01,000 --> 00:02:07,000\nJangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.\n\n17\n00:02:09,000 --> 00:02:15,000\nSiap noted, kemarin juga botolku ketinggalan di ruang lab.\n\n18\n00:02:17,000 --> 00:02:23,000\nFix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.\n\n19\n00:02:25,000 --> 00:02:31,000\nRingkasan versi sebelumnya sudah aku arsipkan di folder lama.\n\n20\n00:02:33,000 --> 00:02:39,000\nKira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?\n\n21\n00:02:41,000 --> 00:02:47,000\nPaling sekitar tiga puluh menit kalau semua bagian sudah lengkap.\n\n22\n00:02:49,000 --> 00:02:55,000\nCatatan: jangan mengubah kolom baku pada templat utama.\n\n23\n00:02:57,000 --> 00:03:03,000\nBaik terima kasih pengingatnya, selamat beraktivitas semuanya.\n",
+  "sentences": [
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 1,
+      "text": "Catatan suara pribadi setelah bimbingan bersama dosen pembimbing.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 2,
+      "text": "Aku harus memperbaiki diagram arsitektur di bab perancangan besok.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 3,
+      "text": "Nanti aku juga kirim pesan ke Raka untuk minta contoh tabel uji.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 4,
+      "text": "Penting: tabel perbandingan wajib memisahkan metrik berpembicara dan tanpa pembicara.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 5,
+      "text": "Jadi diputuskan evaluasi akhir memakai Set Uji Beku yang berbeda.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 6,
+      "text": "Bab pendahuluan sudah selesai ditandatangani hari ini.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 7,
+      "text": "Kapan jadinya tanggal pengumpulan draf cetak ke jurusan?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 8,
+      "text": "Jangan lupa istirahat dulu sesampainya di rumah.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 9,
+      "text": "Baik itu saja catatan suara siang ini.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 10,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di berkas ini kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 11,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar aku rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 12,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 13,
+      "text": "Btw apakah daftar pustaka sudah mengikuti format terbaru?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 14,
+      "text": "Sudah aku sesuaikan semua sitasinya dua hari lalu.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 15,
+      "text": "Mantap, tinggal kita pastikan ukuran margin halaman seragam semua.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 16,
+      "text": "Jangan lupa bawa botol minum masing-masing besok biar gak beli plastik terus.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 17,
+      "text": "Siap noted, kemarin juga botolku ketinggalan di ruang lab.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 18,
+      "text": "Fix penamaan berkas ekspor menggunakan awalan DEV dan tanggal hari ini.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 19,
+      "text": "Ringkasan versi sebelumnya sudah aku arsipkan di folder lama.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 20,
+      "text": "Kira-kira butuh waktu berapa lama untuk pengecekan akhir sebelum cetak?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 21,
+      "text": "Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 22,
+      "text": "Catatan: jangan mengubah kolom baku pada templat utama.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-audio-02",
+      "segment_idx": 23,
+      "text": "Baik terima kasih pengingatnya, selamat beraktivitas semuanya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Perbaiki diagram arsitektur di bab perancangan",
+      "assignee": "Zidan",
+      "due": "2026-12-15",
+      "due_precision": "date",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Kirim pesan ke Raka untuk minta contoh tabel uji",
+      "assignee": "Zidan",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Tabel perbandingan wajib memisahkan metrik pembicara",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        4
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Evaluasi akhir memakai Set Uji Beku berbeda",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Kapan tanggal pengumpulan draf cetak ke jurusan?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        7
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Zidan",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        11
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah daftar pustaka sudah mengikuti format terbaru?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        13
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pastikan ukuran margin halaman seragam",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        15
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Penamaan berkas ekspor memakai awalan dan tanggal",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Berapa lama pengecekan akhir sebelum cetak?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        20
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Jangan mengubah kolom baku pada templat utama",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Tanda tangan bab pendahuluan",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "type": "done",
+      "target_title": "Arsipkan ringkasan versi sebelumnya",
+      "evidence_segments": [
+        19
+      ]
+    }
+  ]
+}

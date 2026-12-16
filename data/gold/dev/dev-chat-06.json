@@ -1,0 +1,290 @@
+{
+  "conversation_id": "dev-chat-06",
+  "category": "chat",
+  "type": "text",
+  "anchor": "2026-12-14T09:00:00+07:00",
+  "tz": "Asia/Jakarta",
+  "has_speakers": true,
+  "single_speaker_owner": false,
+  "owner_name": "Pemilik",
+  "people": [
+    "Dimas",
+    "Putri",
+    "Eko"
+  ],
+  "raw_text": "14/12/26 09.00 - Dimas: Pagi, modul cadangan basis data SQLite perlu diuji hari ini.\n14/12/26 09.02 - Putri: Skrip backup otomatis nanti aku tes di lingkungan Linux lokal.\n14/12/26 09.04 - Eko: Apakah rotasi berkas cadangan sudah diatur tujuh hari?\n14/12/26 09.06 - Dimas: Sudah diatur tujuh hari di skripnya.\n14/12/26 09.08 - Putri: Disepakati berkas cadangan disimpan di volume terpisah dari kode.\n14/12/26 09.10 - Eko: Catatan: retensi penghapusan teks mentah juga harus membersihkan indeks.\n14/12/26 09.12 - Dimas: Uji integrasi keamanan CSRF sudah kelar pagi ini.\n14/12/26 09.14 - Putri: Tolong Eko buat panduan singkat instalasi Docker paling lambat 3 hari lagi.\n14/12/26 09.15 - Eko: Siap Dim.\n14/12/26 09.17 - Dimas: Kopi di kantin hari ini enak banget.\n14/12/26 09.19 - Putri: Wah jadi pengen beli juga pas istirahat.\n14/12/26 09.21 - Eko: Nanti kabari ya kalau mau turun bareng.\n14/12/26 09.23 - Dimas: Oke jam dua belas siang ya.\n14/12/26 09.25 - Putri: Laporan pemakaian memori nanti malam aku rekap ke dokumen.\n14/12/26 09.27 - Eko: Mantap Put!\n14/12/26 09.29 - Dimas: Siapa yang bertugas mengawasi antrean build malam ini?\n14/12/26 09.31 - Putri: Dimas yang pegang akses server utama kan.\n14/12/26 09.33 - Dimas: Iya biar aku pantau sampai selesai.\n14/12/26 09.35 - Eko: Makasih banyak Mas.\n14/12/26 09.37 - Putri: Selamat istirahat semuanya.\n14/12/26 10.03 - Dimas: Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.\n14/12/26 10.06 - Putri: Oh iya bener tadi kelihatan pas dibuka di laptop, biar Putri rapikan halaman lampirannya sore ini.\n14/12/26 10.09 - Eko: Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+  "sentences": [
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 1,
+      "text": "Pagi, modul cadangan basis data SQLite perlu diuji hari ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 2,
+      "text": "Skrip backup otomatis nanti aku tes di lingkungan Linux lokal.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 3,
+      "text": "Apakah rotasi berkas cadangan sudah diatur tujuh hari?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 4,
+      "text": "Sudah diatur tujuh hari di skripnya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 5,
+      "text": "Disepakati berkas cadangan disimpan di volume terpisah dari kode.",
+      "label": "decision",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 6,
+      "text": "Catatan: retensi penghapusan teks mentah juga harus membersihkan indeks.",
+      "label": "note",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 7,
+      "text": "Uji integrasi keamanan CSRF sudah kelar pagi ini.",
+      "label": "done",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 8,
+      "text": "Tolong Eko buat panduan singkat instalasi Docker paling lambat 3 hari lagi.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 9,
+      "text": "Siap Dim.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 10,
+      "text": "Kopi di kantin hari ini enak banget.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 11,
+      "text": "Wah jadi pengen beli juga pas istirahat.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 12,
+      "text": "Nanti kabari ya kalau mau turun bareng.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 13,
+      "text": "Oke jam dua belas siang ya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 14,
+      "text": "Laporan pemakaian memori nanti malam aku rekap ke dokumen.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 15,
+      "text": "Mantap Put!",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 16,
+      "text": "Siapa yang bertugas mengawasi antrean build malam ini?",
+      "label": "question",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 17,
+      "text": "Dimas yang pegang akses server utama kan.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 18,
+      "text": "Iya biar aku pantau sampai selesai.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 19,
+      "text": "Makasih banyak Mas.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 20,
+      "text": "Selamat istirahat semuanya.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 21,
+      "text": "Ngomong-ngomong bagian penomoran halaman lampiran di dokumen kemarin sempat berantakan sedikit.",
+      "label": "other",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 22,
+      "text": "Oh iya bener tadi kelihatan pas dibuka di laptop, biar Putri rapikan halaman lampirannya sore ini.",
+      "label": "task",
+      "origin": "manual"
+    },
+    {
+      "conversation_id": "dev-chat-06",
+      "segment_idx": 23,
+      "text": "Oke kalau sudah dirapikan langsung kabari lewat grup ini ya.",
+      "label": "other",
+      "origin": "manual"
+    }
+  ],
+  "items": [
+    {
+      "kind": "task",
+      "title": "Uji modul cadangan basis data SQLite",
+      "assignee": null,
+      "due": "2026-12-14",
+      "due_precision": "date",
+      "evidence_segments": [
+        1
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Tes skrip backup otomatis di Linux lokal",
+      "assignee": "Putri",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        2
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Apakah rotasi berkas cadangan sudah diatur tujuh hari?",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        3
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Berkas cadangan disimpan di volume terpisah",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        5
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Retensi penghapusan teks mentah harus membersihkan indeks",
+      "assignee": null,
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        6
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Buat panduan singkat instalasi Docker",
+      "assignee": "Eko",
+      "due": "2026-12-17",
+      "due_precision": "date",
+      "evidence_segments": [
+        8
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rekap laporan pemakaian memori ke dokumen",
+      "assignee": "Putri",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        14
+      ]
+    },
+    {
+      "kind": "question",
+      "title": "Siapa yang mengawasi antrean build malam ini?",
+      "assignee": null,
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        16
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Pantau antrean build sampai selesai",
+      "assignee": "Dimas",
+      "due": null,
+      "due_precision": "none",
+      "evidence_segments": [
+        18
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "Rapikan halaman lampiran",
+      "assignee": "Putri",
+      "due": "2026-12-14",
+      "due_precision": "datetime",
+      "evidence_segments": [
+        22
+      ]
+    }
+  ],
+  "status_updates": [
+    {
+      "type": "done",
+      "target_title": "Uji integrasi keamanan CSRF",
+      "evidence_segments": [
+        7
+      ]
+    }
+  ]
+}
