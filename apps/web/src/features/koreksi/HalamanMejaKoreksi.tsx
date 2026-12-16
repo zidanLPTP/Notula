@@ -474,6 +474,9 @@ export function HalamanMejaKoreksi() {
                     const isAktif = idx === indeksAktif;
                     const isSunting = sedangSuntingId === draf.id;
                     const yakin = draf.confidence >= 0.75 && !draf.needs_check;
+                    const usulanGabung = usulanPending.find(
+                      (u) => u.proposal_type === 'merge' && u.draft_item_id === draf.id,
+                    );
 
                     return (
                       <article
@@ -643,6 +646,39 @@ export function HalamanMejaKoreksi() {
                               <p className="mt-2 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-muted)]">
                                 "{draf.mentions[0].quote}"
                               </p>
+                            ) : null}
+                            {usulanGabung ? (
+                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--info)] bg-[var(--info-soft)] px-3 py-2 text-xs text-[var(--info)]">
+                                <span>
+                                  Mirip dengan{' '}
+                                  <strong className="font-mono-notula">
+                                    {usulanGabung.target_display_code ?? '#NTL'}
+                                  </strong>{' '}
+                                  di Papan. Gabungkan?
+                                </span>
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void terimaProposal.mutateAsync(usulanGabung.id);
+                                    }}
+                                    className="rounded bg-[var(--action)] px-2.5 py-1 font-medium text-[var(--action-contrast)]"
+                                  >
+                                    Tinjau Gabung
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void abaikanProposal.mutateAsync(usulanGabung.id);
+                                    }}
+                                    className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[var(--text)]"
+                                  >
+                                    {TEKS_UI.koreksi.abaikanUsulan}
+                                  </button>
+                                </div>
+                              </div>
                             ) : null}
                           </>
                         )}

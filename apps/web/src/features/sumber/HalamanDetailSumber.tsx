@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ArrowsClockwise, Trash } from '@phosphor-icons/react';
+import { ArrowsClockwise, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import type { PeringatanDuplikatDto } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { ModalAksesibel } from '../../components/ModalAksesibel.js';
+import { ModalBagikan } from '../../components/ModalBagikan.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
 import {
   useDetailSumber,
@@ -60,6 +61,7 @@ export function HalamanDetailSumber() {
   const hapusMentah = useHapusTeksMentah(projectId, sourceId);
 
   const [modalHapusBuka, setModalHapusBuka] = useState(false);
+  const [bagikanBuka, setBagikanBuka] = useState(false);
 
   if (isLoading) {
     return (
@@ -142,6 +144,14 @@ export function HalamanDetailSumber() {
                 {TEKS_UI.ruangProyek.bukaMejaKoreksi}
               </Link>
             ) : null}
+            <button
+              type="button"
+              onClick={() => setBagikanBuka(true)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              <ShareNetwork size={16} />
+              <span>{TEKS_UI.berbagi.tombolBagikan}</span>
+            </button>
             <button
               type="button"
               disabled={!sumber.raw_text || prosesUlang.isPending}
@@ -318,6 +328,13 @@ export function HalamanDetailSumber() {
           </button>
         </div>
       </ModalAksesibel>
+      <ModalBagikan
+        terbuka={bagikanBuka}
+        onTutup={() => setBagikanBuka(false)}
+        targetType="source"
+        targetId={sumber.id}
+        judulTarget={sumber.title}
+      />
     </KerangkaSidebar>
   );
 }

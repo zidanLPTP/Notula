@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
+import { HalamanTamuBerbagi } from '../features/beragi/HalamanTamuBerbagi.js';
 import { HalamanBeranda } from '../features/beranda/HalamanBeranda.js';
+import { HalamanKalenderUniversal } from '../features/kalender/HalamanKalenderUniversal.js';
 import { HalamanMejaKoreksi } from '../features/koreksi/HalamanMejaKoreksi.js';
 import { HalamanBuatProyek } from '../features/onboarding/HalamanBuatProyek.js';
 import { HalamanDaftarItem } from '../features/papan/HalamanDaftarItem.js';
@@ -72,12 +74,21 @@ export function RuteAplikasi() {
         <Route path="/login" element={<HalamanMasuk />} />
         <Route path="/register" element={<HalamanDaftar />} />
         <Route path="/privacy" element={<HalamanPrivasi />} />
+        <Route path="/s/:token" element={<HalamanTamuBerbagi />} />
 
         <Route
           path="/dashboard"
           element={
             <RuteTerlindungi>
               <HalamanBeranda />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/calendar"
+          element={
+            <RuteTerlindungi>
+              <HalamanKalenderUniversal />
             </RuteTerlindungi>
           }
         />

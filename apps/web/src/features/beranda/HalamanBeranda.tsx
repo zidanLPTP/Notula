@@ -1,13 +1,20 @@
-import { useState } from 'react';
-import { Archive, ArrowRight, Plus } from '@phosphor-icons/react';
+import { useCallback, useState } from 'react';
+import { Archive, ArrowRight, MagnifyingGlass, Plus } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { KategoriProyek, MasukanBuatProyek } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { FormProyekRingkas } from '../../components/FormProyekRingkas.js';
+import { GridKalender } from '../../components/GridKalender.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import { MerekNotula } from '../../components/MerekNotula.js';
 import { ModalAksesibel } from '../../components/ModalAksesibel.js';
 import { PenandaProyek } from '../../components/PenandaProyek.js';
+import { SidePeekItem } from '../../components/SidePeekItem.js';
+import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
 import { TombolTema } from '../../components/TombolTema.js';
+import { useDaftarItem } from '../../hooks/useItem.js';
+import { useKalender, usePrefetchProyek } from '../../hooks/useKalenderDanCari.js';
+import { useDaftarOrang } from '../../hooks/useOrang.js';
 import { useArsipkanProyek, useBuatProyek, useDaftarProyek } from '../../hooks/useProyek.js';
 import { useKeluar, useSesi } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
@@ -17,10 +24,26 @@ export function HalamanBeranda() {
   const navigasi = useNavigate();
   const { data: profil } = useSesi();
   const { data: daftarProyek = [], isLoading } = useDaftarProyek(Boolean(profil));
+  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: eventsKalender = [] } = useKalender({});
+  const { data: semuaDraf = [] } = useDaftarItem({ review_state: 'draft' });
+  const prefetchProyek = usePrefetchProyek();
   const buatProyek = useBuatProyek();
   const arsipkanProyek = useArsipkanProyek();
   const keluarMutation = useKeluar();
   const [modalBuka, setModalBuka] = useState(false);
+  const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
+  const [toast, setToast] = useState<DataToast | null>(null);
+
+  const eventTerpilih = eventsKalender.find((e) => e.id === itemTerbukaId);
+  const { data: daftarItemProyekTerpilih = [] } = useDaftarItem({
+    project_id: eventTerpilih?.project_id,
+    review_state: 'confirmed',
+  });
+
+  const tampilkanToast = useCallback((pesan: string, aksiUrungkan?: () => void) => {
+    setToast({ id: Date.now(), pesan, aksiUrungkan, labelAksi: TEKS_UI.koreksi.toastUrungkan });
+  }, []);
 
   const tanganiBuatProyek = async (masukan: MasukanBuatProyek) => {
     const baru = await buatProyek.mutateAsync(masukan);
@@ -53,7 +76,9 @@ export function HalamanBeranda() {
       <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
         <header className="border-b border-[var(--border)]">
           <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
-            <span className="font-display text-xl font-semibold">{TEKS_UI.merek}</span>
+            <span className="font-display text-xl font-semibold">
+              <MerekNotula />
+            </span>
             <div className="flex items-center gap-2">
               <TombolTema />
               <button
@@ -93,9 +118,14 @@ export function HalamanBeranda() {
     );
   }
 
+  const hariIni = new Date().toISOString().slice(0, 10);
+  const eventMendesak = eventsKalender.filter(
+    (ev) => ev.due_at.slice(0, 10) <= hariIni && ev.work_state !== 'done',
+  );
+
   return (
     <KerangkaSidebar daftarProyek={daftarProyek} onBuatProyek={() => setModalBuka(true)}>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div>
             <h1 className="text-2xl font-semibold text-[var(--text)]">
@@ -104,62 +134,183 @@ export function HalamanBeranda() {
             <p className="mt-1 text-sm text-[var(--text-muted)]">{TEKS_UI.beranda.subSapaan}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setModalBuka(true)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
-          >
-            <Plus size={16} />
-            <span>{TEKS_UI.beranda.menuProyekBaru.replace('+ ', '')}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
+              }
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+            >
+              <MagnifyingGlass size={15} />
+              <span>Cari cepat</span>
+              <kbd className="font-mono-notula rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px]">
+                Ctrl K
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalBuka(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+            >
+              <Plus size={16} />
+              <span>{TEKS_UI.beranda.menuProyekBaru.replace('+ ', '')}</span>
+            </button>
+          </div>
         </div>
 
-        <section className="mt-6">
+        {/* Grid Card Proyek (prefetch saat hover) */}
+        <section>
           <h2 className="text-sm font-medium text-[var(--text-muted)]">
             {TEKS_UI.beranda.daftarProyekJudul}
           </h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {daftarProyek.map((proyek) => (
-              <article
-                key={proyek.id}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <PenandaProyek warna={proyek.color} tampilkanLabel />
-                    <span className="text-xs text-[var(--text-muted)]">
-                      {TEKS_UI.kategoriLabel[proyek.category as KategoriProyek] ?? proyek.category}
-                    </span>
+            {daftarProyek.map((proyek) => {
+              const jumlahDrafProyek = semuaDraf.filter((d) => d.project_id === proyek.id).length;
+              return (
+                <article
+                  key={proyek.id}
+                  onMouseEnter={() => prefetchProyek(proyek.id)}
+                  onFocus={() => prefetchProyek(proyek.id)}
+                  className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <PenandaProyek warna={proyek.color} tampilkanLabel />
+                      <span className="text-xs text-[var(--text-muted)]">
+                        {TEKS_UI.kategoriLabel[proyek.category as KategoriProyek] ??
+                          proyek.category}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
+                      {proyek.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
+                      {proyek.focus_summary}
+                    </p>
+                    {jumlahDrafProyek > 0 ? (
+                      <Link
+                        to={`/projects/${proyek.id}/review`}
+                        className="mt-3 inline-block rounded-md bg-[var(--warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--warning)]"
+                      >
+                        {jumlahDrafProyek} draf menunggu
+                      </Link>
+                    ) : null}
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-[var(--text)]">{proyek.name}</h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
-                    {proyek.focus_summary}
-                  </p>
-                </div>
 
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
-                  <Link
-                    to={`/projects/${proyek.id}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text)] hover:underline"
-                  >
-                    <span>{TEKS_UI.beranda.bukaProyek}</span>
-                    <ArrowRight size={14} />
-                  </Link>
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+                    <Link
+                      to={`/projects/${proyek.id}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text)] hover:underline"
+                    >
+                      <span>{TEKS_UI.beranda.bukaProyek}</span>
+                      <ArrowRight size={14} />
+                    </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => void arsipkanProyek.mutateAsync(proyek.id)}
-                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
-                  >
-                    <Archive size={14} />
-                    <span>{TEKS_UI.beranda.arsipkan}</span>
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <button
+                      type="button"
+                      onClick={() => void arsipkanProyek.mutateAsync(proyek.id)}
+                      className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
+                    >
+                      <Archive size={14} />
+                      <span>{TEKS_UI.beranda.arsipkan}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
+
+        {/* Perlu Perhatian (Actionable Only) */}
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
+              {TEKS_UI.perhatian.judul} - {TEKS_UI.perhatian.menungguKoreksi}
+            </h2>
+            {semuaDraf.length === 0 ? (
+              <p className="mt-3 text-xs text-[var(--text-muted)]">{TEKS_UI.perhatian.semuaAman}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-[var(--border)] text-xs">
+                {semuaDraf.slice(0, 5).map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-2 py-2">
+                    <span className="truncate font-medium text-[var(--text)]">
+                      <strong className="font-mono-notula mr-2 text-[var(--text-muted)]">
+                        {d.display_code}
+                      </strong>
+                      {d.title}
+                    </span>
+                    <Link
+                      to={`/projects/${d.project_id}/review`}
+                      className="shrink-0 font-medium text-[var(--info)] hover:underline"
+                    >
+                      Periksa
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
+              {TEKS_UI.perhatian.tenggatTerdekat}
+            </h2>
+            {eventMendesak.length === 0 ? (
+              <p className="mt-3 text-xs text-[var(--text-muted)]">{TEKS_UI.perhatian.semuaAman}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-[var(--border)] text-xs">
+                {eventMendesak.slice(0, 5).map((ev) => (
+                  <li key={ev.id} className="flex items-center justify-between gap-2 py-2">
+                    <button
+                      type="button"
+                      onClick={() => setItemTerbukaId(ev.id)}
+                      className="truncate text-left font-medium text-[var(--text)] hover:underline"
+                    >
+                      <strong className="font-mono-notula mr-2 text-[var(--text-muted)]">
+                        {ev.display_code}
+                      </strong>
+                      {ev.title}
+                    </button>
+                    <span className="font-mono-notula shrink-0 text-[var(--danger)]">
+                      {ev.due_at.slice(0, 10)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Ringkasan Kalender Universal */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
+              {TEKS_UI.kalender.judulUniversal}
+            </h2>
+            <Link to="/calendar" className="text-xs font-medium text-[var(--info)] hover:underline">
+              Buka kalender penuh
+            </Link>
+          </div>
+          <GridKalender
+            events={eventsKalender}
+            modeAwal="minggu"
+            onKlikEvent={(id) => setItemTerbukaId(id)}
+          />
+        </section>
       </div>
+
+      {eventTerpilih ? (
+        <SidePeekItem
+          itemId={itemTerbukaId}
+          projectId={eventTerpilih.project_id}
+          daftarItemProyek={daftarItemProyekTerpilih}
+          daftarOrang={daftarOrang}
+          onTutup={() => setItemTerbukaId(null)}
+          onNotifikasi={tampilkanToast}
+        />
+      ) : null}
+      <ToastUndo toast={toast} onTutup={() => setToast(null)} />
 
       <ModalAksesibel
         terbuka={modalBuka}

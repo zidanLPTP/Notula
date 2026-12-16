@@ -1,5 +1,6 @@
 import { FileText, CheckSquare, CalendarBlank, ArrowRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
+import chatHeroSvg from '../../aset/chat-hero.svg';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { TEKS_UI } from '../../strings/id.js';
@@ -53,6 +54,10 @@ export function HalamanUtama() {
               {TEKS_UI.publik.heroJudulSebelum}
               <em className="italic">{TEKS_UI.publik.heroJudulAksen}</em>
               {TEKS_UI.publik.heroJudulSesudah}
+              <em className="font-display italic">
+                {TEKS_UI.publik.heroJudulMerek}
+                <span className="text-[var(--brand-dot)]">.</span>
+              </em>
             </h1>
             <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--text-muted)]">
               {TEKS_UI.publik.heroSubjudul}
@@ -75,46 +80,11 @@ export function HalamanUtama() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-              <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3 text-xs text-[var(--text-muted)]">
-                <FileText size={16} />
-                <span className="font-mono-notula">{TEKS_UI.publik.contohSumber}</span>
-              </div>
-
-              <div className="mt-4 space-y-3 text-sm leading-relaxed">
-                <div className="flex gap-3">
-                  <span className="font-mono-notula text-xs text-[var(--text-muted)]">
-                    {TEKS_UI.publik.barisContoh1Nomor}
-                  </span>
-                  <p className="text-[var(--text)]">{TEKS_UI.publik.barisContoh1Teks}</p>
-                </div>
-                <div className="flex gap-3">
-                  <span className="font-mono-notula text-xs text-[var(--text-muted)]">
-                    {TEKS_UI.publik.barisContoh2Nomor}
-                  </span>
-                  <p className="rounded bg-[var(--highlight)] px-1.5 py-0.5 text-[var(--highlight-ink)]">
-                    {TEKS_UI.publik.barisContoh2Teks}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-4">
-                <div>
-                  <p className="font-mono-notula text-xs text-[var(--text-muted)]">
-                    {TEKS_UI.publik.labelTindakLanjut} · {TEKS_UI.publik.refTindakLanjut}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[var(--text)]">
-                    {TEKS_UI.publik.judulContohKartu}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    {TEKS_UI.publik.tenggatContohKartu}
-                  </p>
-                </div>
-                <span className="rounded border border-[var(--success)] bg-[var(--success-soft)] px-2.5 py-1 font-mono-notula text-xs font-medium text-[var(--success)]">
-                  {TEKS_UI.publik.stempelDiterima}
-                </span>
-              </div>
-            </div>
+            <img
+              src={chatHeroSvg}
+              alt="Pratinjau percakapan tim yang diubah menjadi tindak lanjut di Notula"
+              className="w-full"
+            />
           </div>
         </section>
 
@@ -162,7 +132,7 @@ export function HalamanUtama() {
       <footer className="border-t border-[var(--border)] bg-[var(--bg)] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-sm text-[var(--text-muted)] sm:px-6">
           <span className="font-display text-lg font-medium text-[var(--text)]">
-            {TEKS_UI.merek}
+            <MerekNotula />
           </span>
           <div className="flex items-center gap-5">
             <Link to="/privacy" className="hover:text-[var(--text)]">

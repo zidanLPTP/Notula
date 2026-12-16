@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeSlash, ArrowRight, UploadSimple, Checks, Kanban } from '@phosphor-icons/react';
+import {
+  ArrowLeft,
+  Eye,
+  EyeSlash,
+  ArrowRight,
+  UploadSimple,
+  Checks,
+  Kanban,
+} from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaDaftar, type MasukanDaftar } from '@notula/shared';
@@ -44,9 +52,16 @@ export function HalamanDaftar() {
     <div className="grid min-h-screen bg-[var(--bg)] text-[var(--text)] lg:grid-cols-2">
       {/* Panel kiri formulir daftar */}
       <main className="flex flex-col justify-between p-6 sm:p-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link to="/" className="font-display text-xl font-semibold text-[var(--text)] lg:hidden">
             <MerekNotula />
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+          >
+            <ArrowLeft size={14} />
+            <span>{TEKS_UI.privasi.kembali}</span>
           </Link>
           <div className="ml-auto">
             <TombolTema />

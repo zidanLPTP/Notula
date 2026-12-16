@@ -1,8 +1,10 @@
-import { ArrowRight, FileAudio, FileText, Plus } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { ArrowRight, FileAudio, FileText, Plus, ShareNetwork } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { KategoriProyek } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import { ModalBagikan } from '../../components/ModalBagikan.js';
 import { PenandaProyek } from '../../components/PenandaProyek.js';
 import { useArsipkanProyek, useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
 import { useDaftarSumber } from '../../hooks/useSumber.js';
@@ -15,6 +17,7 @@ export function HalamanRuangProyek() {
   const { data: proyek, isLoading, isError } = useDetailProyek(id);
   const { data: daftarSumber = [], isLoading: memuatSumber } = useDaftarSumber(id);
   const arsipkanProyek = useArsipkanProyek();
+  const [bagikanBuka, setBagikanBuka] = useState(false);
 
   if (isLoading) {
     return (
@@ -59,6 +62,14 @@ export function HalamanRuangProyek() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBagikanBuka(true)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              <ShareNetwork size={16} />
+              <span>{TEKS_UI.berbagi.tombolBagikan}</span>
+            </button>
             <Link
               to={`/projects/${proyek.id}/sources/new`}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
@@ -169,6 +180,13 @@ export function HalamanRuangProyek() {
           )}
         </section>
       </div>
+      <ModalBagikan
+        terbuka={bagikanBuka}
+        onTutup={() => setBagikanBuka(false)}
+        targetType="project"
+        targetId={proyek.id}
+        judulTarget={proyek.name}
+      />
     </KerangkaSidebar>
   );
 }

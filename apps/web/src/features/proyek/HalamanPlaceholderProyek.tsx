@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import { CalendarBlank } from '@phosphor-icons/react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { GridKalender } from '../../components/GridKalender.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
+import { SidePeekItem } from '../../components/SidePeekItem.js';
+import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
 import { useDaftarItem } from '../../hooks/useItem.js';
+import { useKalender } from '../../hooks/useKalenderDanCari.js';
+import { useDaftarOrang } from '../../hooks/useOrang.js';
 import {
   useArsipkanProyek,
   useDaftarProyek,
@@ -15,67 +19,71 @@ export function HalamanKalenderProyekPlaceholder() {
   const { id: projectId } = useParams();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
+  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: events = [], isLoading } = useKalender({ project_id: projectId });
   const { data: daftarItem = [] } = useDaftarItem({
     project_id: projectId,
     review_state: 'confirmed',
   });
+  const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
+  const [toast, setToast] = useState<DataToast | null>(null);
 
-  const itemBertenggat = daftarItem.filter((i) => Boolean(i.due_at));
+  const tampilkanToast = useCallback((pesan: string, aksiUrungkan?: () => void) => {
+    setToast({ id: Date.now(), pesan, aksiUrungkan, labelAksi: TEKS_UI.koreksi.toastUrungkan });
+  }, []);
 
   return (
     <KerangkaSidebar daftarProyek={daftarProyek} proyekAktif={proyek}>
-      <div className="mx-auto max-w-4xl space-y-6">
-        <header className="border-b border-[var(--border)] pb-4">
-          <h1 className="text-2xl font-semibold text-[var(--text)]">
-            {TEKS_UI.ruangProyek.kalenderSegeraJudul}
-          </h1>
-          <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-            {TEKS_UI.ruangProyek.kalenderSegeraIsi}
-          </p>
-          <div className="mt-3 flex gap-2 text-xs font-medium">
-            <Link
-              to={`/projects/${projectId}/board`}
-              className="rounded-md bg-[var(--surface-2)] px-3 py-1.5 text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              {TEKS_UI.ruangProyek.menuPapanTugas}
-            </Link>
-            <Link
-              to={`/projects/${projectId}/list`}
-              className="rounded-md bg-[var(--surface-2)] px-3 py-1.5 text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              {TEKS_UI.ruangProyek.menuDaftar}
-            </Link>
+      <div className="mx-auto max-w-7xl space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-[var(--text)]">
+              {TEKS_UI.kalender.judulProyek}
+            </h1>
+            <div className="mt-2 flex flex-wrap gap-2 text-xs font-medium">
+              <Link
+                to={`/projects/${projectId}/board`}
+                className="rounded-md px-2.5 py-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+              >
+                {TEKS_UI.ruangProyek.menuPapanTugas}
+              </Link>
+              <Link
+                to={`/projects/${projectId}/list`}
+                className="rounded-md px-2.5 py-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+              >
+                {TEKS_UI.ruangProyek.menuDaftar}
+              </Link>
+              <span className="rounded-md bg-[var(--surface-active)] px-2.5 py-1 text-[var(--text)]">
+                {TEKS_UI.ruangProyek.menuKalender}
+              </span>
+              <Link
+                to={`/projects/${projectId}/review`}
+                className="rounded-md px-2.5 py-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+              >
+                {TEKS_UI.ruangProyek.menuMejaKoreksi}
+              </Link>
+            </div>
           </div>
         </header>
 
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-            <CalendarBlank size={18} />
-            <span>Agenda bertenggat dalam proyek ini ({itemBertenggat.length})</span>
-          </div>
-          {itemBertenggat.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--text-muted)]">
-              Belum ada item terkonfirmasi yang memiliki tanggal tenggat.
-            </p>
-          ) : (
-            <ul className="mt-3 divide-y divide-[var(--border)] text-sm">
-              {itemBertenggat.map((i) => (
-                <li key={i.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <span>
-                    <strong className="font-mono-notula mr-2 text-xs text-[var(--text-muted)]">
-                      {i.display_code}
-                    </strong>
-                    {i.title}
-                  </span>
-                  <span className="font-mono-notula text-xs text-[var(--text-muted)]">
-                    {i.due_at?.slice(0, 10)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {isLoading ? (
+          <div className="h-96 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]" />
+        ) : (
+          <GridKalender events={events} onKlikEvent={(id) => setItemTerbukaId(id)} />
+        )}
       </div>
+
+      {projectId ? (
+        <SidePeekItem
+          itemId={itemTerbukaId}
+          projectId={projectId}
+          daftarItemProyek={daftarItem}
+          daftarOrang={daftarOrang}
+          onTutup={() => setItemTerbukaId(null)}
+          onNotifikasi={tampilkanToast}
+        />
+      ) : null}
+      <ToastUndo toast={toast} onTutup={() => setToast(null)} />
     </KerangkaSidebar>
   );
 }

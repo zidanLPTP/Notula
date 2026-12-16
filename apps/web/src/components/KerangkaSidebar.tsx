@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   CalendarBlank,
   CheckSquareOffset,
@@ -7,7 +7,9 @@ import {
   House,
   Kanban,
   ListBullets,
+  MagnifyingGlass,
   PlusCircle,
+  ShareNetwork,
   SignOut,
   Sliders,
   Users,
@@ -18,6 +20,8 @@ import { useDaftarItem } from '../hooks/useItem.js';
 import { useKeluar } from '../hooks/useSesi.js';
 import { TEKS_UI } from '../strings/id.js';
 import { MerekNotula } from './MerekNotula.js';
+import { ModalBagikan } from './ModalBagikan.js';
+import { PaletPerintah } from './PaletPerintah.js';
 import { PenandaProyek } from './PenandaProyek.js';
 import { TombolTema } from './TombolTema.js';
 
@@ -35,11 +39,24 @@ export function KerangkaSidebar({
   const lokasi = useLocation();
   const navigasi = useNavigate();
   const keluarMutation = useKeluar();
+  const [paletBuka, setPaletBuka] = useState(false);
+  const [bagikanBuka, setBagikanBuka] = useState(false);
   const { data: drafProyek = [] } = useDaftarItem({
     project_id: proyekAktif?.id,
     review_state: 'draft',
   });
   const jumlahDraf = proyekAktif ? drafProyek.length : 0;
+
+  useEffect(() => {
+    const tanganiShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletBuka((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', tanganiShortcut);
+    return () => window.removeEventListener('keydown', tanganiShortcut);
+  }, []);
 
   const tanganiKeluar = async () => {
     await keluarMutation.mutateAsync();
@@ -57,6 +74,20 @@ export function KerangkaSidebar({
             <TombolTema />
           </div>
 
+          <button
+            type="button"
+            onClick={() => setPaletBuka(true)}
+            className="mb-3 flex min-h-[34px] w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+          >
+            <span className="flex items-center gap-1.5">
+              <MagnifyingGlass size={14} />
+              <span>Cari cepat</span>
+            </span>
+            <kbd className="font-mono-notula rounded border border-[var(--border)] px-1 text-[10px]">
+              Ctrl K
+            </kbd>
+          </button>
+
           {proyekAktif ? (
             <div className="space-y-2 border-t border-[var(--border)] pt-3">
               <Link
@@ -67,11 +98,22 @@ export function KerangkaSidebar({
               </Link>
 
               <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
-                <div className="flex items-center gap-2">
-                  <PenandaProyek warna={proyekAktif.color} />
-                  <span className="truncate text-sm font-semibold text-[var(--text)]">
-                    {proyekAktif.name}
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <PenandaProyek warna={proyekAktif.color} />
+                    <span className="truncate text-sm font-semibold text-[var(--text)]">
+                      {proyekAktif.name}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBagikanBuka(true)}
+                    aria-label={TEKS_UI.berbagi.tombolBagikan}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11px] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <ShareNetwork size={12} />
+                    <span>{TEKS_UI.berbagi.tombolBagikan}</span>
+                  </button>
                 </div>
                 {daftarProyek.length > 1 ? (
                   <label className="mt-2 block">
@@ -191,6 +233,17 @@ export function KerangkaSidebar({
                 <House size={17} />
                 <span>{TEKS_UI.beranda.menuBeranda}</span>
               </Link>
+              <Link
+                to="/calendar"
+                className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                  lokasi.pathname === '/calendar'
+                    ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                }`}
+              >
+                <CalendarBlank size={17} />
+                <span>{TEKS_UI.kalender.judulUniversal}</span>
+              </Link>
 
               <div className="pt-3">
                 <div className="flex items-center justify-between px-3 pb-1">
@@ -262,6 +315,23 @@ export function KerangkaSidebar({
       </aside>
 
       <main className="flex-1 p-5 sm:p-8">{children}</main>
+
+      <PaletPerintah
+        terbuka={paletBuka}
+        onTutup={() => setPaletBuka(false)}
+        daftarProyek={daftarProyek}
+        onBuatProyek={onBuatProyek}
+      />
+
+      {proyekAktif ? (
+        <ModalBagikan
+          terbuka={bagikanBuka}
+          onTutup={() => setBagikanBuka(false)}
+          targetType="project"
+          targetId={proyekAktif.id}
+          judulTarget={proyekAktif.name}
+        />
+      ) : null}
     </div>
   );
 }

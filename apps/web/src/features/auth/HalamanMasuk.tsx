@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeSlash, FileText } from '@phosphor-icons/react';
+import { ArrowLeft, Eye, EyeSlash } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaMasuk, type MasukanMasuk } from '@notula/shared';
+import chatHeroSvg from '../../aset/chat-hero.svg';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { TombolTema } from '../../components/TombolTema.js';
 import { useMasuk } from '../../hooks/useSesi.js';
@@ -56,39 +57,11 @@ export function HalamanMasuk() {
             {TEKS_UI.auth.kutipanMasuk}
           </p>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--text)]">
-            <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3 text-xs text-[var(--text-muted)]">
-              <FileText size={15} />
-              <span className="font-mono-notula">{TEKS_UI.publik.contohSumber}</span>
-            </div>
-            <div className="mt-3 space-y-2 text-xs leading-relaxed">
-              <div className="flex gap-2.5">
-                <span className="font-mono-notula text-[var(--text-muted)]">
-                  {TEKS_UI.publik.barisContoh1Nomor}
-                </span>
-                <span>{TEKS_UI.publik.barisContoh1Teks}</span>
-              </div>
-              <div className="flex gap-2.5">
-                <span className="font-mono-notula text-[var(--text-muted)]">
-                  {TEKS_UI.publik.barisContoh2Nomor}
-                </span>
-                <span className="rounded bg-[var(--highlight)] px-1 text-[var(--highlight-ink)]">
-                  {TEKS_UI.publik.barisContoh2Teks}
-                </span>
-              </div>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-              <div>
-                <p className="font-mono-notula text-[11px] text-[var(--text-muted)]">
-                  {TEKS_UI.publik.labelTindakLanjut} · {TEKS_UI.publik.refTindakLanjut}
-                </p>
-                <p className="mt-0.5 text-xs font-semibold">{TEKS_UI.publik.judulContohKartu}</p>
-              </div>
-              <span className="rounded border border-[var(--success)] bg-[var(--success-soft)] px-2 py-0.5 font-mono-notula text-[11px] text-[var(--success)]">
-                {TEKS_UI.publik.stempelDiterima}
-              </span>
-            </div>
-          </div>
+          <img
+            src={chatHeroSvg}
+            alt="Pratinjau percakapan tim yang diubah menjadi tindak lanjut di Notula"
+            className="w-full"
+          />
         </div>
 
         <span className="text-xs text-[var(--auth-contrast-ink)]/70">
@@ -98,9 +71,16 @@ export function HalamanMasuk() {
 
       {/* Panel kanan formulir */}
       <main className="flex flex-col justify-between p-6 sm:p-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link to="/" className="font-display text-xl font-semibold text-[var(--text)] lg:hidden">
             <MerekNotula />
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+          >
+            <ArrowLeft size={14} />
+            <span>{TEKS_UI.privasi.kembali}</span>
           </Link>
           <div className="ml-auto">
             <TombolTema />
