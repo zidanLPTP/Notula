@@ -235,6 +235,9 @@ export const TEKS_UI = {
     modePerangkatKet: 'Rekaman diolah langsung di peramban dan disimpan sementara untuk mempercepat pemuatan berikutnya.',
     modeEksternal: 'Layanan transkripsi eksternal',
     modeEksternalKet: 'Mengirim rekaman lewat server dengan pemisah pembicara bila tersedia di pengaturan.',
+    labelPilihanMesin: 'Mode pemrosesan catatan',
+    opsiMesinLanjutan: 'Pemeriksaan lanjutan (layanan aktif)',
+    opsiMesinLokal: 'Mesin bawaan (di perangkat)',
     batalkanTranskripsi: 'Batalkan',
     petunjukCatatanPribadi:
       'Aktifkan jika rekaman ini hanya suaramu sendiri sehingga kata "aku/saya" merujuk ke akunmu.',
@@ -629,6 +632,8 @@ export const TEKS_UI = {
     placeholderKunciBaru: 'Masukkan kunci baru untuk mengganti atau menyimpan...',
     kunciSudahTersimpan: 'Kunci akses sudah tersimpan dengan aman.',
     labelAnggaran: 'Batas anggaran bulanan (USD)',
+    ketAnggaranGratis: 'Isi 0 jika memakai layanan gratis tanpa batas biaya bulanan.',
+    tanpaBatasBiaya: 'Tanpa batas biaya',
     labelSensorPii: 'Samarkan nomor telepon dan alamat email sebelum mengirim cuplikan singkat',
     tombolSimpan: 'Simpan pengaturan',
     tersimpan: 'Pengaturan pemeriksaan lanjutan berhasil diperbarui.',
@@ -646,6 +651,7 @@ export const TEKS_UI = {
     tombolBersihkanCacheSuara: 'Bersihkan cache suara perangkat',
     cacheSuaraTerhapus: 'Cache suara perangkat berhasil dibersihkan.',
     lencanaLanjutan: 'Pemeriksaan lanjutan',
+    lencanaBawaan: 'Mesin bawaan',
     lencanaCadanganLokal: 'Mode hemat (cadangan lokal)',
     alasanKuota:
       'Batas pemakaian bulanan sudah tercapai, jadi catatan diperiksa otomatis dengan mode bawaan.',

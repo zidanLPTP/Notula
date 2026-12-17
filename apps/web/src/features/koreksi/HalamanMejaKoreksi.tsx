@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Keyboard, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import { Check, PencilSimple, X } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type ProposalItemDto } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
@@ -9,13 +9,11 @@ import {
   useSeleksiSatuSegmen,
   type KandidatKutipanSegmen,
 } from '../../components/ModalItemDariSegmen.js';
-import { ModalPintasan } from '../../components/ModalPintasan.js';
 import { ModalTinjauGabung } from '../../components/ModalTinjauGabung.js';
 import { SkeletonMejaKoreksi } from '../../components/SkeletonLayar.js';
 import { ToastUndo, type DataToast } from '../../components/ToastUndo.js';
 import {
   useAksiMassalItem,
-  useBuatItemManual,
   useDaftarItem,
   useSuntingItem,
 } from '../../hooks/useItem.js';
@@ -56,12 +54,6 @@ export function HalamanMejaKoreksi() {
   const [drafPj, setDrafPj] = useState('');
   const [drafTenggat, setDrafTenggat] = useState('');
 
-  const [tampilFormManual, setTampilFormManual] = useState(false);
-  const [manualJudul, setManualJudul] = useState('');
-  const [manualJenis, setManualJenis] = useState<ItemKind>('note');
-  const [manualKutipan, setManualKutipan] = useState('');
-
-  const [tampilPintasan, setTampilPintasan] = useState(false);
   const [toast, setToast] = useState<DataToast | null>(null);
 
   const tampilkanToast = useCallback(
@@ -81,7 +73,6 @@ export function HalamanMejaKoreksi() {
     onGalatRollback: (msg) => tampilkanToast(msg, { jenis: 'galat' }),
   });
   const aksiMassal = useAksiMassalItem();
-  const buatManual = useBuatItemManual();
   const terimaProposal = useTerimaProposal();
   const abaikanProposal = useAbaikanProposal();
   const [gabungAktif, setGabungAktif] = useState<{
@@ -157,45 +148,6 @@ export function HalamanMejaKoreksi() {
     [suntingItem, tampilkanToast],
   );
 
-  // Pintasan papan tombol Meja Koreksi (J/K/A/R/E/?)
-  useEffect(() => {
-    const tanganiKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-        return;
-      }
-
-      if (e.key === '?') {
-        e.preventDefault();
-        setTampilPintasan((v) => !v);
-        return;
-      }
-
-      if (daftarDraf.length === 0) return;
-
-      if (e.key.toLowerCase() === 'j') {
-        e.preventDefault();
-        setIndeksAktif((i) => Math.min(daftarDraf.length - 1, i + 1));
-      } else if (e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIndeksAktif((i) => Math.max(0, i - 1));
-      } else if (e.key.toLowerCase() === 'a' && itemAktif) {
-        e.preventDefault();
-        void tanganiTerima(itemAktif);
-      } else if (e.key.toLowerCase() === 'r' && itemAktif) {
-        e.preventDefault();
-        void tanganiTolak(itemAktif);
-      } else if (e.key.toLowerCase() === 'e' && itemAktif) {
-        e.preventDefault();
-        mulaiSunting(itemAktif);
-      }
-    };
-
-    window.addEventListener('keydown', tanganiKey);
-    return () => window.removeEventListener('keydown', tanganiKey);
-  }, [daftarDraf.length, itemAktif, mulaiSunting, tanganiTerima, tanganiTolak]);
-
   const tanganiSimpanSunting = async (e: React.FormEvent, item: ItemDto) => {
     e.preventDefault();
     await suntingItem.mutateAsync({
@@ -208,23 +160,6 @@ export function HalamanMejaKoreksi() {
       },
     });
     setSedangSuntingId(null);
-  };
-
-  const tanganiSimpanManual = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!projectId || manualJudul.trim().length < 2) return;
-    await buatManual.mutateAsync({
-      project_id: projectId,
-      kind: manualJenis,
-      title: manualJudul.trim(),
-      source_id: sumberAktifId,
-      quote: manualKutipan.trim() || undefined,
-      review_state: 'confirmed',
-    });
-    setManualJudul('');
-    setManualKutipan('');
-    setTampilFormManual(false);
-    tampilkanToast(TEKS_UI.koreksi.toastDiterima);
   };
 
   const jumlahYakin = daftarDraf.filter((d) => d.confidence >= 0.75 && !d.needs_check).length;
@@ -250,6 +185,10 @@ export function HalamanMejaKoreksi() {
               {jalurHasilSumber === 'lanjutan' ? (
                 <span className="rounded-full bg-[var(--surface-active)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)]">
                   {TEKS_UI.pemeriksaan.lencanaLanjutan}
+                </span>
+              ) : jalurHasilSumber === 'bawaan' ? (
+                <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+                  {TEKS_UI.pemeriksaan.lencanaBawaan}
                 </span>
               ) : jalurHasilSumber === 'fallback_lokal' ? (
                 <span
@@ -288,15 +227,6 @@ export function HalamanMejaKoreksi() {
               </select>
             ) : null}
 
-            <button
-              type="button"
-              onClick={() => setTampilFormManual((v) => !v)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              <Plus size={16} />
-              <span>{TEKS_UI.koreksi.tambahCatatanManual.replace('+ ', '')}</span>
-            </button>
-
             {jumlahYakin > 0 && projectId ? (
               <button
                 type="button"
@@ -316,87 +246,8 @@ export function HalamanMejaKoreksi() {
                 </span>
               </button>
             ) : null}
-
-            <button
-              type="button"
-              onClick={() => setTampilPintasan(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
-            >
-              <Keyboard size={16} />
-              <span>{TEKS_UI.koreksi.tombolPintasan}</span>
-            </button>
           </div>
         </header>
-
-        {tampilFormManual ? (
-          <form
-            onSubmit={tanganiSimpanManual}
-            className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-12"
-          >
-            <div className="sm:col-span-5">
-              <label
-                htmlFor="manual-judul"
-                className="block text-xs font-medium text-[var(--text-muted)]"
-              >
-                {TEKS_UI.koreksi.judulCatatanManual}
-              </label>
-              <input
-                id="manual-judul"
-                type="text"
-                required
-                value={manualJudul}
-                onChange={(e) => setManualJudul(e.target.value)}
-                placeholder="Contoh: Catatan: ruangan dipindah ke Lab 2"
-                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="manual-jenis"
-                className="block text-xs font-medium text-[var(--text-muted)]"
-              >
-                {TEKS_UI.sidePeek.labelJenis}
-              </label>
-              <select
-                id="manual-jenis"
-                value={manualJenis}
-                onChange={(e) => setManualJenis(e.target.value as ItemKind)}
-                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-2 text-sm text-[var(--text)]"
-              >
-                {JENIS_ITEM.map((j) => (
-                  <option key={j} value={j}>
-                    {TEKS_UI.papan.jenisItem[j]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-3">
-              <label
-                htmlFor="manual-kutipan"
-                className="block text-xs font-medium text-[var(--text-muted)]"
-              >
-                Kutipan sumber (opsional)
-              </label>
-              <input
-                id="manual-kutipan"
-                type="text"
-                value={manualKutipan}
-                onChange={(e) => setManualKutipan(e.target.value)}
-                placeholder="Salin kalimat bukti singkat..."
-                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
-              />
-            </div>
-            <div className="flex items-end sm:col-span-2">
-              <button
-                type="submit"
-                disabled={buatManual.isPending}
-                className="min-h-[38px] w-full rounded-lg bg-[var(--action)] px-3 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
-              >
-                {TEKS_UI.koreksi.simpanManual}
-              </button>
-            </div>
-          </form>
-        ) : null}
 
         {memuatDraf ? (
           <SkeletonMejaKoreksi />
@@ -785,7 +636,6 @@ export function HalamanMejaKoreksi() {
         onSukses={(pesan) => tampilkanToast(pesan)}
       />
 
-      <ModalPintasan terbuka={tampilPintasan} onTutup={() => setTampilPintasan(false)} />
       <ToastUndo toast={toast} onTutup={() => setToast(null)} />
     </KerangkaSidebar>
   );

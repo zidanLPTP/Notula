@@ -84,7 +84,7 @@ export class BudgetLlmRepository {
       monthly_budget_usd: anggaran,
       cache_hits: cacheHits,
       cache_hit_ratio: totalPermintaan > 0 ? Number((cacheHits / totalPermintaan).toFixed(4)) : 0,
-      budget_reached: costEst >= anggaran,
+      budget_reached: anggaran > 0 && costEst >= anggaran,
     };
   }
 

@@ -110,12 +110,6 @@ export function HalamanPapanTugas() {
               >
                 {TEKS_UI.ruangProyek.menuKalender}
               </Link>
-              <Link
-                to={`/projects/${projectId}/review`}
-                className="rounded-md px-2.5 py-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
-              >
-                {TEKS_UI.ruangProyek.menuMejaKoreksi}
-              </Link>
             </div>
           </div>
 

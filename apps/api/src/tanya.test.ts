@@ -203,7 +203,7 @@ describe('Tanya Proyek Berbasis PostgreSQL tsvector & Sitasi', () => {
     const [, initLlm] = fetchLlmMock.mock.calls[0]!;
     expect(String(initLlm?.body)).not.toContain('081234567890');
 
-    // 5. Fallback otomatis saat kuota habis (monthly_budget_usd: 0).
+    // 5. Fallback otomatis saat kuota habis (batas positif kecil < pemakaian).
     await agenA
       .put('/api/v1/settings/processing')
       .set('X-CSRF-Token', csrfA)
@@ -211,7 +211,7 @@ describe('Tanya Proyek Berbasis PostgreSQL tsvector & Sitasi', () => {
         mode: 'cloud',
         base_url: 'https://llm.contoh.example/v1',
         model: 'gpt-4o-mini',
-        monthly_budget_usd: 0,
+        monthly_budget_usd: 0.00001,
         redact_pii: true,
       })
       .expect(200);
