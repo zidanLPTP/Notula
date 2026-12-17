@@ -33,8 +33,8 @@ interface KalenderLokal {
 const RE_HARI_DALAM_MINGGU =
   /\b(hari\s+)?(senin|selasa|rabu|kamis|jum'at|jumat|sabtu|minggu|ahad)(?:\s+(?:(?:minggu|pekan)\s+)?(ini|depan|besok|lalu))?\b/i;
 
-const RE_KONTEKS_DOKUMEN_SEBELUM_ANGKA =
-  /\b(?:bab|halaman|hal\.?|pasal|no\.?|nomor|poin|rangkap|tahap|revisi|bagian|versi|sesi)\s*$/i;
+const RE_PENANDA_TANGGAL_TEGAS_SEBELUM =
+  /\b(?:tgl\.?|tanggal|deadline|jatuh\s+tempo|paling\s+(?:lambat|telat)|batas(?:\s+waktu)?|maksimal)\s*$/i;
 
 const RE_PENANDA_MASA_LALU =
   /\b(?:kemarin|tadi\s+(?:pagi|siang|sore|malam|malem)|semalam|(?:minggu|pekan|bulan)\s+lalu)\b/i;
@@ -320,14 +320,15 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
   };
 
   // 1. Tanggal mutlak numerik penuh: 20-12-2026 atau 20/12/2026 atau 20/12
-  // Abaikan rentang dokumen seperti "Bab 1-3", "hal. 4-6", "pasal 1-2".
+  // Untuk pola X-Y bertanda hubung tanpa tahun, hanya terima bila didahului penanda tanggal tegas (tgl, tanggal, deadline, dll.)
+  // agar rentang angka seperti "Bab 1-3", "lomba 1-4", "RT 02-03" tidak pernah terbaca sebagai tanggal.
   const reNumerik = /\b(\d{1,2})([/-])(\d{1,2})(?:[/-](\d{2,4}))?\b/g;
   for (const mNumerik of teksAsli.matchAll(reNumerik)) {
     if (mNumerik.index === undefined) continue;
     const pemisah = mNumerik[2]!;
     if (!mNumerik[4] && pemisah === '-') {
-      const sebelum = teksAsli.slice(Math.max(0, mNumerik.index - 24), mNumerik.index);
-      if (RE_KONTEKS_DOKUMEN_SEBELUM_ANGKA.test(sebelum)) {
+      const sebelum = teksAsli.slice(Math.max(0, mNumerik.index - 28), mNumerik.index);
+      if (!RE_PENANDA_TANGGAL_TEGAS_SEBELUM.test(sebelum)) {
         continue;
       }
     }

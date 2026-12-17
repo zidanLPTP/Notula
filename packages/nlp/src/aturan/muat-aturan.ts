@@ -13,6 +13,7 @@ export interface AturanPenanda {
   selesai: string[];
   diundur: string[];
   batal: string[];
+  penolakan?: string[];
   konfirmasi_pendek: string[];
   jawaban_langsung_awal: string[];
   pertanyaan_waktu: string[];
