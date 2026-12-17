@@ -215,17 +215,6 @@ function cariKandidatColdStartDalamKalimat(
   return null;
 }
 
-function cariPenerimaDenganKe(teksNorm: string, aturan: AturanBahasaId): string | null {
-  const mKe = /\bke\s+(?:(pak|bu|mas|mba|mbak|kak)\s+)?([a-z]{3,15})\b/.exec(teksNorm);
-  if (!mKe) return null;
-  const sapaan = mKe[1];
-  const calon = mKe[2]!;
-  if (apakahKataTerlarangSebagaiNama(calon, aturan)) return null;
-  return sapaan
-    ? `${kapitalisasiNama(sapaan)} ${kapitalisasiNama(calon)}`
-    : kapitalisasiNama(calon);
-}
-
 function selisihMenitAman(tsA: string | null, tsB: string | null): number | null {
   if (!tsA || !tsB) return null;
   const a = new Date(tsA).getTime();
@@ -296,9 +285,9 @@ export function resolveAssignee(params: {
   const teksNorm = hasilNorm.ternormalisasi;
   const people = konteks.people ?? [];
 
-  // 1. @mention
-  const mMention = /@([a-z0-9._-]{2,32})/.exec(teksNorm);
-  if (mMention) {
+  // 1. @mention (hindari mencocokkan domain alamat email seperti panitia17an@contoh.id)
+  const reMention = /(?<![a-z0-9._%+-])@([a-z0-9._-]{2,32})/g;
+  for (const mMention of teksNorm.matchAll(reMention)) {
     const rawMention = mMention[1]!;
     const cocokOrang = cocokanDenganDaftarOrang(rawMention, people);
     if (cocokOrang) {
@@ -311,6 +300,12 @@ export function resolveAssignee(params: {
         needsCheck: false,
       };
     }
+    if (rawMention.includes('.')) {
+      continue;
+    }
+    if (apakahKataTerlarangSebagaiNama(rawMention, aturan)) {
+      continue;
+    }
     return {
       assignee: {
         name: kapitalisasiNama(rawMention),
@@ -319,9 +314,6 @@ export function resolveAssignee(params: {
       needsCheck: true,
     };
   }
-
-  const adaSubjekOrangPertama =
-    hasilNorm.orangPertamaTerdeteksi || /\b(?:aku|saya)\b/.test(teksNorm);
 
   // 2a. Cocok nama/alias dari tabel people (termasuk toleransi 1 edit)
   const tokenKata = teksNorm.match(/[a-z]{2,20}/g) ?? [];
@@ -332,7 +324,7 @@ export function resolveAssignee(params: {
       if (
         bersih.length >= 2 &&
         new RegExp(`\\b${bersih.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(teksNorm) &&
-        !(adaSubjekOrangPertama && apakahHanyaObjekPreposisi(teksNorm, bersih))
+        !apakahHanyaObjekPreposisi(teksNorm, bersih)
       ) {
         return {
           assignee: {
@@ -349,7 +341,7 @@ export function resolveAssignee(params: {
     if (
       kata.length >= 4 &&
       !apakahKataTerlarangSebagaiNama(kata, aturan) &&
-      !(adaSubjekOrangPertama && apakahHanyaObjekPreposisi(teksNorm, kata))
+      !apakahHanyaObjekPreposisi(teksNorm, kata)
     ) {
       const mirip = cocokanDenganDaftarOrang(kata, people);
       if (mirip) {
@@ -365,14 +357,14 @@ export function resolveAssignee(params: {
     }
   }
 
-  // 2b. Cold-start nama pada teks polos (tahan huruf kecil)
+  // 2b. Cold-start nama pada teks polos (selalu abaikan kata setelah preposisi objek ke/untuk/buat/dari)
   const pembicaraPercakapan =
     params.pembicaraPercakapan ?? ekstrakDaftarPembicaraPercakapan(parsed);
   const kandidatColdStart = cariKandidatColdStartDalamKalimat(
     teksNorm,
     pembicaraPercakapan,
     aturan,
-    adaSubjekOrangPertama,
+    true,
   );
   if (kandidatColdStart) {
     return {
@@ -430,18 +422,6 @@ export function resolveAssignee(params: {
         needsCheck: false,
       };
     }
-  }
-
-  // 4b. Pola fallback penerima ("ke Bu Rina") bila belum ada komitmen orang pertama maupun konfirmasi
-  const penerimaKe = cariPenerimaDenganKe(teksNorm, aturan);
-  if (penerimaKe) {
-    return {
-      assignee: {
-        name: penerimaKe,
-        reason: 'candidate_name',
-      },
-      needsCheck: true,
-    };
   }
 
   // 5. Kelompok ("kita/kalian/tim/semua") -> tanpa PJ

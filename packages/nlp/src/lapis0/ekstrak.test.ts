@@ -214,4 +214,51 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
       hasil.items.some((it) => it.kind === 'decision' && it.title.toLowerCase().includes('templat')),
     ).toBe(true);
   });
+
+  it('mencegah email jadi @mention, rentang RT 02-03/kelas 1-4 jadi tanggal, kata peran ke bendahara jadi PJ, gabisa jadi tugas, dan membersihkan ujung judul', () => {
+    const teks = [
+      '10/08/26 09.00 - Dewi: Tolong kirim berkas ke panitia@domain.id sebelum Kamis jam 10.',
+      '10/08/26 09.01 - Andi: Tolong cek daftar peserta kelas 1-4 dan RT 02-03 besok.',
+      '10/08/26 09.02 - Sari: Tolong kumpulkan iuran ke bendahara paling telat hari Jumat.',
+      '10/08/26 09.03 - Budi: Aku gabisa hadir besok karena ada kuliah.',
+      '10/08/26 09.04 - Dewi: Nih, lanjut 2 hal sekalian: rapikan arsip kantor tgl 14/08.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-08-10T09:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-08-10T09:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    // 1. Email panitia@domain.id tidak boleh menjadi PJ Domain.id
+    const tugasEmail = hasil.items.find((it) => it.title.toLowerCase().includes('panitia@domain.id'));
+    expect(tugasEmail).toBeDefined();
+    expect(tugasEmail?.assignee?.name ?? '').not.toMatch(/domain\.id/i);
+
+    // 2. Rentang kelas 1-4 & RT 02-03 tidak boleh jadi tanggal 2027-04-01 / 2027-03-02, harus tetap ikut di judul & pakai "besok" (2026-08-11)
+    const tugasRentang = hasil.items.find((it) => it.title.includes('kelas 1-4'));
+    expect(tugasRentang).toBeDefined();
+    expect(tugasRentang?.title).toContain('RT 02-03');
+    expect(tugasRentang?.due?.iso).toContain('2026-08-11');
+
+    // 3. "ke bendahara" tidak mengangkat Bendahara jadi PJ, dan "paling telat hari" bersih dari ujung judul
+    const tugasIuran = hasil.items.find((it) => it.title.toLowerCase().includes('bendahara'));
+    expect(tugasIuran).toBeDefined();
+    expect(tugasIuran?.assignee).toBeUndefined();
+    expect(tugasIuran?.title.toLowerCase()).not.toMatch(/\b(?:hari|paling\s+telat)\s*$/);
+
+    // 4. "Aku gabisa hadir besok" tidak menjadi tugas baru
+    expect(hasil.items.some((it) => it.title.toLowerCase().includes('gabisa'))).toBe(false);
+
+    // 5. "Nih, lanjut 2 hal sekalian:" dan trailing "tgl" terbersihkan dari judul
+    const tugasArsip = hasil.items.find((it) => it.title.toLowerCase().includes('arsip'));
+    expect(tugasArsip).toBeDefined();
+    expect(tugasArsip?.title.toLowerCase()).not.toMatch(/^(?:nih|lanjut)/);
+    expect(tugasArsip?.title.toLowerCase()).not.toMatch(/\btgl\s*$/);
+  });
 });

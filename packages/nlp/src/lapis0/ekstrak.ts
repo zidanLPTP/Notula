@@ -162,10 +162,12 @@ function deteksiJenisDanPenanda(
     };
   }
 
-  // Tekan kandidat tugas bila kalimat menyatakan kejadian sudah selesai/lampau atau dibatalkan tanpa direktif baru.
+  // Tekan kandidat tugas bila kalimat menyatakan kejadian sudah selesai/lampau, dibatalkan, atau penolakan/ketidakmampuan tanpa direktif baru.
+  const penolakanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.penolakan ?? []);
   const sudahLampauAtauBatal =
     ((selesaiCocok.length > 0 ||
       batalCocok.length > 0 ||
+      penolakanCocok.length > 0 ||
       /\bsudah\s+(?:aku|saya|kita)\s+(?:kirim|kirimkan|kerjakan|kerjain|unggah|upload|selesaikan|bereskan)\b/.test(
         teksNorm,
       )) &&
