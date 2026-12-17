@@ -227,7 +227,7 @@ export function HalamanMejaKoreksi() {
     tampilkanToast(TEKS_UI.koreksi.toastDiterima);
   };
 
-  const jumlahYakin = daftarDraf.filter((d) => d.confidence >= 0.75).length;
+  const jumlahYakin = daftarDraf.filter((d) => d.confidence >= 0.75 && !d.needs_check).length;
 
   return (
     <KerangkaSidebar daftarProyek={daftarProyek} proyekAktif={proyek}>

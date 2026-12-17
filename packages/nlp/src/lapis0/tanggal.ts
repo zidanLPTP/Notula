@@ -31,7 +31,13 @@ interface KalenderLokal {
 }
 
 const RE_HARI_DALAM_MINGGU =
-  /\b(hari\s+)?(senin|selasa|rabu|kamis|jum'at|jumat|sabtu|minggu|ahad)(?:\s+(ini|depan|besok|lalu))?\b/i;
+  /\b(hari\s+)?(senin|selasa|rabu|kamis|jum'at|jumat|sabtu|minggu|ahad)(?:\s+(?:(?:minggu|pekan)\s+)?(ini|depan|besok|lalu))?\b/i;
+
+const RE_KONTEKS_DOKUMEN_SEBELUM_ANGKA =
+  /\b(?:bab|halaman|hal\.?|pasal|no\.?|nomor|poin|rangkap|tahap|revisi|bagian|versi|sesi)\s*$/i;
+
+const RE_PENANDA_MASA_LALU =
+  /\b(?:kemarin|tadi\s+(?:pagi|siang|sore|malam|malem)|semalam|(?:minggu|pekan|bulan)\s+lalu)\b/i;
 
 const CACHE_PEMFORMAT_LOKAL = new Map<string, Intl.DateTimeFormat>();
 const CACHE_RE_BULAN = new WeakMap<AturanBahasaId, RegExp>();
@@ -161,6 +167,41 @@ interface EkstrakJam {
 }
 
 function ekstrakJam(teks: string, aturan: AturanBahasaId): EkstrakJam | null {
+  // 0. Idiom "setengah X" ("setengah 3 sore" = 14:30, "setengah 9 pagi" = 08:30)
+  const mSetengah =
+    /\b(?:(?:jam|pukul|pkl\.?)\s+)?setengah\s+(\d{1,2})(?:\s*(pagi|siang|sore|malam|malem))?(?:\s*(?:wib|wita|wit))?\b/i.exec(
+      teks,
+    );
+  if (mSetengah && mSetengah.index !== undefined) {
+    let jamTarget = Number(mSetengah[1]);
+    const bagian = mSetengah[2]?.toLowerCase();
+    if (jamTarget >= 1 && jamTarget <= 24) {
+      if (jamTarget === 12 && (bagian === 'malam' || bagian === 'malem')) {
+        jamTarget = 0;
+      } else if (
+        (bagian === 'sore' || bagian === 'malam' || bagian === 'malem') &&
+        jamTarget >= 1 &&
+        jamTarget <= 11
+      ) {
+        jamTarget += 12;
+      } else if (bagian === 'siang' && jamTarget >= 1 && jamTarget <= 10) {
+        jamTarget += 12;
+      } else if (bagian === 'pagi' && jamTarget === 12) {
+        jamTarget = 0;
+      }
+      const jamHasil = (jamTarget + 23) % 24;
+      return {
+        jam: jamHasil,
+        menit: 30,
+        approx: false,
+        ambiguJam12Malam: false,
+        rawJam: mSetengah[0],
+        start: mSetengah.index,
+        end: mSetengah.index + mSetengah[0].length,
+      };
+    }
+  }
+
   // 1. "jam 3 sore", "pukul 15.00", "jam 10:30", "jam 12 malam", "pkl 08.00 WIB"
   const mJam =
     /\b(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[.:](\d{2}))?(?:\s*(pagi|siang|sore|malam|malem))?(?:\s*(?:wib|wita|wit))?\b/i.exec(
@@ -279,17 +320,27 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
   };
 
   // 1. Tanggal mutlak numerik penuh: 20-12-2026 atau 20/12/2026 atau 20/12
-  const mNumerik = /\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/.exec(teksAsli);
-  if (mNumerik && mNumerik.index !== undefined) {
+  // Abaikan rentang dokumen seperti "Bab 1-3", "hal. 4-6", "pasal 1-2".
+  const reNumerik = /\b(\d{1,2})([/-])(\d{1,2})(?:[/-](\d{2,4}))?\b/g;
+  for (const mNumerik of teksAsli.matchAll(reNumerik)) {
+    if (mNumerik.index === undefined) continue;
+    const pemisah = mNumerik[2]!;
+    if (!mNumerik[4] && pemisah === '-') {
+      const sebelum = teksAsli.slice(Math.max(0, mNumerik.index - 24), mNumerik.index);
+      if (RE_KONTEKS_DOKUMEN_SEBELUM_ANGKA.test(sebelum)) {
+        continue;
+      }
+    }
+
     const d = Number(mNumerik[1]);
-    const m = Number(mNumerik[2]);
+    const m = Number(mNumerik[3]);
     let y = acuan.tahun;
-    if (mNumerik[3]) {
-      const yNum = Number(mNumerik[3]);
-      y = mNumerik[3].length === 2 ? 2000 + yNum : yNum;
+    if (mNumerik[4]) {
+      const yNum = Number(mNumerik[4]);
+      y = mNumerik[4].length === 2 ? 2000 + yNum : yNum;
     }
     if (m >= 1 && m <= 12 && d >= 1 && d <= jumlahHariDalamBulan(y, m)) {
-      if (!mNumerik[3]) {
+      if (!mNumerik[4]) {
         const kandidatYmd = formatYmd(y, m, d);
         const acuanYmd = formatYmd(acuan.tahun, acuan.bulan, acuan.hari);
         if (kandidatYmd < acuanYmd) {
@@ -306,6 +357,7 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
             confidence: 0.96,
           },
         );
+        break;
       }
     }
   }
@@ -423,26 +475,40 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
     }
   }
 
-  // 5. Frasa bulan & pekan terstruktur ("akhir bulan", "awal bulan", "bulan depan", "minggu ini", "minggu depan", "pekan depan", "akhir minggu", "awal minggu")
+  // 5. Frasa bulan terstruktur ("akhir bulan ini", "awal bulan depan", "akhir bulan", "awal bulan", "bulan depan")
   if (!targetTanggal) {
-    const mBulanRelatif = /\b(akhir|awal)\s+bulan\b|\bbulan\s+depan\b/i.exec(teksAsli);
+    const mBulanRelatif =
+      /\b(?:(akhir|awal)\s+bulan(?:\s+(ini|depan))?|bulan\s+depan)\b/i.exec(teksAsli);
     if (mBulanRelatif && mBulanRelatif.index !== undefined) {
-      const frasa = mBulanRelatif[0].toLowerCase();
-      if (frasa.startsWith('akhir')) {
-        const hariAkhir = jumlahHariDalamBulan(acuan.tahun, acuan.bulan);
+      const posisi = mBulanRelatif[1]?.toLowerCase();
+      const pengubah = mBulanRelatif[2]?.toLowerCase();
+      const mNext = acuan.bulan === 12 ? 1 : acuan.bulan + 1;
+      const yNext = acuan.bulan === 12 ? acuan.tahun + 1 : acuan.tahun;
+
+      if (posisi === 'akhir') {
+        const yTarget = pengubah === 'depan' ? yNext : acuan.tahun;
+        const mTarget = pengubah === 'depan' ? mNext : acuan.bulan;
+        const hariAkhir = jumlahHariDalamBulan(yTarget, mTarget);
         setHasilTanggal(
-          { tahun: acuan.tahun, bulan: acuan.bulan, hari: hariAkhir },
+          { tahun: yTarget, bulan: mTarget, hari: hariAkhir },
           mBulanRelatif[0],
           mBulanRelatif.index,
           mBulanRelatif.index + mBulanRelatif[0].length,
           { approx: true, confidence: 0.85 },
         );
+      } else if (posisi === 'awal') {
+        const useBulanIni = pengubah === 'ini';
+        const yTarget = useBulanIni ? acuan.tahun : yNext;
+        const mTarget = useBulanIni ? acuan.bulan : mNext;
+        setHasilTanggal(
+          { tahun: yTarget, bulan: mTarget, hari: 1 },
+          mBulanRelatif[0],
+          mBulanRelatif.index,
+          mBulanRelatif.index + mBulanRelatif[0].length,
+          { approx: true, confidence: 0.82 },
+        );
       } else {
-        const mNext = acuan.bulan === 12 ? 1 : acuan.bulan + 1;
-        const yNext = acuan.bulan === 12 ? acuan.tahun + 1 : acuan.tahun;
-        const hariTarget = frasa.startsWith('awal')
-          ? 1
-          : Math.min(acuan.hari, jumlahHariDalamBulan(yNext, mNext));
+        const hariTarget = Math.min(acuan.hari, jumlahHariDalamBulan(yNext, mNext));
         setHasilTanggal(
           { tahun: yNext, bulan: mNext, hari: hariTarget },
           mBulanRelatif[0],
@@ -454,9 +520,9 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
     }
   }
 
-  // 6. Hari relatif: "besok lusa", "hari ini", "besok", "lusa", "kemarin"
+  // 6. Hari relatif masa kini/depan: "besok lusa", "hari ini", "besok", "lusa" (tolak "kemarin" sebagai due_at)
   if (!targetTanggal) {
-    const mRel = /\b(besok\s+lusa|hari\s+ini|besok|lusa|kemarin)\b/i.exec(teksAsli);
+    const mRel = /\b(besok\s+lusa|hari\s+ini|besok|lusa)\b/i.exec(teksAsli);
     if (mRel && mRel.index !== undefined) {
       const frasa = mRel[1]!.toLowerCase().replace(/\s+/g, ' ');
       let delta = 0;
@@ -466,7 +532,7 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
       else if (frasa === 'besok lusa') {
         delta = 2;
         perkiraan = true;
-      } else if (frasa === 'kemarin') delta = -1;
+      }
       setHasilTanggal(
         tambahHariKalender(acuan, delta),
         mRel[0],
@@ -478,14 +544,18 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
   }
 
   // 7. Frasa satuan pekan vs Hari Minggu kontekstual
-  // Prioritaskan satuan pekan jika eksplisit ("minggu ini", "minggu depan" tanpa "hari", "pekan depan", "akhir minggu", "awal minggu")
+  // Lewati bila didahului nama hari spesifik (mis. "Selasa minggu depan") agar ditangani langkah 8.
   if (!targetTanggal) {
+    const mHariSpesifik = RE_HARI_DALAM_MINGGU.exec(teksAsli);
+    const didahuluiNamaHari = Boolean(
+      mHariSpesifik && mHariSpesifik[2]?.toLowerCase() !== 'minggu' && mHariSpesifik[3],
+    );
     const mPekan =
       /\b(akhir\s+minggu|awal\s+minggu|pekan\s+(ini|depan)|(hari\s+)?minggu\s+(ini|depan))\b/i.exec(
         teksAsli,
       );
     const adalahHariMingguPekan = Boolean(mPekan?.[3]);
-    if (mPekan && mPekan.index !== undefined && !adalahHariMingguPekan) {
+    if (mPekan && mPekan.index !== undefined && !adalahHariMingguPekan && !didahuluiNamaHari) {
       const frasa = mPekan[0].toLowerCase().replace(/\s+/g, ' ');
       if (frasa === 'minggu ini' || frasa === 'pekan ini' || frasa === 'akhir minggu') {
         const sisaKeMinggu = 7 - acuan.hariMingguIso;
@@ -527,7 +597,7 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
       const pengubah = mHari[3]?.toLowerCase();
       const targetHariIso = aturan.hari_id[namaHari];
 
-      if (targetHariIso) {
+      if (targetHariIso && pengubah !== 'lalu') {
         let delta = 0;
         let conf = 0.9;
         let butuhCek = false;
@@ -602,7 +672,11 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
   }
 
   // 10. Jika hanya ada waktu/jam (mis. "nanti malam", "jam 10", "jam 12 malam")
+  // Tolak bila kalimat hanya menyebut penanda masa lalu ("kemarin sore", "tadi pagi", "semalam", "minggu lalu", "bulan lalu").
   if (!targetTanggal && infoJam) {
+    if (RE_PENANDA_MASA_LALU.test(teksAsli)) {
+      return null;
+    }
     const tglDasar = infoJam.ambiguJam12Malam
       ? tambahHariKalender(acuan, 1)
       : { tahun: acuan.tahun, bulan: acuan.bulan, hari: acuan.hari };

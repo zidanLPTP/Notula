@@ -22,6 +22,7 @@ export interface AturanPenanda {
   kata_ganti_ambigu: string[];
   pengisi_judul: string[];
   awalan_sopan_santun: string[];
+  candaan_kondisional?: string[];
 }
 
 export interface AturanBahasaId {

@@ -144,4 +144,74 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
     const hasilPatologis = extract(parsedPatologis, { people: [] });
     expect(hasilPatologis.stats.ms).toBeLessThan(2000);
   });
+
+  it('menangani pengaman tanggal (Bab 1-3, Selasa minggu depan, setengah 3 sore, masa lalu), klasifikasi, PJ subjek/objek, split bubble, dan kalimat majemuk (V2)', () => {
+    const teksV2 = [
+      '14/12/26 09.00 - Sinta: Oh iya guys, tolong rapikan ringkasan Bab 1-3 sebelum Selasa minggu depan setengah 3 sore.',
+      '14/12/26 09.01 - Sinta: bagian daftar pustaka juga ya.',
+      '14/12/26 09.03 - Dani: Ntar gw tanyain ke Bu Ratna soal jadwal revisi.',
+      '14/12/26 09.05 - Dani: tp gw kelarin besok jam 15.00',
+      '14/12/26 09.07 - Sinta: Sekadar info, ruang rapat pindah ke lantai 3.',
+      '14/12/26 09.08 - Dani: Deal, jadwal demo diundur jadi awal bulan depan.',
+      '14/12/26 09.09 - Sinta: Berkas kemarin sudah aku kirim ya, aman ya.',
+      '14/12/26 09.10 - Dani: Siapa sih yg ga kesel nunggu lama???',
+      '14/12/26 09.11 - Sinta: Kalo menang lotre nanti aku traktir semuanya haha.',
+      '14/12/26 09.12 - Dani: @dito please double check slide deck sebelum akhir bulan ini, dan kita sepakat pakai templat baru.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teksV2,
+      type: 'text',
+      occurredAt: '2026-12-14T09:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [
+        { id: 'p-dito', displayName: 'Dito', aliases: [] },
+        { id: 'p-sinta', displayName: 'Sinta', aliases: [] },
+      ],
+      occurredAt: '2026-12-14T09:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    // 1. Bab 1-3 tidak menjadi tanggal 1 Maret; Selasa minggu depan (22 Des) + setengah 3 sore (14:30) + split bubble
+    const tugasBab = hasil.items.find((it) => it.title.includes('Bab 1-3'));
+    expect(tugasBab).toBeDefined();
+    expect(tugasBab?.kind).toBe('task');
+    expect(tugasBab?.due?.iso).toContain('2026-12-22');
+    expect(tugasBab?.due?.iso).toContain('07:30:00'); // 14:30 WIB = 07:30 UTC
+    expect(tugasBab?.title.toLowerCase()).not.toMatch(/^oh iya/);
+
+    // 2. Subjek orang pertama (gw -> Dani) menang atas objek preposisi ("ke Bu Ratna"), + lanjutan tenggat
+    const tugasTanya = hasil.items.find((it) => it.title.toLowerCase().includes('bu ratna'));
+    expect(tugasTanya).toBeDefined();
+    expect(tugasTanya?.assignee?.name).toBe('Dani');
+    expect(tugasTanya?.due?.iso).toContain('2026-12-15');
+
+    // 3. Sekadar info -> note; Deal/diundur jadi -> decision (awal bulan depan = 2027-01-01)
+    expect(hasil.items.some((it) => it.kind === 'note' && it.title.includes('lantai 3'))).toBe(true);
+    const keputusanDemo = hasil.items.find(
+      (it) => it.kind === 'decision' && it.title.toLowerCase().includes('demo'),
+    );
+    expect(keputusanDemo).toBeDefined();
+    expect(keputusanDemo?.due?.iso).toContain('2027-01-01');
+
+    // 4. Lampau ("sudah aku kirim", "aman ya") tidak jadi task baru, pertanyaan retoris ditekan
+    expect(hasil.items.some((it) => it.kind === 'task' && it.title.toLowerCase().includes('kemarin'))).toBe(false);
+    expect(hasil.items.some((it) => it.kind === 'question' && it.title.toLowerCase().includes('kesel'))).toBe(false);
+
+    // 5. Candaan kondisional ditandai needsCheck = true
+    const candaan = hasil.items.find((it) => it.title.toLowerCase().includes('lotre'));
+    if (candaan) {
+      expect(candaan.needsCheck).toBe(true);
+    }
+
+    // 6. Kalimat majemuk terpecah menjadi task (@dito -> Dito, akhir bulan ini = 2026-12-31) + decision
+    const tugasDito = hasil.items.find((it) => it.title.toLowerCase().includes('slide deck'));
+    expect(tugasDito?.kind).toBe('task');
+    expect(tugasDito?.assignee?.name).toBe('Dito');
+    expect(tugasDito?.due?.iso).toContain('2026-12-31');
+    expect(
+      hasil.items.some((it) => it.kind === 'decision' && it.title.toLowerCase().includes('templat')),
+    ).toBe(true);
+  });
 });
