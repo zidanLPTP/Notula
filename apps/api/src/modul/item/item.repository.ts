@@ -637,6 +637,7 @@ export class ItemRepository {
           eq(items.workspace_id, workspaceId),
           eq(items.project_id, masukan.project_id),
           eq(items.review_state, 'draft'),
+          eq(items.needs_check, false),
           gte(items.confidence, ambang),
         ];
         if (masukan.source_id) {
