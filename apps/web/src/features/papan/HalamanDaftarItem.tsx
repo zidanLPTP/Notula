@@ -22,7 +22,7 @@ export function HalamanDaftarItem() {
   const { id: projectId } = useParams();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
-  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: daftarOrang = [] } = useDaftarOrang(projectId);
 
   const [cariMentah, setCariMentah] = useState('');
   const [cariDebounced, setCariDebounced] = useState('');

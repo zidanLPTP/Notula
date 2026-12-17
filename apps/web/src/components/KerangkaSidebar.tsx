@@ -290,35 +290,41 @@ export function KerangkaSidebar({
         </div>
 
         <div className="mt-4 space-y-1 border-t border-[var(--border)] pt-3">
-          <Link
-            to="/settings/general"
-            className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
-              lokasi.pathname === '/settings/general'
-                ? 'bg-[var(--surface-active)] text-[var(--text)]'
-                : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
-            }`}
-          >
-            <Gear size={17} />
-            <span>{TEKS_UI.beranda.menuPengaturan}</span>
-          </Link>
-
-          <Link
-            to="/settings/people"
-            className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
-              lokasi.pathname === '/settings/people'
-                ? 'bg-[var(--surface-active)] text-[var(--text)]'
-                : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
-            }`}
-          >
-            <Users size={17} />
-            <span>{TEKS_UI.beranda.menuOrang}</span>
-          </Link>
+          {proyekAktif ? (
+            <Link
+              to={`/projects/${proyekAktif.id}/members`}
+              aria-current={
+                lokasi.pathname === `/projects/${proyekAktif.id}/members` ? 'page' : undefined
+              }
+              className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors ${
+                lokasi.pathname === `/projects/${proyekAktif.id}/members`
+                  ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Users size={17} />
+              <span>{TEKS_UI.beranda.menuOrang}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/settings/general"
+              aria-current={lokasi.pathname.startsWith('/settings') ? 'page' : undefined}
+              className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors ${
+                lokasi.pathname.startsWith('/settings')
+                  ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Gear size={17} />
+              <span>{TEKS_UI.beranda.menuPengaturan}</span>
+            </Link>
+          )}
 
           <button
             type="button"
             onClick={() => void tanganiKeluar()}
             disabled={keluarMutation.isPending}
-            className="flex min-h-[38px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+            className="flex min-h-[38px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
           >
             <SignOut size={17} />
             <span>{TEKS_UI.beranda.tombolKeluar}</span>

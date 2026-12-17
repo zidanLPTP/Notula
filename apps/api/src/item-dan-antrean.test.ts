@@ -107,7 +107,7 @@ describe('Integrasi Item, tsvector GIN, Retensi VACUUM, Merge/Unmerge, dan Worke
       })
       .expect(200);
 
-    const orangRes = await agen.get('/api/v1/people').expect(200);
+    const orangRes = await agen.get(`/api/v1/projects/${projectId}/people`).expect(200);
     expect(
       (orangRes.body.people as Array<{ display_name: string }>).some(
         (p) => p.display_name === 'Dina',

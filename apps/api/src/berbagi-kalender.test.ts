@@ -135,9 +135,16 @@ describe('Integrasi Kalender, Pencarian Teks, Usulan Gabung AC-05, & Berbagi Tam
       'Proyek Berbagi Tamu',
     );
 
-    // Orang di proyek lain agar teruji isolasi people proyek.
+    // Proyek lain milik user yang sama memiliki anggota berbeda (harus terisolasi).
+    const proyekLuarRes = await agen
+      .post('/api/v1/projects')
+      .set('X-CSRF-Token', csrf)
+      .send({ name: 'Proyek Luar', focus_summary: 'Isolasi anggota', color: 'batu' })
+      .expect(201);
+    const proyekLuarId = proyekLuarRes.body.project.id as string;
+
     await agen
-      .post('/api/v1/people')
+      .post(`/api/v1/projects/${proyekLuarId}/people`)
       .set('X-CSRF-Token', csrf)
       .send({ display_name: 'Orang Proyek Luar', aliases: [] })
       .expect(201);

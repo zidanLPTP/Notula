@@ -124,7 +124,7 @@ export function buatAplikasi(
   const proyekService = new ProyekService(proyekRepo);
 
   const orangRepo = new OrangRepository(koneksiDb.db);
-  const orangService = new OrangService(orangRepo);
+  const orangService = new OrangService(orangRepo, proyekRepo);
 
   const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.pool, koneksiDb.schema);
   const sumberService = new SumberService(sumberRepo, proyekRepo, env, antreanRepo, worker);

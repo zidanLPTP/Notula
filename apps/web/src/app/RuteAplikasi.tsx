@@ -10,6 +10,11 @@ import { HalamanUtama } from '../features/publik/HalamanUtama.js';
 import { useSesi } from '../hooks/useSesi.js';
 import { TEKS_UI } from '../strings/id.js';
 
+const HalamanAnggotaProyek = lazy(() =>
+  import('../features/proyek/HalamanAnggotaProyek.js').then((m) => ({
+    default: m.HalamanAnggotaProyek,
+  })),
+);
 const HalamanTamuBerbagi = lazy(() =>
   import('../features/berbagi/HalamanTamuBerbagi.js').then((m) => ({
     default: m.HalamanTamuBerbagi,
@@ -86,11 +91,6 @@ const HalamanDetailSumber = lazy(() =>
 const HalamanTambahSumber = lazy(() =>
   import('../features/sumber/HalamanTambahSumber.js').then((m) => ({
     default: m.HalamanTambahSumber,
-  })),
-);
-const HalamanGaleriStatusDev = lazy(() =>
-  import('../features/publik/HalamanGaleriStatusDev.js').then((m) => ({
-    default: m.HalamanGaleriStatusDev,
   })),
 );
 
@@ -255,6 +255,15 @@ export function RuteAplikasi() {
           }
         />
         <Route
+          path="/projects/:id/members"
+          element={
+            <RuteTerlindungi>
+              <HalamanAnggotaProyek />
+            </RuteTerlindungi>
+          }
+        />
+        <Route path="/settings" element={<Navigate to="/settings/general" replace />} />
+        <Route
           path="/settings/general"
           element={
             <RuteTerlindungi>
@@ -262,14 +271,7 @@ export function RuteAplikasi() {
             </RuteTerlindungi>
           }
         />
-        <Route
-          path="/settings/people"
-          element={
-            <RuteTerlindungi>
-              <HalamanPengaturan />
-            </RuteTerlindungi>
-          }
-        />
+        <Route path="/settings/people" element={<Navigate to="/settings/general" replace />} />
         <Route
           path="/settings/processing"
           element={
@@ -295,9 +297,6 @@ export function RuteAplikasi() {
           }
         />
 
-        {import.meta.env.DEV && (
-          <Route path="/dev/status-galeri" element={<HalamanGaleriStatusDev />} />
-        )}
 
         <Route path="*" element={<HalamanTidakDitemukan />} />
         </Routes>

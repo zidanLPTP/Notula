@@ -80,11 +80,17 @@ export const people = pgTable(
     workspace_id: text('workspace_id')
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
     display_name: text('display_name').notNull(),
     aliases: jsonb('aliases').$type<string[]>().notNull().default([]),
     user_id: text('user_id').references(() => users.id, { onDelete: 'set null' }),
   },
-  (tabel) => [index('idx_people_workspace').on(tabel.workspace_id)],
+  (tabel) => [
+    index('idx_people_workspace').on(tabel.workspace_id),
+    index('idx_people_project').on(tabel.project_id),
+  ],
 );
 
 export const sessions = pgTable(

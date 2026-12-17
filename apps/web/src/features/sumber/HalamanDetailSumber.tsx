@@ -65,7 +65,7 @@ export function HalamanDetailSumber() {
 
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
-  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: daftarOrang = [] } = useDaftarOrang(projectId);
   const { data: detail, isLoading, isError } = useDetailSumber(sourceId);
   const prosesUlang = useProsesUlangSumber(projectId, sourceId);
   const hapusMentah = useHapusTeksMentah(projectId, sourceId);

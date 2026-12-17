@@ -156,7 +156,12 @@ export async function jalankanEkstraksiSumber(
     const orangRows = await db
       .select()
       .from(people)
-      .where(eq(people.workspace_id, sourceRow.workspace_id));
+      .where(
+        and(
+          eq(people.workspace_id, sourceRow.workspace_id),
+          eq(people.project_id, sourceRow.project_id),
+        ),
+      );
     const daftarOrang = orangRows.map((p) => {
       const rawAliases = bacaJsonKolom<unknown>(p.aliases, []);
       return {

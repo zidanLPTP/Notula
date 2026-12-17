@@ -122,7 +122,7 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
     expect(resProyek.body.project.category).toBe('lainnya');
 
     const resOrang = await agenPemilik1
-      .post('/api/v1/people')
+      .post(`/api/v1/projects/${idProyekRaka}/people`)
       .set('X-CSRF-Token', csrf1)
       .send({ display_name: 'Pak Budi', aliases: ['budi'] })
       .expect(201);
@@ -150,20 +150,54 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
       .set('X-CSRF-Token', csrf2)
       .expect(404);
     await agenPemilik2
-      .delete(`/api/v1/people/${idOrangRaka}`)
+      .delete(`/api/v1/projects/${idProyekRaka}/people/${idOrangRaka}`)
       .set('X-CSRF-Token', csrf2)
       .expect(404);
 
-    // Pemilik 1 arsipkan proyek dan hapus orang miliknya sendiri.
+    // Pemilik 1 arsipkan proyek; setelah proyek diarsipkan, data proyek termasuk anggota mengembalikan 404.
     await agenPemilik1
       .delete(`/api/v1/projects/${idProyekRaka}`)
       .set('X-CSRF-Token', csrf1)
       .expect(204);
     await agenPemilik1.get(`/api/v1/projects/${idProyekRaka}`).expect(404);
     await agenPemilik1
-      .delete(`/api/v1/people/${idOrangRaka}`)
+      .delete(`/api/v1/projects/${idProyekRaka}/people/${idOrangRaka}`)
+      .set('X-CSRF-Token', csrf1)
+      .expect(404);
+
+    // Proyek muncul di daftar arsip pemilik 1 (bukan pemilik 2), dapat dipulihkan, dan dihapus permanen.
+    const arsipRes = await agenPemilik1.get('/api/v1/projects/archived').expect(200);
+    expect(
+      (arsipRes.body.projects as Array<{ id: string }>).some((p) => p.id === idProyekRaka),
+    ).toBe(true);
+    const arsipSari = await agenPemilik2.get('/api/v1/projects/archived').expect(200);
+    expect(arsipSari.body.projects).toHaveLength(0);
+
+    await agenPemilik2
+      .post(`/api/v1/projects/${idProyekRaka}/restore`)
+      .set('X-CSRF-Token', csrf2)
+      .expect(404);
+    await agenPemilik1
+      .post(`/api/v1/projects/${idProyekRaka}/restore`)
+      .set('X-CSRF-Token', csrf1)
+      .expect(200);
+    await agenPemilik1.get(`/api/v1/projects/${idProyekRaka}`).expect(200);
+
+    await agenPemilik2
+      .delete(`/api/v1/projects/${idProyekRaka}/permanent`)
+      .set('X-CSRF-Token', csrf2)
+      .expect(404);
+    await agenPemilik1
+      .delete(`/api/v1/projects/${idProyekRaka}/permanent`)
       .set('X-CSRF-Token', csrf1)
       .expect(204);
+    await agenPemilik1.get(`/api/v1/projects/${idProyekRaka}`).expect(404);
+    const arsipSetelahHapus = await agenPemilik1.get('/api/v1/projects/archived').expect(200);
+    expect(
+      (arsipSetelahHapus.body.projects as Array<{ id: string }>).some(
+        (p) => p.id === idProyekRaka,
+      ),
+    ).toBe(false);
   });
 
   it('mengekspor data akun JSON dan menghapus akun beserta seluruh datanya', async () => {

@@ -10,6 +10,10 @@ export class ProyekService {
     return this.repo.daftarAktif(workspaceId);
   }
 
+  daftarArsip(workspaceId: string) {
+    return this.repo.daftarArsip(workspaceId);
+  }
+
   async ambilDetail(workspaceId: string, projectId: string) {
     const proyek = await this.repo.cariDenganId(workspaceId, projectId);
     if (!proyek) {
@@ -54,6 +58,21 @@ export class ProyekService {
 
   async arsipkan(workspaceId: string, projectId: string) {
     const berhasil = await this.repo.arsipkan(workspaceId, projectId, new Date().toISOString());
+    if (!berhasil) {
+      throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
+    }
+  }
+
+  async pulihkan(workspaceId: string, projectId: string) {
+    const hasil = await this.repo.pulihkan(workspaceId, projectId, new Date().toISOString());
+    if (!hasil) {
+      throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek arsip tidak ditemukan.');
+    }
+    return hasil;
+  }
+
+  async hapusPermanen(workspaceId: string, projectId: string) {
+    const berhasil = await this.repo.hapusPermanen(workspaceId, projectId);
     if (!berhasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }

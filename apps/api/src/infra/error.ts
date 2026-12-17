@@ -4,6 +4,7 @@ export type KodeGalat =
   | 'DILARANG'
   | 'CSRF_TIDAK_VALID'
   | 'TIDAK_DITEMUKAN'
+  | 'DUPLIKAT'
   | 'EMAIL_TERDAFTAR'
   | 'KREDENSIAL_SALAH'
   | 'MUATAN_TERLALU_BESAR'

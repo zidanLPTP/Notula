@@ -40,31 +40,25 @@ export function HalamanPrivasiAkun() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               to="/settings/general"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
             >
               {TEKS_UI.pengaturan.tabUmum}
             </Link>
             <Link
-              to="/settings/people"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
-            >
-              {TEKS_UI.pengaturan.tabOrang}
-            </Link>
-            <Link
               to="/settings/processing"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
             >
               {TEKS_UI.pemeriksaan.tabPemeriksaan}
             </Link>
             <Link
               to="/settings/usage"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
             >
               {TEKS_UI.pemeriksaan.tabKuota}
             </Link>
             <Link
               to="/settings/privacy"
-              className="rounded-lg bg-[var(--surface-active)] px-3 py-2 text-sm font-medium text-[var(--text)]"
+              className="rounded-lg bg-[var(--surface-active)] px-3 py-2 text-sm font-medium text-[var(--text)] transition-colors"
             >
               {TEKS_UI.privasiAkun.tabPrivasi}
             </Link>

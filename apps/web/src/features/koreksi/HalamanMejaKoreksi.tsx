@@ -35,7 +35,7 @@ export function HalamanMejaKoreksi() {
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
   const { data: daftarSumber = [] } = useDaftarSumber(projectId);
-  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: daftarOrang = [] } = useDaftarOrang(projectId);
 
   const { data: daftarDraf = [], isLoading: memuatDraf } = useDaftarItem({
     project_id: projectId,

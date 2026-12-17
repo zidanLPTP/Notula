@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import {
+  bersihkanNamaOrang,
   formatNomorTampil,
   type DetailItemDto,
   type EventItemDto,
@@ -92,22 +93,28 @@ export class ItemRepository {
   private async pastikanOrangAda(
     tx: DbOrTx,
     workspaceId: string,
+    projectId: string,
     nama: string,
   ): Promise<string | null> {
-    const bersih = nama.trim();
+    const bersih = bersihkanNamaOrang(nama);
     if (bersih.length < 2) return null;
     const targetLower = bersih.toLowerCase();
 
-    const semua = await tx.select().from(people).where(eq(people.workspace_id, workspaceId));
+    const semua = await tx
+      .select()
+      .from(people)
+      .where(and(eq(people.workspace_id, workspaceId), eq(people.project_id, projectId)));
 
     for (const org of semua) {
-      if (org.display_name.toLowerCase() === targetLower) {
+      if (bersihkanNamaOrang(org.display_name).toLowerCase() === targetLower) {
         return org.id;
       }
       const rawAliases = bacaJsonKolom<unknown>(org.aliases, []);
       if (
         Array.isArray(rawAliases) &&
-        rawAliases.some((a) => typeof a === 'string' && a.toLowerCase() === targetLower)
+        rawAliases.some(
+          (a) => typeof a === 'string' && bersihkanNamaOrang(a).toLowerCase() === targetLower,
+        )
       ) {
         return org.id;
       }
@@ -117,6 +124,7 @@ export class ItemRepository {
     await tx.insert(people).values({
       id: idBaru,
       workspace_id: workspaceId,
+      project_id: projectId,
       display_name: bersih,
       aliases: [],
       user_id: null,
@@ -348,13 +356,24 @@ export class ItemRepository {
         const [orangValid] = await tx
           .select({ id: people.id })
           .from(people)
-          .where(and(eq(people.id, assigneeId), eq(people.workspace_id, workspaceId)))
+          .where(
+            and(
+              eq(people.id, assigneeId),
+              eq(people.workspace_id, workspaceId),
+              eq(people.project_id, masukan.project_id),
+            ),
+          )
           .limit(1);
         if (!orangValid) {
           throw new GalatAplikasi(400, 'VALIDASI_GAGAL', 'Penanggung jawab tidak ditemukan.');
         }
       } else if (masukan.assignee_name) {
-        assigneeId = await this.pastikanOrangAda(tx, workspaceId, masukan.assignee_name);
+        assigneeId = await this.pastikanOrangAda(
+          tx,
+          workspaceId,
+          masukan.project_id,
+          masukan.assignee_name,
+        );
       }
 
       const [ws] = await tx
@@ -464,12 +483,34 @@ export class ItemRepository {
           : lama.assignee_person_id;
       let candidateName = lama.candidate_assignee_name;
 
+      if (masukan.assignee_person_id) {
+        const [orangValid] = await tx
+          .select({ id: people.id })
+          .from(people)
+          .where(
+            and(
+              eq(people.id, masukan.assignee_person_id),
+              eq(people.workspace_id, workspaceId),
+              eq(people.project_id, lama.project_id),
+            ),
+          )
+          .limit(1);
+        if (!orangValid) {
+          throw new GalatAplikasi(400, 'VALIDASI_GAGAL', 'Penanggung jawab tidak ditemukan.');
+        }
+      }
+
       if (masukan.assignee_name !== undefined) {
         if (masukan.assignee_name === null || masukan.assignee_name.trim() === '') {
           assigneePersonId = null;
           candidateName = null;
         } else {
-          assigneePersonId = await this.pastikanOrangAda(tx, workspaceId, masukan.assignee_name);
+          assigneePersonId = await this.pastikanOrangAda(
+            tx,
+            workspaceId,
+            lama.project_id,
+            masukan.assignee_name,
+          );
           candidateName = null;
         }
       } else if (
@@ -477,7 +518,12 @@ export class ItemRepository {
         !assigneePersonId &&
         lama.candidate_assignee_name
       ) {
-        assigneePersonId = await this.pastikanOrangAda(tx, workspaceId, lama.candidate_assignee_name);
+        assigneePersonId = await this.pastikanOrangAda(
+          tx,
+          workspaceId,
+          lama.project_id,
+          lama.candidate_assignee_name,
+        );
         candidateName = null;
       }
 
@@ -619,7 +665,12 @@ export class ItemRepository {
         let assigneeId = row.assignee_person_id;
         let candidateName = row.candidate_assignee_name;
         if (reviewTujuan === 'confirmed' && !assigneeId && row.candidate_assignee_name) {
-          assigneeId = await this.pastikanOrangAda(tx, workspaceId, row.candidate_assignee_name);
+          assigneeId = await this.pastikanOrangAda(
+            tx,
+            workspaceId,
+            row.project_id,
+            row.candidate_assignee_name,
+          );
           candidateName = null;
         }
 

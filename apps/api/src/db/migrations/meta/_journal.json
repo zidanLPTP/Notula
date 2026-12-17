@@ -15,6 +15,13 @@
       "when": 1797476230396,
       "tag": "0001_tsvector_gin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797485000000,
+      "tag": "0002_people_per_project",
+      "breakpoints": true
     }
   ]
 }

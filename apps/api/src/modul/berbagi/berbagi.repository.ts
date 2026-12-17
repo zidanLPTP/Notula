@@ -316,20 +316,13 @@ export class BerbagiRepository {
   private async ambilPeopleProyek(projectId: string, workspaceId: string) {
     const hasil = await this.pool.query<{ id: string; display_name: string }>(
       `
-      SELECT DISTINCT p.id, p.display_name
+      SELECT p.id, p.display_name
       FROM people p
       WHERE p.workspace_id = $1
-        AND (
-          p.id IN (SELECT assignee_person_id FROM items WHERE project_id = $2 AND assignee_person_id IS NOT NULL)
-          OR p.id IN (
-            SELECT seg.person_id FROM segments seg
-            INNER JOIN sources src ON src.id = seg.source_id
-            WHERE src.project_id = $3 AND seg.person_id IS NOT NULL
-          )
-        )
+        AND p.project_id = $2
       ORDER BY p.display_name ASC
       `,
-      [workspaceId, projectId, projectId],
+      [workspaceId, projectId],
     );
     return hasil.rows;
   }

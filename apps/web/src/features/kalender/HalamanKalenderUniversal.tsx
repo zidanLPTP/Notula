@@ -11,7 +11,6 @@ import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanKalenderUniversal() {
   const { data: daftarProyek = [] } = useDaftarProyek();
-  const { data: daftarOrang = [] } = useDaftarOrang();
   const [filterProyekId, setFilterProyekId] = useState('');
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [toast, setToast] = useState<DataToast | null>(null);
@@ -21,6 +20,7 @@ export function HalamanKalenderUniversal() {
   });
 
   const eventTerpilih = events.find((e) => e.id === itemTerbukaId);
+  const { data: daftarOrang = [] } = useDaftarOrang(eventTerpilih?.project_id);
   const { data: daftarItemProyek = [] } = useDaftarItem({
     project_id: eventTerpilih?.project_id,
     review_state: 'confirmed',

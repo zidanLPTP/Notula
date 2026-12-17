@@ -291,16 +291,14 @@ export function buatSpesifikasiOpenApi() {
 
   registry.registerPath({
     method: 'get',
-    path: '/api/v1/people',
-    tags: ['Orang'],
-    summary: 'Daftar entitas orang dan alias pencocokan penanggung jawab',
+    path: '/api/v1/projects/archived',
+    tags: ['Proyek'],
+    summary: 'Daftar proyek yang sudah diarsipkan',
     security: [{ cookieSesi: [] }],
     responses: {
       200: {
-        description: 'Daftar orang',
-        content: {
-          'application/json': { schema: z.object({ people: z.array(skemaOrang) }) },
-        },
+        description: 'Daftar proyek arsip',
+        content: { 'application/json': { schema: z.object({ projects: z.array(skemaProyek) }) } },
       },
       401: responGalat[401],
     },
@@ -308,56 +306,114 @@ export function buatSpesifikasiOpenApi() {
 
   registry.registerPath({
     method: 'post',
-    path: '/api/v1/people',
-    tags: ['Orang'],
-    summary: 'Tambah entitas orang baru',
+    path: '/api/v1/projects/{id}/restore',
+    tags: ['Proyek'],
+    summary: 'Pulihkan proyek yang diarsipkan menjadi aktif kembali',
     security: [{ cookieSesi: [] }],
-    request: {
-      body: { content: { 'application/json': { schema: skemaBuatOrang } } },
-    },
-    responses: {
-      201: {
-        description: 'Orang ditambahkan',
-        content: { 'application/json': { schema: z.object({ person: skemaOrang }) } },
-      },
-      400: responGalat[400],
-      401: responGalat[401],
-      403: responGalat[403],
-    },
-  });
-
-  registry.registerPath({
-    method: 'patch',
-    path: '/api/v1/people/{id}',
-    tags: ['Orang'],
-    summary: 'Perbarui nama tampilan atau alias orang',
-    security: [{ cookieSesi: [] }],
-    request: {
-      params: z.object({ id: z.string() }),
-      body: { content: { 'application/json': { schema: skemaSuntingOrang } } },
-    },
+    request: { params: z.object({ id: z.string() }) },
     responses: {
       200: {
-        description: 'Orang diperbarui',
-        content: { 'application/json': { schema: z.object({ person: skemaOrang }) } },
+        description: 'Proyek dipulihkan',
+        content: { 'application/json': { schema: z.object({ project: skemaProyek }) } },
       },
-      400: responGalat[400],
       401: responGalat[401],
       403: responGalat[403],
+      404: { description: 'Proyek arsip tidak ditemukan' },
     },
   });
 
   registry.registerPath({
     method: 'delete',
-    path: '/api/v1/people/{id}',
-    tags: ['Orang'],
-    summary: 'Hapus entitas orang dari ruang kerja',
+    path: '/api/v1/projects/{id}/permanent',
+    tags: ['Proyek'],
+    summary: 'Hapus proyek beserta seluruh datanya secara permanen',
     security: [{ cookieSesi: [] }],
     request: { params: z.object({ id: z.string() }) },
     responses: {
-      204: { description: 'Orang dihapus' },
+      204: { description: 'Proyek dihapus permanen' },
       401: responGalat[401],
       403: responGalat[403],
+      404: { description: 'Proyek tidak ditemukan' },
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/projects/{projectId}/people',
+    tags: ['Orang'],
+    summary: 'Daftar anggota proyek dan alias pencocokan penanggung jawab',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ projectId: z.string() }) },
+    responses: {
+      200: {
+        description: 'Daftar anggota proyek',
+        content: {
+          'application/json': { schema: z.object({ people: z.array(skemaOrang) }) },
+        },
+      },
+      401: responGalat[401],
+      404: { description: 'Proyek tidak ditemukan' },
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/projects/{projectId}/people',
+    tags: ['Orang'],
+    summary: 'Tambah anggota baru ke proyek',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ projectId: z.string() }),
+      body: { content: { 'application/json': { schema: skemaBuatOrang } } },
+    },
+    responses: {
+      201: {
+        description: 'Anggota ditambahkan',
+        content: { 'application/json': { schema: z.object({ person: skemaOrang }) } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: { description: 'Proyek atau anggota tidak ditemukan' },
+      409: { description: 'Anggota sudah terdaftar di proyek ini' },
+    },
+  });
+
+  registry.registerPath({
+    method: 'patch',
+    path: '/api/v1/projects/{projectId}/people/{personId}',
+    tags: ['Orang'],
+    summary: 'Perbarui nama tampilan atau alias anggota proyek',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ projectId: z.string(), personId: z.string() }),
+      body: { content: { 'application/json': { schema: skemaSuntingOrang } } },
+    },
+    responses: {
+      200: {
+        description: 'Anggota diperbarui',
+        content: { 'application/json': { schema: z.object({ person: skemaOrang }) } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: { description: 'Proyek atau anggota tidak ditemukan' },
+      409: { description: 'Anggota sudah terdaftar di proyek ini' },
+    },
+  });
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/projects/{projectId}/people/{personId}',
+    tags: ['Orang'],
+    summary: 'Hapus anggota dari proyek',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ projectId: z.string(), personId: z.string() }) },
+    responses: {
+      204: { description: 'Anggota dihapus' },
+      401: responGalat[401],
+      403: responGalat[403],
+      404: { description: 'Proyek atau anggota tidak ditemukan' },
     },
   });
 

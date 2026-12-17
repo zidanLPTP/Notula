@@ -1,5 +1,14 @@
 import { useCallback, useState } from 'react';
-import { Archive, ArrowRight, MagnifyingGlass, Plus } from '@phosphor-icons/react';
+import {
+  Archive,
+  ArrowCounterClockwise,
+  ArrowRight,
+  CaretDown,
+  CaretRight,
+  MagnifyingGlass,
+  Plus,
+  Trash,
+} from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { KategoriProyek, MasukanBuatProyek } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
@@ -15,7 +24,14 @@ import { TombolTema } from '../../components/TombolTema.js';
 import { useDaftarItem } from '../../hooks/useItem.js';
 import { useKalender, usePrefetchProyek } from '../../hooks/useKalenderDanCari.js';
 import { useDaftarOrang } from '../../hooks/useOrang.js';
-import { useArsipkanProyek, useBuatProyek, useDaftarProyek } from '../../hooks/useProyek.js';
+import {
+  useArsipkanProyek,
+  useBuatProyek,
+  useDaftarProyek,
+  useDaftarProyekArsip,
+  useHapusProyekPermanen,
+  usePulihkanProyek,
+} from '../../hooks/useProyek.js';
 import { useKeluar, useSesi } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { TEKS_UI } from '../../strings/id.js';
@@ -24,18 +40,23 @@ export function HalamanBeranda() {
   const navigasi = useNavigate();
   const { data: profil } = useSesi();
   const { data: daftarProyek = [], isLoading } = useDaftarProyek(Boolean(profil));
-  const { data: daftarOrang = [] } = useDaftarOrang();
+  const { data: daftarArsip = [], isLoading: memuatArsip } = useDaftarProyekArsip(Boolean(profil));
   const { data: eventsKalender = [] } = useKalender({});
   const { data: semuaDraf = [] } = useDaftarItem({ review_state: 'draft' });
   const prefetchProyek = usePrefetchProyek();
   const buatProyek = useBuatProyek();
   const arsipkanProyek = useArsipkanProyek();
+  const pulihkanProyek = usePulihkanProyek();
+  const hapusPermanen = useHapusProyekPermanen();
   const keluarMutation = useKeluar();
   const [modalBuka, setModalBuka] = useState(false);
+  const [arsipTerbuka, setArsipTerbuka] = useState(false);
+  const [proyekHapusId, setProyekHapusId] = useState<string | null>(null);
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [toast, setToast] = useState<DataToast | null>(null);
 
   const eventTerpilih = eventsKalender.find((e) => e.id === itemTerbukaId);
+  const { data: daftarOrang = [] } = useDaftarOrang(eventTerpilih?.project_id);
   const { data: daftarItemProyekTerpilih = [] } = useDaftarItem({
     project_id: eventTerpilih?.project_id,
     review_state: 'confirmed',
@@ -58,7 +79,7 @@ export function HalamanBeranda() {
         ? 'Gagal menyimpan proyek.'
         : null;
 
-  if (isLoading) {
+  if (isLoading || memuatArsip) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 p-8">
         <div className="h-8 w-48 rounded-lg bg-[var(--surface-hover)]" />
@@ -70,8 +91,8 @@ export function HalamanBeranda() {
     );
   }
 
-  // Progressive Onboarding saat belum punya proyek sama sekali.
-  if (daftarProyek.length === 0) {
+  // Progressive Onboarding saat belum punya proyek aktif maupun arsip sama sekali.
+  if (daftarProyek.length === 0 && daftarArsip.length === 0) {
     return (
       <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
         <header className="border-b border-[var(--border)]">
@@ -209,7 +230,12 @@ export function HalamanBeranda() {
 
                     <button
                       type="button"
-                      onClick={() => void arsipkanProyek.mutateAsync(proyek.id)}
+                      onClick={async () => {
+                        await arsipkanProyek.mutateAsync(proyek.id);
+                        tampilkanToast(TEKS_UI.beranda.toastDiarsipkan, () => {
+                          void pulihkanProyek.mutateAsync(proyek.id);
+                        });
+                      }}
                       className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                     >
                       <Archive size={14} />
@@ -220,6 +246,76 @@ export function HalamanBeranda() {
               );
             })}
           </div>
+
+          {daftarArsip.length > 0 ? (
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={() => setArsipTerbuka((v) => !v)}
+                aria-expanded={arsipTerbuka}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+              >
+                {arsipTerbuka ? <CaretDown size={14} /> : <CaretRight size={14} />}
+                <Archive size={14} />
+                <span>
+                  {TEKS_UI.beranda.arsipJudul} ({daftarArsip.length})
+                </span>
+              </button>
+
+              {arsipTerbuka ? (
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {daftarArsip.map((arsip) => (
+                    <article
+                      key={arsip.id}
+                      className="flex flex-col justify-between rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <PenandaProyek warna={arsip.color} tampilkanLabel />
+                          <span className="font-mono-notula text-[11px] text-[var(--text-muted)]">
+                            {arsip.archived_at ? arsip.archived_at.slice(0, 10) : ''}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
+                          {arsip.name}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
+                          {arsip.focus_summary}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await pulihkanProyek.mutateAsync(arsip.id);
+                            if (daftarArsip.length <= 1) {
+                              setArsipTerbuka(false);
+                            }
+                            tampilkanToast(TEKS_UI.beranda.toastDipulihkan);
+                          }}
+                          disabled={pulihkanProyek.isPending}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                        >
+                          <ArrowCounterClockwise size={14} />
+                          <span>{TEKS_UI.beranda.pulihkan}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setProyekHapusId(arsip.id)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+                        >
+                          <Trash size={14} />
+                          <span>{TEKS_UI.beranda.hapusPermanen}</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </section>
 
         {/* Perlu Perhatian (Actionable Only) */}
@@ -331,6 +427,37 @@ export function HalamanBeranda() {
             </button>
           }
         />
+      </ModalAksesibel>
+      <ModalAksesibel
+        terbuka={Boolean(proyekHapusId)}
+        judul={TEKS_UI.beranda.modalHapusJudul}
+        onTutup={() => setProyekHapusId(null)}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-muted)]">{TEKS_UI.beranda.modalHapusIsi}</p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setProyekHapusId(null)}
+              className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            >
+              {TEKS_UI.beranda.modalBatal}
+            </button>
+            <button
+              type="button"
+              disabled={hapusPermanen.isPending}
+              onClick={async () => {
+                if (!proyekHapusId) return;
+                await hapusPermanen.mutateAsync(proyekHapusId);
+                setProyekHapusId(null);
+                tampilkanToast(TEKS_UI.beranda.toastDihapusPermanen);
+              }}
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--danger)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:opacity-90 disabled:opacity-60"
+            >
+              {TEKS_UI.beranda.modalHapusKonfirmasi}
+            </button>
+          </div>
+        </div>
       </ModalAksesibel>
     </KerangkaSidebar>
   );

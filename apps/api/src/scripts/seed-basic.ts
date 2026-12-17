@@ -43,9 +43,10 @@ async function jalankanSeedDasar() {
     const proyekRepo = new ProyekRepository(koneksiDb.db);
     const proyekService = new ProyekService(proyekRepo);
     const proyekSaatIni = await proyekService.daftar(workspaceId);
+    let projectId = proyekSaatIni[0]?.id;
 
-    if (proyekSaatIni.length === 0) {
-      await proyekService.buat(workspaceId, {
+    if (!projectId) {
+      const dibuat = await proyekService.buat(workspaceId, {
         name: 'Proyek KP Notula',
         focus_summary: 'Menyusun fondasi ruang kerja, kalender proyek, dan alur koreksi catatan.',
         category: 'kuliah',
@@ -53,14 +54,21 @@ async function jalankanSeedDasar() {
         start_date: '2026-12-16',
         end_date: '2027-01-16',
       });
+      projectId = dibuat.id;
       console.info('[seed] 1 proyek contoh ditambahkan.');
     }
 
     const orangRepo = new OrangRepository(koneksiDb.db);
-    const orangService = new OrangService(orangRepo);
-    if ((await orangService.daftar(workspaceId)).length === 0) {
-      await orangService.buat(workspaceId, { display_name: 'Dina', aliases: ['din', '@dina'] });
-      await orangService.buat(workspaceId, { display_name: 'Budi', aliases: ['mas budi'] });
+    const orangService = new OrangService(orangRepo, proyekRepo);
+    if ((await orangService.daftar(workspaceId, projectId)).length === 0) {
+      await orangService.buat(workspaceId, projectId, {
+        display_name: 'Dina',
+        aliases: ['din', '@dina'],
+      });
+      await orangService.buat(workspaceId, projectId, {
+        display_name: 'Budi',
+        aliases: ['mas budi'],
+      });
       console.info('[seed] 2 orang contoh ditambahkan.');
     }
 
