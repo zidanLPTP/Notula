@@ -26,7 +26,7 @@ const DAFTAR_PRIVASI: PoinPrivasi[] = [
     kode: 'ARSIP #02 / 03',
     pilLabel: '02 · Hapus Otomatis',
     judul: 'Hapus Naskah Otomatis',
-    isi: 'Naskah mentah bisa diatur terhapus otomatis setelah diproses atau dalam 7-30 hari. Daftar tugas dan kutipan singkatnya tetap tersimpan, dan cadangan server dibersihkan berkala tiap 7-14 hari.',
+    isi: 'Naskah mentah dapat diatur terhapus otomatis setelah diproses atau dalam 7 sampai 30 hari. Daftar tugas dan kutipan singkat tetap terjaga, dan salinan cadangan server dibersihkan berkala maksimal 14 hari.',
   },
   {
     label: 'POIN 03 · AKSES & BERBAGI',

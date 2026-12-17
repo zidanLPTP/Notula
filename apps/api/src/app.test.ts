@@ -1,8 +1,10 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buatAplikasi } from './app.js';
-import type { KoneksiBasisData } from './db/client.js';
+import { bersihkanFisikRetensi, type KoneksiBasisData } from './db/client.js';
 import { sessions } from './db/schema.js';
+import { buatLogger } from './infra/logger.js';
+import { buatPenanganGalat } from './middleware/error-handler.js';
 import { hashKataSandi, hashScrypt, verifikasiKataSandi } from './infra/sandi.js';
 import { hashToken } from './infra/token.js';
 import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
@@ -231,5 +233,43 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
         `Method ${r.method.toUpperCase()} ${r.path} belum ada di OpenAPI`,
       ).toBeDefined();
     }
+  });
+
+  it('memeriksa GET /api/v1/health, bersihkanFisikRetensi di luar transaksi, dan pemetaan kode error PostgreSQL', async () => {
+    const resHealth = await request(app).get('/api/v1/health').expect(200);
+    expect(resHealth.body.ok).toBe(true);
+    expect(resHealth.body.db).toBe('postgresql');
+
+    await expect(bersihkanFisikRetensi(koneksiDb.pool, koneksiDb.schema)).resolves.toBeUndefined();
+
+    const penangan = buatPenanganGalat(buatLogger('silent'));
+    const panggil = (err: unknown) => {
+      let statusKode = 0;
+      let payload: unknown;
+      const resPalsu = {
+        status(kode: number) {
+          statusKode = kode;
+          return this;
+        },
+        json(isi: unknown) {
+          payload = isi;
+          return this;
+        },
+      };
+      penangan(
+        err,
+        { path: '/uji', method: 'POST' } as never,
+        resPalsu as never,
+        (() => {}) as never,
+      );
+      return { statusKode, payload: payload as { error: { code: string } } };
+    };
+
+    expect(panggil({ code: '23505' })).toEqual({
+      statusKode: 409,
+      payload: { error: { code: 'DATA_SUDAH_ADA', message: 'Data yang sama sudah terdaftar.' } },
+    });
+    expect(panggil({ cause: { code: '23503' } }).statusKode).toBe(400);
+    expect(panggil({ cause: { code: '22P02' } }).statusKode).toBe(400);
   });
 });

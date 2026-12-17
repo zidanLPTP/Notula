@@ -66,6 +66,7 @@ export class SumberRepository {
   constructor(
     private readonly db: BasisDataNotula,
     private readonly pool: pg.Pool,
+    private readonly schema: string = 'public',
   ) {}
 
   async daftarPerProyek(workspaceId: string, projectId: string): Promise<SumberDto[]> {
@@ -239,7 +240,7 @@ export class SumberRepository {
     if (!baris) return null;
 
     try {
-      await bersihkanFisikRetensi(this.pool);
+      await bersihkanFisikRetensi(this.pool, this.schema);
     } catch {
       // Abaikan bila koneksi tidak mengizinkan VACUUM eksplisit; autovacuum tetap berjalan.
     }

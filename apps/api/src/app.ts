@@ -73,7 +73,7 @@ export function buatAplikasi(
   app.use(cookieParser());
 
   // Cek kesehatan proses dan koneksi pool PostgreSQL.
-  app.get('/health', async (_req, res, next) => {
+  app.get(['/health', '/api/v1/health'], async (_req, res, next) => {
     try {
       await koneksiDb.pool.query('SELECT 1');
       res.json({
@@ -97,7 +97,7 @@ export function buatAplikasi(
     );
   }
 
-  const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.pool);
+  const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.pool, koneksiDb.schema);
   const authService = new AuthService(authRepo);
   const wajibAuth = buatMiddlewareAuth(authRepo);
   const rateLimiterAuth = buatRateLimiterAuth(env.NODE_ENV !== 'test');
@@ -126,7 +126,7 @@ export function buatAplikasi(
   const orangRepo = new OrangRepository(koneksiDb.db);
   const orangService = new OrangService(orangRepo);
 
-  const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.pool);
+  const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.pool, koneksiDb.schema);
   const sumberService = new SumberService(sumberRepo, proyekRepo, env, antreanRepo, worker);
   const rateLimiterSumber = buatRateLimiterSumber(env.NODE_ENV !== 'test');
   const rateLimiterTamu = buatRateLimiterTamu(env.NODE_ENV !== 'test');

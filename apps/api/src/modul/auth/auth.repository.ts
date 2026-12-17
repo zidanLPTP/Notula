@@ -1,6 +1,6 @@
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import type pg from 'pg';
-import type { BasisDataNotula } from '../../db/client.js';
+import { bersihkanFisikRetensi, type BasisDataNotula } from '../../db/client.js';
 import {
   itemMentions,
   items,
@@ -20,6 +20,7 @@ export class AuthRepository {
   constructor(
     private readonly db: BasisDataNotula,
     private readonly pool: pg.Pool,
+    private readonly schema: string = 'public',
   ) {}
 
   async cariPenggunaDenganEmail(email: string) {
@@ -224,7 +225,7 @@ export class AuthRepository {
   async hapusAkun(userId: string) {
     await this.db.delete(users).where(eq(users.id, userId));
     try {
-      await this.pool.query('VACUUM (ANALYZE) segments, sources, items');
+      await bersihkanFisikRetensi(this.pool, this.schema, ['segments', 'sources', 'items']);
     } catch {
       // Abaikan bila tidak diizinkan pada koneksi pool terbatas.
     }

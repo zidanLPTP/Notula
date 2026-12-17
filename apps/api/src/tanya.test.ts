@@ -100,13 +100,43 @@ describe('Tanya Proyek Berbasis PostgreSQL tsvector & Sitasi', () => {
       ),
     ).toBe(false);
 
-    // 2. Kueri dengan karakter khusus FTS5 tidak boleh error 500.
+    // 2. Kueri dengan karakter khusus tsquery tidak boleh error 500.
     const resKhusus = await agenA
       .post(`/api/v1/projects/${proyek1Id}/ask`)
       .set('X-CSRF-Token', csrfA)
       .send({ question: 'proyektor: "aula"* (teknisi)^?' })
       .expect(200);
     expect(resKhusus.body.total_matched).toBeGreaterThanOrEqual(1);
+
+    // 2b. Kamus 'simple' mengindeks singkatan pendek (PJ, RAB) dan aman untuk tanda baca "cek?", "a&b".
+    await agenA
+      .post(`/api/v1/projects/${proyek1Id}/sources`)
+      .set('X-CSRF-Token', csrfA)
+      .send({
+        type: 'text',
+        title: 'Koordinasi RAB',
+        raw_text: 'Rina: Cek berkas RAB dan tentukan PJ konsumsi hari ini.',
+      })
+      .expect(201);
+
+    const resSingkatan = await agenA
+      .post(`/api/v1/projects/${proyek1Id}/ask`)
+      .set('X-CSRF-Token', csrfA)
+      .send({ question: 'Siapa PJ RAB?' })
+      .expect(200);
+    expect(resSingkatan.body.total_matched).toBeGreaterThanOrEqual(1);
+
+    await agenA
+      .post(`/api/v1/projects/${proyek1Id}/ask`)
+      .set('X-CSRF-Token', csrfA)
+      .send({ question: 'cek?' })
+      .expect(200);
+
+    await agenA
+      .post(`/api/v1/projects/${proyek1Id}/ask`)
+      .set('X-CSRF-Token', csrfA)
+      .send({ question: 'a&b' })
+      .expect(200);
 
     // 3. Isolasi workspace: pemilik lain mendapat 404.
     const agenB = request.agent(app);

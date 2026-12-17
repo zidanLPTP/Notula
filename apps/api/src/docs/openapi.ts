@@ -76,13 +76,30 @@ export function buatSpesifikasiOpenApi() {
     method: 'get',
     path: '/health',
     tags: ['Sistem'],
-    summary: 'Cek kesehatan server dan status SQLite WAL',
+    summary: 'Cek kesehatan server dan koneksi PostgreSQL',
     responses: {
       200: {
         description: 'Server dan basis data siap melayani',
         content: {
           'application/json': {
-            schema: z.object({ ok: z.boolean(), wal: z.string(), time: z.string() }),
+            schema: z.object({ ok: z.boolean(), db: z.string(), time: z.string() }),
+          },
+        },
+      },
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/health',
+    tags: ['Sistem'],
+    summary: 'Cek kesehatan server dan koneksi PostgreSQL (v1)',
+    responses: {
+      200: {
+        description: 'Server dan basis data siap melayani',
+        content: {
+          'application/json': {
+            schema: z.object({ ok: z.boolean(), db: z.string(), time: z.string() }),
           },
         },
       },

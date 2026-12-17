@@ -445,7 +445,7 @@ export async function jalankanEkstraksiSumber(
 
     if (sourceRow.retention === 'delete_after_processing') {
       try {
-        await bersihkanFisikRetensi(pool);
+        await bersihkanFisikRetensi(pool, koneksiDb.schema);
       } catch {
         // Abaikan bila tidak diizinkan; autovacuum tetap membersihkan dead tuples.
       }
@@ -496,7 +496,7 @@ export async function jalankanSweepRetention(
 
   if (disapu > 0 && runVacuum) {
     try {
-      await bersihkanFisikRetensi(pool);
+      await bersihkanFisikRetensi(pool, koneksiDb.schema);
     } catch {
       // Abaikan bila koneksi tidak mengizinkan VACUUM eksplisit.
     }

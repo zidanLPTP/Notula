@@ -21,7 +21,8 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
 
 - **Node.js** `22.x` (lihat `.nvmrc`)
 - **npm** `10.x` atau lebih baru
-- **Alat build C++** (untuk kompilasi native `better-sqlite3` & `argon2` saat `npm install`)
+- **PostgreSQL** `16` atau lebih baru
+- **Alat build C++** (untuk kompilasi native `argon2` saat `npm install` jika prebuilt tidak tersedia)
 
 ---
 
@@ -35,8 +36,15 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
    ```bash
    cp .env.example .env
    ```
-   Isi `SESSION_SECRET` dan `ENCRYPTION_KEY` minimal 32 karakter acak.
-3. **Isi data contoh awal (opsional):**
+   Sesuaikan variabel PostgreSQL & keamanan di `.env`:
+   - `DATABASE_URL`: string koneksi PostgreSQL (mis. `postgresql://user:sandi@localhost:5432/notula`).
+   - `DB_POOL_MAX`: batas koneksi pool API utama (bawaan `10`, ditambah `2` untuk `worker_threads`).
+   - `DB_IDLE_TIMEOUT_MS`: waktu tunggu koneksi menganggur dalam milidetik (bawaan `30000`).
+   - `DB_SCHEMA` *(opsional)*: nama schema target jika ingin memisahkan dari `public`.
+   - `TEST_DATABASE_URL` *(khusus pengujian)*: basis data terpisah untuk `npm test` / `npm run test:e2e`.
+   - `SESSION_SECRET` dan `ENCRYPTION_KEY`: minimal 32 karakter acak.
+3. **Migrasi skema dari nol & data contoh awal:**
+   Skema PostgreSQL 16 (kolom `search_tsv` + indeks `GIN`, `TIMESTAMPTZ`, `JSONB`, dan antrean `FOR UPDATE SKIP LOCKED`) dimigrasi otomatis saat API/seed berjalan. Untuk mengisi 1 data contoh awal (opsional):
    ```bash
    npm run seed --workspace=@notula/api
    ```
@@ -53,7 +61,9 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
 
 ## Deployment VPS Linux Kecil & Docker
 
-> **Catatan Lingkungan Hosting:** Notula menggunakan SQLite mode WAL, modul native (`better-sqlite3`, `argon2`), serta `worker_threads` untuk pemrosesan latar belakang. **Shared hosting berbasis cPanel/Passenger tidak didukung** karena pembatasan kompilasi native dan pematian proses idle. Gunakan **VPS Linux kecil** (1 vCPU, 1–2 GB RAM) dengan **Docker** dan reverse proxy (Caddy/Nginx/Coolify).
+> **Catatan Lingkungan Hosting:** Notula menggunakan **PostgreSQL 16** (pencarian `tsvector` + indeks `GIN`, antrean `SELECT ... FOR UPDATE SKIP LOCKED`, `TIMESTAMPTZ`, dan `JSONB`), modul `argon2`, serta `worker_threads` untuk pemrosesan latar belakang. Gunakan **VPS Linux kecil** (1 vCPU, 1–2 GB RAM) dengan **Docker** dan reverse proxy (Caddy/Nginx/Coolify).
+>
+> **Catatan Retensi Fisik MVCC:** Penghapusan naskah mentah menjalankan `VACUUM (ANALYZE)` di luar transaksi untuk menandai ruang kosong (*dead tuples*) agar dapat dipakai ulang dan memperbarui statistik kueri; operasi ini tidak langsung mengecilkan ukuran berkas disk ke sistem operasi.
 
 ### Menjalankan dengan Docker Compose
 
@@ -74,10 +84,10 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
 
 ### Cadangan Basis Data Berkala
 
-Gunakan `scripts/backup.sh` melalui cron harian untuk mencadangkan SQLite WAL secara konsisten beserta rotasi otomatis cadangan lama (bawaan 14 hari):
+Gunakan `scripts/backup.sh` melalui cron harian (membutuhkan `postgresql-client` versi 16+) untuk mencadangkan PostgreSQL via `pg_dump` terkompresi beserta rotasi otomatis cadangan lama (bawaan 14 hari):
 
 ```bash
-DATABASE_PATH=/app/data/notula.db BACKUP_DIR=/var/backups/notula RETENTION_DAYS=14 bash scripts/backup.sh
+DATABASE_URL="postgresql://notula:sandi@localhost:5432/notula" BACKUP_DIR=/var/backups/notula RETENTION_DAYS=14 bash scripts/backup.sh
 ```
 
 ---

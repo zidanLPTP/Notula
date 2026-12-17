@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     testTimeout: 10_000,
     hookTimeout: 10_000,
+    maxWorkers: 2,
     projects: [
       'packages/shared/vitest.config.ts',
       'packages/nlp/vitest.config.ts',

@@ -28,7 +28,7 @@ const FOLDER_INI = path.dirname(fileURLToPath(import.meta.url));
 const FOLDER_MIGRASI = path.join(FOLDER_INI, 'migrations');
 
 function validasiNamaSchema(nama: string): string {
-  if (!/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(nama)) {
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(nama)) {
     throw new Error(`Nama schema PostgreSQL tidak valid: ${nama}`);
   }
   return nama;
@@ -79,9 +79,15 @@ export async function bukaBasisData(
 }
 
 /**
- * Membersihkan dead tuples MVCC pada tabel segments dan sources di luar blok transaksi
+ * Membersihkan dead tuples MVCC pada tabel target di luar blok transaksi
  * setelah penghapusan data mentah (AC-07).
  */
-export async function bersihkanFisikRetensi(pool: pg.Pool): Promise<void> {
-  await pool.query('VACUUM (ANALYZE) segments, sources');
+export async function bersihkanFisikRetensi(
+  pool: pg.Pool,
+  schema: string = 'public',
+  tabel: readonly ('segments' | 'sources' | 'items')[] = ['segments', 'sources'],
+): Promise<void> {
+  const sc = validasiNamaSchema(schema);
+  const daftarTabel = tabel.map((t) => `"${sc}"."${t}"`).join(', ');
+  await pool.query(`VACUUM (ANALYZE) ${daftarTabel}`);
 }

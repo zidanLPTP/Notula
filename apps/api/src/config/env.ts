@@ -9,7 +9,13 @@ const skemaEnv = z.object({
     .default('postgresql://postgres:postgres@127.0.0.1:5432/notula'),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1000).max(300000).default(30000),
-  DB_SCHEMA: z.string().min(1).optional(),
+  DB_SCHEMA: z
+    .string()
+    .regex(
+      /^[a-z_][a-z0-9_]{0,62}$/,
+      'DB_SCHEMA hanya boleh berisi huruf kecil, angka, dan underscore, serta diawali huruf atau underscore',
+    )
+    .optional(),
   SESSION_SECRET: z
     .string()
     .min(32, 'SESSION_SECRET minimal 32 karakter')

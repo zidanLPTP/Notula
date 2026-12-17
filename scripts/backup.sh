@@ -14,13 +14,24 @@ if [ -z "$DB_URL" ]; then
 fi
 
 if ! command -v pg_dump >/dev/null 2>&1; then
-  echo "Perintah pg_dump tidak ditemukan." >&2
+  echo "Perintah pg_dump tidak ditemukan. Pasang postgresql-client versi 16 atau lebih baru." >&2
+  exit 1
+fi
+
+PG_DUMP_MAJOR="$(pg_dump --version | sed -E 's/.* ([0-9]+)\..*/\1/')"
+if [ -n "$PG_DUMP_MAJOR" ] && [ "$PG_DUMP_MAJOR" -lt 16 ] 2>/dev/null; then
+  echo "Versi pg_dump ($PG_DUMP_MAJOR) terlalu lama; dibutuhkan PostgreSQL client >= 16." >&2
   exit 1
 fi
 
 mkdir -p "$BACKUP_DIR"
 
 pg_dump --no-owner --no-acl "$DB_URL" | gzip -f > "$TARGET"
+if [ ! -s "$TARGET" ]; then
+  echo "Berkas cadangan kosong atau gagal dibuat: $TARGET" >&2
+  rm -f "$TARGET"
+  exit 1
+fi
 gzip -t "$TARGET"
 echo "Cadangan tersimpan: ${TARGET}"
 
