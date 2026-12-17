@@ -14,12 +14,15 @@ export function hitungEstimasiBiayaUsd(tokensIn: number, tokensOut: number): num
 export class BudgetLlmRepository {
   constructor(private readonly db: BasisDataNotula) {}
 
-  private pastikanBarisHariIni(workspaceId: string, day: string): typeof llmUsage.$inferSelect {
-    const ada = this.db
+  private async pastikanBarisHariIni(
+    workspaceId: string,
+    day: string,
+  ): Promise<typeof llmUsage.$inferSelect> {
+    const [ada] = await this.db
       .select()
       .from(llmUsage)
       .where(and(eq(llmUsage.workspace_id, workspaceId), eq(llmUsage.day, day)))
-      .get();
+      .limit(1);
     if (ada) return ada;
 
     const baru = {
@@ -32,26 +35,30 @@ export class BudgetLlmRepository {
       cost_est_usd: 0,
       cache_hits: 0,
     };
-    this.db.insert(llmUsage).values(baru).run();
-    return baru;
+    await this.db.insert(llmUsage).values(baru).onConflictDoNothing();
+    const [terbaru] = await this.db
+      .select()
+      .from(llmUsage)
+      .where(and(eq(llmUsage.workspace_id, workspaceId), eq(llmUsage.day, day)))
+      .limit(1);
+    return terbaru ?? baru;
   }
 
-  ambilStatistikBulan(
+  async ambilStatistikBulan(
     workspaceId: string,
     bulanYm: string = new Date().toISOString().slice(0, 7),
-  ): StatistikKuotaDto {
-    const setting = this.db
+  ): Promise<StatistikKuotaDto> {
+    const [setting] = await this.db
       .select()
       .from(aiSettings)
       .where(eq(aiSettings.workspace_id, workspaceId))
-      .get();
+      .limit(1);
 
     const anggaran = setting?.monthly_budget_usd ?? 5;
-    const rows = this.db
+    const rows = await this.db
       .select()
       .from(llmUsage)
-      .where(and(eq(llmUsage.workspace_id, workspaceId), like(llmUsage.day, `${bulanYm}%`)))
-      .all();
+      .where(and(eq(llmUsage.workspace_id, workspaceId), like(llmUsage.day, `${bulanYm}%`)));
 
     let calls = 0;
     let tokensIn = 0;
@@ -81,21 +88,21 @@ export class BudgetLlmRepository {
     };
   }
 
-  masihAdaKuota(workspaceId: string, bulanYm?: string): boolean {
-    const stat = this.ambilStatistikBulan(workspaceId, bulanYm);
+  async masihAdaKuota(workspaceId: string, bulanYm?: string): Promise<boolean> {
+    const stat = await this.ambilStatistikBulan(workspaceId, bulanYm);
     return !stat.budget_reached;
   }
 
-  catatPanggilan(
+  async catatPanggilan(
     workspaceId: string,
     tokensIn: number,
     tokensOut: number,
     biayaUsd?: number,
     day: string = new Date().toISOString().slice(0, 10),
-  ): void {
-    const baris = this.pastikanBarisHariIni(workspaceId, day);
+  ): Promise<void> {
+    const baris = await this.pastikanBarisHariIni(workspaceId, day);
     const tambahanBiaya = biayaUsd ?? hitungEstimasiBiayaUsd(tokensIn, tokensOut);
-    this.db
+    await this.db
       .update(llmUsage)
       .set({
         calls: baris.calls + 1,
@@ -103,18 +110,19 @@ export class BudgetLlmRepository {
         tokens_out: baris.tokens_out + tokensOut,
         cost_est_usd: Number((baris.cost_est_usd + tambahanBiaya).toFixed(6)),
       })
-      .where(eq(llmUsage.id, baris.id))
-      .run();
+      .where(eq(llmUsage.id, baris.id));
   }
 
-  catatCacheHit(workspaceId: string, day: string = new Date().toISOString().slice(0, 10)): void {
-    const baris = this.pastikanBarisHariIni(workspaceId, day);
-    this.db
+  async catatCacheHit(
+    workspaceId: string,
+    day: string = new Date().toISOString().slice(0, 10),
+  ): Promise<void> {
+    const baris = await this.pastikanBarisHariIni(workspaceId, day);
+    await this.db
       .update(llmUsage)
       .set({
         cache_hits: baris.cache_hits + 1,
       })
-      .where(eq(llmUsage.id, baris.id))
-      .run();
+      .where(eq(llmUsage.id, baris.id));
   }
 }

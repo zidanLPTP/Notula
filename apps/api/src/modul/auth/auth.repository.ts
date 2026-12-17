@@ -1,5 +1,5 @@
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
-import type Database from 'better-sqlite3';
+import type pg from 'pg';
 import type { BasisDataNotula } from '../../db/client.js';
 import {
   itemMentions,
@@ -19,18 +19,20 @@ import type { SesiPemilikAktif } from '../../middleware/auth.js';
 export class AuthRepository {
   constructor(
     private readonly db: BasisDataNotula,
-    private readonly sqlite: Database.Database,
+    private readonly pool: pg.Pool,
   ) {}
 
-  cariPenggunaDenganEmail(email: string) {
-    return this.db.select().from(users).where(eq(users.email, email)).get();
+  async cariPenggunaDenganEmail(email: string) {
+    const [baris] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    return baris;
   }
 
-  cariPenggunaDenganId(id: string) {
-    return this.db.select().from(users).where(eq(users.id, id)).get();
+  async cariPenggunaDenganId(id: string) {
+    const [baris] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return baris;
   }
 
-  buatAkunDanRuangKerja(data: {
+  async buatAkunDanRuangKerja(data: {
     userId: string;
     workspaceId: string;
     sessionId: string;
@@ -41,79 +43,62 @@ export class AuthRepository {
     expiresAt: string;
     nowIso: string;
   }) {
-    const jalankan = this.sqlite.transaction(() => {
-      this.db
-        .insert(users)
-        .values({
-          id: data.userId,
-          email: data.email,
-          password_hash: data.passwordHash,
-          name: data.name,
-          tz: 'Asia/Jakarta',
-          created_at: data.nowIso,
-        })
-        .run();
+    await this.db.transaction(async (tx) => {
+      await tx.insert(users).values({
+        id: data.userId,
+        email: data.email,
+        password_hash: data.passwordHash,
+        name: data.name,
+        tz: 'Asia/Jakarta',
+        created_at: data.nowIso,
+      });
 
-      this.db
-        .insert(workspaces)
-        .values({
-          id: data.workspaceId,
-          name: `Ruang Kerja ${data.name}`,
-          owner_id: data.userId,
-          next_item_number: 1,
-          created_at: data.nowIso,
-        })
-        .run();
+      await tx.insert(workspaces).values({
+        id: data.workspaceId,
+        name: `Ruang Kerja ${data.name}`,
+        owner_id: data.userId,
+        next_item_number: 1,
+        created_at: data.nowIso,
+      });
 
-      this.db
-        .insert(memberships)
-        .values({
-          workspace_id: data.workspaceId,
-          user_id: data.userId,
-          role: 'owner',
-        })
-        .run();
+      await tx.insert(memberships).values({
+        workspace_id: data.workspaceId,
+        user_id: data.userId,
+        role: 'owner',
+      });
 
-      this.db
-        .insert(sessions)
-        .values({
-          id: data.sessionId,
-          user_id: data.userId,
-          token_hash: data.tokenHash,
-          expires_at: data.expiresAt,
-          created_at: data.nowIso,
-        })
-        .run();
+      await tx.insert(sessions).values({
+        id: data.sessionId,
+        user_id: data.userId,
+        token_hash: data.tokenHash,
+        expires_at: data.expiresAt,
+        created_at: data.nowIso,
+      });
     });
-
-    jalankan();
   }
 
-  buatSesi(data: {
+  async buatSesi(data: {
     id: string;
     userId: string;
     tokenHash: string;
     expiresAt: string;
     nowIso: string;
   }) {
-    this.db
-      .insert(sessions)
-      .values({
-        id: data.id,
-        user_id: data.userId,
-        token_hash: data.tokenHash,
-        expires_at: data.expiresAt,
-        created_at: data.nowIso,
-      })
-      .run();
+    await this.db.insert(sessions).values({
+      id: data.id,
+      user_id: data.userId,
+      token_hash: data.tokenHash,
+      expires_at: data.expiresAt,
+      created_at: data.nowIso,
+    });
   }
 
-  hapusSesiDenganId(sessionId: string) {
-    this.db.delete(sessions).where(eq(sessions.id, sessionId)).run();
+  async hapusSesiDenganId(sessionId: string) {
+    await this.db.delete(sessions).where(eq(sessions.id, sessionId));
   }
 
-  cariSesiAktifDenganHash(tokenHash: string, nowIso: string): SesiPemilikAktif | null {
-    const baris = this.db
+  async cariSesiAktifDenganHash(tokenHash: string, nowIso: string): Promise<SesiPemilikAktif | null> {
+    const [baris] = await this.db
       .select({
         sessionId: sessions.id,
         userId: users.id,
@@ -127,19 +112,22 @@ export class AuthRepository {
       .innerJoin(memberships, eq(memberships.user_id, users.id))
       .innerJoin(workspaces, eq(memberships.workspace_id, workspaces.id))
       .where(and(eq(sessions.token_hash, tokenHash), gt(sessions.expires_at, nowIso)))
-      .get();
+      .limit(1);
 
     return baris ?? null;
   }
 
-  ambilProfilLengkap(userId: string, workspaceId: string) {
-    const user = this.db.select().from(users).where(eq(users.id, userId)).get();
-    const workspace = this.db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get();
-    const jumlahRow = this.db
+  async ambilProfilLengkap(userId: string, workspaceId: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
+    const [workspace] = await this.db
+      .select()
+      .from(workspaces)
+      .where(eq(workspaces.id, workspaceId))
+      .limit(1);
+    const [jumlahRow] = await this.db
       .select({ total: count() })
       .from(projects)
-      .where(and(eq(projects.workspace_id, workspaceId), isNull(projects.archived_at)))
-      .get();
+      .where(and(eq(projects.workspace_id, workspaceId), isNull(projects.archived_at)));
 
     if (!user || !workspace) return null;
 
@@ -155,17 +143,17 @@ export class AuthRepository {
         id: workspace.id,
         name: workspace.name,
         next_item_number: workspace.next_item_number,
-        project_count: jumlahRow?.total ?? 0,
+        project_count: Number(jumlahRow?.total ?? 0),
       },
     };
   }
 
-  perbaruiProfil(userId: string, pembaruan: { name?: string; tz?: string }) {
-    this.db.update(users).set(pembaruan).where(eq(users.id, userId)).run();
+  async perbaruiProfil(userId: string, pembaruan: { name?: string; tz?: string }) {
+    await this.db.update(users).set(pembaruan).where(eq(users.id, userId));
   }
 
-  eksporDataAkun(userId: string, workspaceId: string) {
-    const user = this.db
+  async eksporDataAkun(userId: string, workspaceId: string) {
+    const [user] = await this.db
       .select({
         id: users.id,
         name: users.name,
@@ -175,29 +163,29 @@ export class AuthRepository {
       })
       .from(users)
       .where(eq(users.id, userId))
-      .get();
-    const workspace = this.db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get();
-    const daftarProyek = this.db
+      .limit(1);
+    const [workspace] = await this.db
+      .select()
+      .from(workspaces)
+      .where(eq(workspaces.id, workspaceId))
+      .limit(1);
+    const daftarProyek = await this.db
       .select()
       .from(projects)
-      .where(eq(projects.workspace_id, workspaceId))
-      .all();
-    const daftarOrang = this.db
+      .where(eq(projects.workspace_id, workspaceId));
+    const daftarOrang = await this.db
       .select()
       .from(people)
-      .where(eq(people.workspace_id, workspaceId))
-      .all();
-    const daftarSumber = this.db
+      .where(eq(people.workspace_id, workspaceId));
+    const daftarSumber = await this.db
       .select()
       .from(sources)
-      .where(eq(sources.workspace_id, workspaceId))
-      .all();
-    const daftarItem = this.db
+      .where(eq(sources.workspace_id, workspaceId));
+    const daftarItem = await this.db
       .select()
       .from(items)
-      .where(eq(items.workspace_id, workspaceId))
-      .all();
-    const daftarTautan = this.db
+      .where(eq(items.workspace_id, workspaceId));
+    const daftarTautan = await this.db
       .select({
         id: shareLinks.id,
         target_type: shareLinks.target_type,
@@ -208,13 +196,16 @@ export class AuthRepository {
         created_at: shareLinks.created_at,
       })
       .from(shareLinks)
-      .where(eq(shareLinks.workspace_id, workspaceId))
-      .all();
-    const daftarSampel = this.db
+      .where(eq(shareLinks.workspace_id, workspaceId));
+    const daftarSampel = await this.db
       .select()
       .from(labelSamples)
-      .where(eq(labelSamples.workspace_id, workspaceId))
-      .all();
+      .where(eq(labelSamples.workspace_id, workspaceId));
+    const [jumlahKutipan] = await this.db
+      .select({ total: count() })
+      .from(itemMentions)
+      .innerJoin(items, eq(itemMentions.item_id, items.id))
+      .where(eq(items.workspace_id, workspaceId));
 
     return {
       exported_at: new Date().toISOString(),
@@ -226,20 +217,16 @@ export class AuthRepository {
       items: daftarItem,
       share_links: daftarTautan,
       label_samples: daftarSampel,
-      item_mentions_count: this.db.select({ total: count() }).from(itemMentions).get()?.total ?? 0,
+      item_mentions_count: Number(jumlahKutipan?.total ?? 0),
     };
   }
 
-  hapusAkun(userId: string) {
-    this.sqlite.transaction(() => {
-      this.db.delete(users).where(eq(users.id, userId)).run();
-    })();
-    this.sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
-    this.sqlite.exec("INSERT INTO items_fts(items_fts) VALUES ('optimize');");
+  async hapusAkun(userId: string) {
+    await this.db.delete(users).where(eq(users.id, userId));
     try {
-      this.sqlite.pragma('wal_checkpoint(TRUNCATE)');
+      await this.pool.query('VACUUM (ANALYZE) segments, sources, items');
     } catch {
-      // Abaikan pada DB :memory:.
+      // Abaikan bila tidak diizinkan pada koneksi pool terbatas.
     }
   }
 }

@@ -10,8 +10,8 @@ export class ProyekService {
     return this.repo.daftarAktif(workspaceId);
   }
 
-  ambilDetail(workspaceId: string, projectId: string) {
-    const proyek = this.repo.cariDenganId(workspaceId, projectId);
+  async ambilDetail(workspaceId: string, projectId: string) {
+    const proyek = await this.repo.cariDenganId(workspaceId, projectId);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
@@ -35,7 +35,7 @@ export class ProyekService {
     });
   }
 
-  sunting(workspaceId: string, projectId: string, masukan: MasukanSuntingProyek) {
+  async sunting(workspaceId: string, projectId: string, masukan: MasukanSuntingProyek) {
     const pembaruan = {
       ...(masukan.name !== undefined ? { name: masukan.name } : {}),
       ...(masukan.focus_summary !== undefined ? { focus_summary: masukan.focus_summary } : {}),
@@ -45,15 +45,15 @@ export class ProyekService {
       ...(masukan.end_date !== undefined ? { end_date: masukan.end_date } : {}),
       updated_at: new Date().toISOString(),
     };
-    const hasil = this.repo.perbarui(workspaceId, projectId, pembaruan);
+    const hasil = await this.repo.perbarui(workspaceId, projectId, pembaruan);
     if (!hasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
     return hasil;
   }
 
-  arsipkan(workspaceId: string, projectId: string) {
-    const berhasil = this.repo.arsipkan(workspaceId, projectId, new Date().toISOString());
+  async arsipkan(workspaceId: string, projectId: string) {
+    const berhasil = await this.repo.arsipkan(workspaceId, projectId, new Date().toISOString());
     if (!berhasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }

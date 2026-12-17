@@ -45,12 +45,12 @@ export class TanyaService {
     projectId: string,
     input: TanyaProyekInput,
   ): Promise<TanyaProyekResponDto> {
-    const proyek = this.tanyaRepo.ambilProyekAktif(workspaceId, projectId);
+    const proyek = await this.tanyaRepo.ambilProyekAktif(workspaceId, projectId);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
 
-    const barisCocok: BarisSegmenCocok[] = this.tanyaRepo.cariSegmenRelevan(
+    const barisCocok: BarisSegmenCocok[] = await this.tanyaRepo.cariSegmenRelevan(
       workspaceId,
       projectId,
       input.question,
@@ -77,13 +77,13 @@ export class TanyaService {
     }));
 
     const jawabanEkstraktif = susunJawabanEkstraktif(sitasi);
-    const pengaturan = this.pengaturanRepo.ambilPengaturanMentah(workspaceId);
+    const pengaturan = await this.pengaturanRepo.ambilPengaturanMentah(workspaceId);
 
     if (
       !pengaturan ||
       pengaturan.mode === 'off' ||
       !pengaturan.base_url ||
-      !this.budgetRepo.masihAdaKuota(workspaceId)
+      !(await this.budgetRepo.masihAdaKuota(workspaceId))
     ) {
       return {
         answer: jawabanEkstraktif,
@@ -156,7 +156,7 @@ export class TanyaService {
       if (!konten) throw new Error('Konten kosong');
       const parsed = skemaResponLlmTanya.parse(JSON.parse(konten));
 
-      this.budgetRepo.catatPanggilan(
+      await this.budgetRepo.catatPanggilan(
         workspaceId,
         body.usage?.prompt_tokens ?? 120,
         body.usage?.completion_tokens ?? 60,

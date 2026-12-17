@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import { and, desc, eq } from 'drizzle-orm';
-import type Database from 'better-sqlite3';
 import {
   formatNomorTampil,
   type OverridesGabungDto,
@@ -8,20 +7,18 @@ import {
   type ProposalStatus,
 } from '@notula/shared';
 import type { BasisDataNotula } from '../../db/client.js';
+import { bacaJsonKolom } from '../../db/json-kolom.js';
 import { itemEvents, itemProposals, items } from '../../db/schema.js';
 import { LABEL_STATUS_KERJA } from '../item/snapshot-event.js';
 
 export class ProposalRepository {
-  constructor(
-    private readonly db: BasisDataNotula,
-    private readonly sqlite: Database.Database,
-  ) {}
+  constructor(private readonly db: BasisDataNotula) {}
 
-  daftarPerProyek(
+  async daftarPerProyek(
     workspaceId: string,
     projectId: string,
     status?: ProposalStatus,
-  ): ProposalItemDto[] {
+  ): Promise<ProposalItemDto[]> {
     const kondisi = [
       eq(itemProposals.workspace_id, workspaceId),
       eq(itemProposals.project_id, projectId),
@@ -30,7 +27,7 @@ export class ProposalRepository {
       kondisi.push(eq(itemProposals.status, status));
     }
 
-    const rows = this.db
+    const rows = await this.db
       .select({
         proposal: itemProposals,
         target_display_number: items.display_number,
@@ -39,8 +36,7 @@ export class ProposalRepository {
       .from(itemProposals)
       .leftJoin(items, eq(itemProposals.target_item_id, items.id))
       .where(and(...kondisi))
-      .orderBy(desc(itemProposals.created_at))
-      .all();
+      .orderBy(desc(itemProposals.created_at));
 
     return rows.map(({ proposal: p, target_display_number, target_title }) => ({
       id: p.id,
@@ -57,13 +53,7 @@ export class ProposalRepository {
         : {}),
       ...(target_title !== null ? { target_title } : {}),
       proposal_type: p.proposal_type as ProposalItemDto['proposal_type'],
-      proposed_payload: (() => {
-        try {
-          return JSON.parse(p.proposed_payload) as Record<string, unknown>;
-        } catch {
-          return {};
-        }
-      })(),
+      proposed_payload: bacaJsonKolom<Record<string, unknown>>(p.proposed_payload, {}),
       score: p.score,
       status: p.status as ProposalStatus,
       created_at: p.created_at,
@@ -71,40 +61,35 @@ export class ProposalRepository {
     }));
   }
 
-  terima(
+  async terima(
     workspaceId: string,
     actorLabel: string,
     proposalId: string,
     overrides?: OverridesGabungDto,
-  ): ProposalItemDto | null {
-    const hasil = this.sqlite.transaction((): ProposalItemDto | null => {
-      const proposal = this.db
+  ): Promise<ProposalItemDto | null> {
+    return this.db.transaction(async (tx): Promise<ProposalItemDto | null> => {
+      const [proposal] = await tx
         .select()
         .from(itemProposals)
         .where(and(eq(itemProposals.id, proposalId), eq(itemProposals.workspace_id, workspaceId)))
-        .get();
+        .limit(1);
 
       if (!proposal || proposal.status !== 'pending') return null;
 
       const sekarang = new Date().toISOString();
-      let payloadObj: Record<string, unknown> = {};
-      try {
-        payloadObj = JSON.parse(proposal.proposed_payload) as Record<string, unknown>;
-      } catch {
-        payloadObj = {};
-      }
+      const payloadObj = bacaJsonKolom<Record<string, unknown>>(proposal.proposed_payload, {});
 
       if (proposal.proposal_type === 'merge' && proposal.draft_item_id) {
-        const target = this.db
+        const [target] = await tx
           .select()
           .from(items)
           .where(eq(items.id, proposal.target_item_id))
-          .get();
-        const sumber = this.db
+          .limit(1);
+        const [sumber] = await tx
           .select()
           .from(items)
           .where(eq(items.id, proposal.draft_item_id))
-          .get();
+          .limit(1);
 
         const nilaiSebelumnya = target
           ? {
@@ -121,7 +106,7 @@ export class ProposalRepository {
             overrides.assignee_person_id !== undefined ||
             overrides.due_at !== undefined)
         ) {
-          this.db
+          await tx
             .update(items)
             .set({
               ...(overrides.title !== undefined ? { title: overrides.title } : {}),
@@ -131,104 +116,86 @@ export class ProposalRepository {
               ...(overrides.due_at !== undefined ? { due_at: overrides.due_at } : {}),
               updated_at: sekarang,
             })
-            .where(eq(items.id, target.id))
-            .run();
+            .where(eq(items.id, target.id));
         }
 
-        this.db
+        await tx
           .update(items)
           .set({
             canonical_id: proposal.target_item_id,
             review_state: 'confirmed',
             updated_at: sekarang,
           })
-          .where(eq(items.id, proposal.draft_item_id))
-          .run();
+          .where(eq(items.id, proposal.draft_item_id));
 
-        this.db
-          .insert(itemEvents)
-          .values({
-            id: crypto.randomUUID(),
-            item_id: proposal.target_item_id,
-            type: 'merged',
-            actor_label: actorLabel,
-            payload: JSON.stringify({
-              merged_item_id: proposal.draft_item_id,
-              merged_display_code: sumber ? formatNomorTampil(sumber.display_number) : undefined,
-              via_proposal: proposal.id,
-              ...(nilaiSebelumnya ? { previous: nilaiSebelumnya } : {}),
-            }),
-            created_at: sekarang,
-          })
-          .run();
+        await tx.insert(itemEvents).values({
+          id: crypto.randomUUID(),
+          item_id: proposal.target_item_id,
+          type: 'merged',
+          actor_label: actorLabel,
+          payload: {
+            merged_item_id: proposal.draft_item_id,
+            merged_display_code: sumber ? formatNomorTampil(sumber.display_number) : undefined,
+            via_proposal: proposal.id,
+            ...(nilaiSebelumnya ? { previous: nilaiSebelumnya } : {}),
+          },
+          created_at: sekarang,
+        });
       } else if (proposal.proposal_type === 'status_done') {
-        this.db
+        await tx
           .update(items)
           .set({ work_state: 'done', updated_at: sekarang })
-          .where(eq(items.id, proposal.target_item_id))
-          .run();
-        this.db
-          .insert(itemEvents)
-          .values({
-            id: crypto.randomUUID(),
-            item_id: proposal.target_item_id,
-            type: 'status_changed',
-            actor_label: actorLabel,
-            payload: JSON.stringify({
-              to_work: 'done',
-              to_label: LABEL_STATUS_KERJA.done,
-              via_proposal: proposal.id,
-            }),
-            created_at: sekarang,
-          })
-          .run();
+          .where(eq(items.id, proposal.target_item_id));
+        await tx.insert(itemEvents).values({
+          id: crypto.randomUUID(),
+          item_id: proposal.target_item_id,
+          type: 'status_changed',
+          actor_label: actorLabel,
+          payload: {
+            to_work: 'done',
+            to_label: LABEL_STATUS_KERJA.done,
+            via_proposal: proposal.id,
+          },
+          created_at: sekarang,
+        });
       } else if (proposal.proposal_type === 'status_drop') {
-        this.db
+        await tx
           .update(items)
           .set({ work_state: 'dropped', updated_at: sekarang })
-          .where(eq(items.id, proposal.target_item_id))
-          .run();
-        this.db
-          .insert(itemEvents)
-          .values({
-            id: crypto.randomUUID(),
-            item_id: proposal.target_item_id,
-            type: 'status_changed',
-            actor_label: actorLabel,
-            payload: JSON.stringify({ to_work: 'dropped', via_proposal: proposal.id }),
-            created_at: sekarang,
-          })
-          .run();
+          .where(eq(items.id, proposal.target_item_id));
+        await tx.insert(itemEvents).values({
+          id: crypto.randomUUID(),
+          item_id: proposal.target_item_id,
+          type: 'status_changed',
+          actor_label: actorLabel,
+          payload: { to_work: 'dropped', via_proposal: proposal.id },
+          created_at: sekarang,
+        });
       } else if (
         proposal.proposal_type === 'status_postpone' &&
         typeof payloadObj.new_due_at === 'string'
       ) {
-        this.db
+        await tx
           .update(items)
           .set({ due_at: payloadObj.new_due_at, updated_at: sekarang })
-          .where(eq(items.id, proposal.target_item_id))
-          .run();
-        this.db
-          .insert(itemEvents)
-          .values({
-            id: crypto.randomUUID(),
-            item_id: proposal.target_item_id,
-            type: 'due_changed',
-            actor_label: actorLabel,
-            payload: JSON.stringify({
-              new_due_at: payloadObj.new_due_at,
-              via_proposal: proposal.id,
-            }),
-            created_at: sekarang,
-          })
-          .run();
+          .where(eq(items.id, proposal.target_item_id));
+        await tx.insert(itemEvents).values({
+          id: crypto.randomUUID(),
+          item_id: proposal.target_item_id,
+          type: 'due_changed',
+          actor_label: actorLabel,
+          payload: {
+            new_due_at: payloadObj.new_due_at,
+            via_proposal: proposal.id,
+          },
+          created_at: sekarang,
+        });
       }
 
-      this.db
+      await tx
         .update(itemProposals)
         .set({ status: 'accepted', resolved_at: sekarang })
-        .where(eq(itemProposals.id, proposal.id))
-        .run();
+        .where(eq(itemProposals.id, proposal.id));
 
       return {
         id: proposal.id,
@@ -244,33 +211,23 @@ export class ProposalRepository {
         created_at: proposal.created_at,
         resolved_at: sekarang,
       };
-    })();
-
-    return hasil;
+    });
   }
 
-  abaikan(workspaceId: string, proposalId: string): ProposalItemDto | null {
-    const proposal = this.db
+  async abaikan(workspaceId: string, proposalId: string): Promise<ProposalItemDto | null> {
+    const [proposal] = await this.db
       .select()
       .from(itemProposals)
       .where(and(eq(itemProposals.id, proposalId), eq(itemProposals.workspace_id, workspaceId)))
-      .get();
+      .limit(1);
 
     if (!proposal || proposal.status !== 'pending') return null;
     const sekarang = new Date().toISOString();
 
-    this.db
+    await this.db
       .update(itemProposals)
       .set({ status: 'dismissed', resolved_at: sekarang })
-      .where(eq(itemProposals.id, proposal.id))
-      .run();
-
-    let payloadObj: Record<string, unknown> = {};
-    try {
-      payloadObj = JSON.parse(proposal.proposed_payload) as Record<string, unknown>;
-    } catch {
-      payloadObj = {};
-    }
+      .where(eq(itemProposals.id, proposal.id));
 
     return {
       id: proposal.id,
@@ -280,7 +237,7 @@ export class ProposalRepository {
       draft_item_id: proposal.draft_item_id,
       target_item_id: proposal.target_item_id,
       proposal_type: proposal.proposal_type as ProposalItemDto['proposal_type'],
-      proposed_payload: payloadObj,
+      proposed_payload: bacaJsonKolom<Record<string, unknown>>(proposal.proposed_payload, {}),
       score: proposal.score,
       status: 'dismissed',
       created_at: proposal.created_at,

@@ -1,33 +1,45 @@
 import {
+  boolean,
+  customType,
+  doublePrecision,
   index,
   integer,
+  jsonb,
+  pgTable,
   primaryKey,
-  real,
-  sqliteTable,
   text,
   uniqueIndex,
-} from 'drizzle-orm/sqlite-core';
+} from 'drizzle-orm/pg-core';
 
-export const users = sqliteTable('users', {
+const timestamptzIso = customType<{ data: string; driverData: string | Date }>({
+  dataType() {
+    return 'timestamptz';
+  },
+  fromDriver(nilai: string | Date): string {
+    return nilai instanceof Date ? nilai.toISOString() : new Date(nilai).toISOString();
+  },
+});
+
+export const users = pgTable('users', {
   id: text('id').primaryKey(),
   email: text('email').notNull().unique(),
   password_hash: text('password_hash').notNull(),
   name: text('name').notNull(),
   tz: text('tz').notNull().default('Asia/Jakarta'),
-  created_at: text('created_at').notNull(),
+  created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
 
-export const workspaces = sqliteTable('workspaces', {
+export const workspaces = pgTable('workspaces', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   owner_id: text('owner_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   next_item_number: integer('next_item_number').notNull().default(1),
-  created_at: text('created_at').notNull(),
+  created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
 
-export const memberships = sqliteTable(
+export const memberships = pgTable(
   'memberships',
   {
     workspace_id: text('workspace_id')
@@ -41,7 +53,7 @@ export const memberships = sqliteTable(
   (tabel) => [primaryKey({ columns: [tabel.workspace_id, tabel.user_id] })],
 );
 
-export const projects = sqliteTable(
+export const projects = pgTable(
   'projects',
   {
     id: text('id').primaryKey(),
@@ -54,14 +66,14 @@ export const projects = sqliteTable(
     start_date: text('start_date'),
     end_date: text('end_date'),
     color: text('color').notNull().default('batu'),
-    archived_at: text('archived_at'),
-    created_at: text('created_at').notNull(),
-    updated_at: text('updated_at').notNull(),
+    archived_at: timestamptzIso('archived_at', { withTimezone: true, mode: 'string' }),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_projects_workspace_archived').on(tabel.workspace_id, tabel.archived_at)],
 );
 
-export const people = sqliteTable(
+export const people = pgTable(
   'people',
   {
     id: text('id').primaryKey(),
@@ -69,13 +81,13 @@ export const people = sqliteTable(
       .notNull()
       .references(() => workspaces.id, { onDelete: 'cascade' }),
     display_name: text('display_name').notNull(),
-    aliases: text('aliases').notNull().default('[]'),
+    aliases: jsonb('aliases').$type<string[]>().notNull().default([]),
     user_id: text('user_id').references(() => users.id, { onDelete: 'set null' }),
   },
   (tabel) => [index('idx_people_workspace').on(tabel.workspace_id)],
 );
 
-export const sessions = sqliteTable(
+export const sessions = pgTable(
   'sessions',
   {
     id: text('id').primaryKey(),
@@ -83,13 +95,13 @@ export const sessions = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     token_hash: text('token_hash').notNull().unique(),
-    expires_at: text('expires_at').notNull(),
-    created_at: text('created_at').notNull(),
+    expires_at: timestamptzIso('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_sessions_expires').on(tabel.expires_at)],
 );
 
-export const sources = sqliteTable(
+export const sources = pgTable(
   'sources',
   {
     id: text('id').primaryKey(),
@@ -101,18 +113,18 @@ export const sources = sqliteTable(
       .references(() => projects.id, { onDelete: 'cascade' }),
     type: text('type').notNull(),
     title: text('title').notNull(),
-    occurred_at: text('occurred_at'),
+    occurred_at: timestamptzIso('occurred_at', { withTimezone: true, mode: 'string' }),
     content_hash: text('content_hash').notNull(),
     raw_text: text('raw_text'),
-    meta: text('meta').notNull().default('{}'),
+    meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default({}),
     status: text('status').notNull().default('done'),
     progress_step: text('progress_step'),
     retention: text('retention').notNull().default('keep'),
-    delete_at: text('delete_at'),
+    delete_at: timestamptzIso('delete_at', { withTimezone: true, mode: 'string' }),
     created_by: text('created_by')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    created_at: text('created_at').notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
     error: text('error'),
   },
   (tabel) => [
@@ -126,7 +138,7 @@ export const sources = sqliteTable(
   ],
 );
 
-export const segments = sqliteTable(
+export const segments = pgTable(
   'segments',
   {
     id: text('id').primaryKey(),
@@ -135,9 +147,9 @@ export const segments = sqliteTable(
       .references(() => sources.id, { onDelete: 'cascade' }),
     idx: integer('idx').notNull(),
     speaker_label: text('speaker_label'),
-    is_phone_label: integer('is_phone_label', { mode: 'boolean' }).notNull().default(false),
+    is_phone_label: boolean('is_phone_label').notNull().default(false),
     person_id: text('person_id').references(() => people.id, { onDelete: 'set null' }),
-    ts: text('ts'),
+    ts: timestamptzIso('ts', { withTimezone: true, mode: 'string' }),
     start_ms: integer('start_ms'),
     end_ms: integer('end_ms'),
     text: text('text').notNull(),
@@ -145,7 +157,7 @@ export const segments = sqliteTable(
   (tabel) => [index('idx_segments_source_idx').on(tabel.source_id, tabel.idx)],
 );
 
-export const items = sqliteTable(
+export const items = pgTable(
   'items',
   {
     id: text('id').primaryKey(),
@@ -164,18 +176,18 @@ export const items = sqliteTable(
     }),
     assignee_reason: text('assignee_reason'),
     candidate_assignee_name: text('candidate_assignee_name'),
-    due_at: text('due_at'),
+    due_at: timestamptzIso('due_at', { withTimezone: true, mode: 'string' }),
     due_raw: text('due_raw'),
-    due_approx: integer('due_approx', { mode: 'boolean' }).notNull().default(false),
+    due_approx: boolean('due_approx').notNull().default(false),
     review_state: text('review_state').notNull().default('draft'),
     work_state: text('work_state').notNull().default('todo'),
-    confidence: real('confidence').notNull().default(0.5),
-    needs_check: integer('needs_check', { mode: 'boolean' }).notNull().default(false),
-    possibly_answered: integer('possibly_answered', { mode: 'boolean' }).notNull().default(false),
+    confidence: doublePrecision('confidence').notNull().default(0.5),
+    needs_check: boolean('needs_check').notNull().default(false),
+    possibly_answered: boolean('possibly_answered').notNull().default(false),
     extractor_tier: text('extractor_tier').notNull().default('rules'),
     canonical_id: text('canonical_id'),
-    created_at: text('created_at').notNull(),
-    updated_at: text('updated_at').notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [
     index('idx_items_scope_states').on(
@@ -190,7 +202,7 @@ export const items = sqliteTable(
   ],
 );
 
-export const itemMentions = sqliteTable(
+export const itemMentions = pgTable(
   'item_mentions',
   {
     id: text('id').primaryKey(),
@@ -205,7 +217,7 @@ export const itemMentions = sqliteTable(
     start_offset: integer('start_offset'),
     end_offset: integer('end_offset'),
     quote: text('quote').notNull(),
-    created_at: text('created_at').notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [
     index('idx_item_mentions_item').on(tabel.item_id),
@@ -213,7 +225,7 @@ export const itemMentions = sqliteTable(
   ],
 );
 
-export const itemEvents = sqliteTable(
+export const itemEvents = pgTable(
   'item_events',
   {
     id: text('id').primaryKey(),
@@ -222,13 +234,13 @@ export const itemEvents = sqliteTable(
       .references(() => items.id, { onDelete: 'cascade' }),
     type: text('type').notNull(),
     actor_label: text('actor_label').notNull(),
-    payload: text('payload').notNull().default('{}'),
-    created_at: text('created_at').notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_item_events_item').on(tabel.item_id, tabel.created_at)],
 );
 
-export const itemProposals = sqliteTable(
+export const itemProposals = pgTable(
   'item_proposals',
   {
     id: text('id').primaryKey(),
@@ -246,16 +258,19 @@ export const itemProposals = sqliteTable(
       .notNull()
       .references(() => items.id, { onDelete: 'cascade' }),
     proposal_type: text('proposal_type').notNull(),
-    proposed_payload: text('proposed_payload').notNull().default('{}'),
-    score: real('score'),
+    proposed_payload: jsonb('proposed_payload')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    score: doublePrecision('score'),
     status: text('status').notNull().default('pending'),
-    created_at: text('created_at').notNull(),
-    resolved_at: text('resolved_at'),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    resolved_at: timestamptzIso('resolved_at', { withTimezone: true, mode: 'string' }),
   },
   (tabel) => [index('idx_item_proposals_project_status').on(tabel.project_id, tabel.status)],
 );
 
-export const labelSamples = sqliteTable(
+export const labelSamples = pgTable(
   'label_samples',
   {
     id: text('id').primaryKey(),
@@ -265,28 +280,28 @@ export const labelSamples = sqliteTable(
     text: text('text').notNull(),
     label: text('label').notNull(),
     origin: text('origin').notNull().default('review_correction'),
-    created_at: text('created_at').notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_label_samples_workspace').on(tabel.workspace_id, tabel.created_at)],
 );
 
-export const jobs = sqliteTable(
+export const jobs = pgTable(
   'jobs',
   {
     id: text('id').primaryKey(),
     type: text('type').notNull(),
-    payload: text('payload').notNull().default('{}'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
     status: text('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
-    run_at: text('run_at').notNull(),
+    run_at: timestamptzIso('run_at', { withTimezone: true, mode: 'string' }).notNull(),
     last_error: text('last_error'),
-    created_at: text('created_at').notNull(),
-    updated_at: text('updated_at').notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_jobs_status_run_at').on(tabel.status, tabel.run_at)],
 );
 
-export const shareLinks = sqliteTable(
+export const shareLinks = pgTable(
   'share_links',
   {
     id: text('id').primaryKey(),
@@ -297,9 +312,9 @@ export const shareLinks = sqliteTable(
     target_id: text('target_id').notNull(),
     token_hash: text('token_hash').notNull().unique(),
     permission: text('permission').notNull().default('view'),
-    include_raw_text: integer('include_raw_text', { mode: 'boolean' }).notNull().default(false),
-    revoked_at: text('revoked_at'),
-    created_at: text('created_at').notNull(),
+    include_raw_text: boolean('include_raw_text').notNull().default(false),
+    revoked_at: timestamptzIso('revoked_at', { withTimezone: true, mode: 'string' }),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [
     index('idx_share_links_workspace_target').on(
@@ -310,7 +325,7 @@ export const shareLinks = sqliteTable(
   ],
 );
 
-export const guestSessions = sqliteTable(
+export const guestSessions = pgTable(
   'guest_sessions',
   {
     id: text('id').primaryKey(),
@@ -319,13 +334,13 @@ export const guestSessions = sqliteTable(
       .references(() => shareLinks.id, { onDelete: 'cascade' }),
     token_hash: text('token_hash').notNull().unique(),
     alias_name: text('alias_name').notNull(),
-    expires_at: text('expires_at').notNull(),
-    created_at: text('created_at').notNull(),
+    expires_at: timestamptzIso('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_guest_sessions_link_expires').on(tabel.share_link_id, tabel.expires_at)],
 );
 
-export const aiSettings = sqliteTable('ai_settings', {
+export const aiSettings = pgTable('ai_settings', {
   workspace_id: text('workspace_id')
     .primaryKey()
     .references(() => workspaces.id, { onDelete: 'cascade' }),
@@ -333,12 +348,12 @@ export const aiSettings = sqliteTable('ai_settings', {
   base_url: text('base_url'),
   model: text('model'),
   api_key_enc: text('api_key_enc'),
-  monthly_budget_usd: real('monthly_budget_usd').notNull().default(5),
-  redact_pii: integer('redact_pii', { mode: 'boolean' }).notNull().default(true),
-  updated_at: text('updated_at').notNull(),
+  monthly_budget_usd: doublePrecision('monthly_budget_usd').notNull().default(5),
+  redact_pii: boolean('redact_pii').notNull().default(true),
+  updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
 
-export const llmUsage = sqliteTable(
+export const llmUsage = pgTable(
   'llm_usage',
   {
     id: text('id').primaryKey(),
@@ -349,14 +364,14 @@ export const llmUsage = sqliteTable(
     calls: integer('calls').notNull().default(0),
     tokens_in: integer('tokens_in').notNull().default(0),
     tokens_out: integer('tokens_out').notNull().default(0),
-    cost_est_usd: real('cost_est_usd').notNull().default(0),
+    cost_est_usd: doublePrecision('cost_est_usd').notNull().default(0),
     cache_hits: integer('cache_hits').notNull().default(0),
   },
   (tabel) => [uniqueIndex('uq_llm_usage_workspace_day').on(tabel.workspace_id, tabel.day)],
 );
 
-export const llmCache = sqliteTable('llm_cache', {
+export const llmCache = pgTable('llm_cache', {
   key: text('key').primaryKey(),
-  response: text('response').notNull(),
-  created_at: text('created_at').notNull(),
+  response: jsonb('response').$type<Record<string, unknown>>().notNull(),
+  created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
 });

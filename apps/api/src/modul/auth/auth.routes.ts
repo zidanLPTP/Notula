@@ -47,36 +47,56 @@ export function buatRouterAuth(params: {
     }
   });
 
-  router.post('/auth/logout', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    service.keluar(sesi.sessionId);
-    res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
-    res.status(204).end();
+  router.post('/auth/logout', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      await service.keluar(sesi.sessionId);
+      res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.get('/me', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    res.json(service.ambilSaya(sesi.userId, sesi.workspaceId));
+  router.get('/me', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      res.json(await service.ambilSaya(sesi.userId, sesi.workspaceId));
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.patch('/me', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const masukan = validasiPayload(skemaSuntingProfil, req.body);
-    res.json(service.suntingSaya(sesi.userId, sesi.workspaceId, masukan));
+  router.patch('/me', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const masukan = validasiPayload(skemaSuntingProfil, req.body);
+      res.json(await service.suntingSaya(sesi.userId, sesi.workspaceId, masukan));
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.get('/account/export.json', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const data = service.eksporAkun(sesi.userId, sesi.workspaceId);
-    res.setHeader('Content-Disposition', 'attachment; filename="notula-ekspor-akun.json"');
-    res.json(data);
+  router.get('/account/export.json', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const data = await service.eksporAkun(sesi.userId, sesi.workspaceId);
+      res.setHeader('Content-Disposition', 'attachment; filename="notula-ekspor-akun.json"');
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.delete('/account', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    service.hapusAkun(sesi.userId);
-    res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
-    res.status(204).end();
+  router.delete('/account', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      await service.hapusAkun(sesi.userId);
+      res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

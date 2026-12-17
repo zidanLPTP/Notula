@@ -42,31 +42,31 @@ export class SumberService {
     private readonly worker?: PengelolaWorker,
   ) {}
 
-  daftarPerProyek(workspaceId: string, projectId: string): SumberDto[] {
-    const proyek = this.proyekRepo.cariDenganId(workspaceId, projectId);
+  async daftarPerProyek(workspaceId: string, projectId: string): Promise<SumberDto[]> {
+    const proyek = await this.proyekRepo.cariDenganId(workspaceId, projectId);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
     return this.repo.daftarPerProyek(workspaceId, projectId);
   }
 
-  ambilDetail(workspaceId: string, sourceId: string): DetailSumberDto {
-    const detail = this.repo.ambilDetail(workspaceId, sourceId);
+  async ambilDetail(workspaceId: string, sourceId: string): Promise<DetailSumberDto> {
+    const detail = await this.repo.ambilDetail(workspaceId, sourceId);
     if (!detail) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Sumber tidak ditemukan.');
     }
     return detail;
   }
 
-  buatSumber(params: {
+  async buatSumber(params: {
     workspaceId: string;
     userId: string;
     tz: string;
     projectId: string;
     masukan: MasukanBuatSumber;
-  }): ResponBuatSumberDto {
+  }): Promise<ResponBuatSumberDto> {
     const { workspaceId, userId, tz, projectId, masukan } = params;
-    const proyek = this.proyekRepo.cariDenganId(workspaceId, projectId);
+    const proyek = await this.proyekRepo.cariDenganId(workspaceId, projectId);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
@@ -100,7 +100,7 @@ export class SumberService {
     }
 
     const contentHash = hitungHashKonten(masukan.raw_text);
-    const duplikatLama = this.repo.cariDuplikatDalamProyek(workspaceId, projectId, contentHash);
+    const duplikatLama = await this.repo.cariDuplikatDalamProyek(workspaceId, projectId, contentHash);
     const duplicateWarning: PeringatanDuplikatDto | null = duplikatLama
       ? {
           existing_source_id: duplikatLama.id,
@@ -157,7 +157,7 @@ export class SumberService {
           text: s.text,
         }));
 
-    const detail = this.repo.simpanBaru({
+    const detail = await this.repo.simpanBaru({
       sumber: {
         id: sourceId,
         workspace_id: workspaceId,
@@ -167,7 +167,7 @@ export class SumberService {
         occurred_at: masukan.occurred_at ?? null,
         content_hash: contentHash,
         raw_text: hapusSegeraTanpaAntrean ? null : masukan.raw_text,
-        meta: JSON.stringify(metaObj),
+        meta: metaObj as unknown as Record<string, unknown>,
         status: gunakanAntrean ? 'pending' : 'done',
         progress_step: gunakanAntrean
           ? 'Menunggu antrean ekstraksi...'
@@ -184,7 +184,7 @@ export class SumberService {
     });
 
     if (this.antreanRepo) {
-      this.antreanRepo.antrekanJob('extract_source', { sourceId, mode: 'initial' });
+      await this.antreanRepo.antrekanJob('extract_source', { sourceId, mode: 'initial' });
       this.worker?.bangunkan();
     }
 
@@ -195,8 +195,12 @@ export class SumberService {
     };
   }
 
-  prosesUlang(params: { workspaceId: string; sourceId: string; tz: string }): DetailSumberDto {
-    const sumber = this.repo.cariDenganId(params.workspaceId, params.sourceId);
+  async prosesUlang(params: {
+    workspaceId: string;
+    sourceId: string;
+    tz: string;
+  }): Promise<DetailSumberDto> {
+    const sumber = await this.repo.cariDenganId(params.workspaceId, params.sourceId);
     if (!sumber) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Sumber tidak ditemukan.');
     }
@@ -242,10 +246,10 @@ export class SumberService {
     }));
 
     const gunakanAntrean = Boolean(this.antreanRepo);
-    const hasil = this.repo.simpanHasilProsesUlang({
+    const hasil = await this.repo.simpanHasilProsesUlang({
       workspaceId: params.workspaceId,
       sourceId: params.sourceId,
-      metaJson: JSON.stringify(metaBaru),
+      metaObj: metaBaru as unknown as Record<string, unknown>,
       status: gunakanAntrean ? 'pending' : 'done',
       progressStep: gunakanAntrean
         ? 'Menunggu antrean ekstraksi ulang...'
@@ -258,7 +262,7 @@ export class SumberService {
     }
 
     if (this.antreanRepo) {
-      this.antreanRepo.antrekanJob('extract_source', {
+      await this.antreanRepo.antrekanJob('extract_source', {
         sourceId: params.sourceId,
         mode: 'reprocess',
       });
@@ -268,8 +272,8 @@ export class SumberService {
     return hasil;
   }
 
-  hapusTeksMentah(workspaceId: string, sourceId: string): SumberDto {
-    const diperbarui = this.repo.hapusTeksMentah(workspaceId, sourceId);
+  async hapusTeksMentah(workspaceId: string, sourceId: string): Promise<SumberDto> {
+    const diperbarui = await this.repo.hapusTeksMentah(workspaceId, sourceId);
     if (!diperbarui) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Sumber tidak ditemukan.');
     }

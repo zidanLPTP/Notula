@@ -1,36 +1,27 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import type { KoneksiBasisData } from './db/client.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
 describe('Penyempurnaan Fungsional: Bukti Item Manual Anti-IDOR & Gabung Atomik', () => {
-  let folderSementara: string;
+  let ctxDb: KonteksDbUji;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-polish-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3992',
-      DATABASE_PATH: path.join(folderSementara, 'polish.db'),
       SESSION_SECRET: 'rahasia-uji-supertest-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'false',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    app = buatAplikasi(koneksiDb, env).app;
+    koneksiDb = ctxDb.koneksiDb;
+    app = buatAplikasi(koneksiDb, ctxDb.env).app;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   it('memvalidasi bukti kutipan manual anti-IDOR, memotong quote > 200 karakter, dan menjalankan merge atomik dengan overrides', async () => {

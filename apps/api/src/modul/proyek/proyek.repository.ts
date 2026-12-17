@@ -6,17 +6,17 @@ import { projects } from '../../db/schema.js';
 export class ProyekRepository {
   constructor(private readonly db: BasisDataNotula) {}
 
-  daftarAktif(workspaceId: string): ProyekDto[] {
-    return this.db
+  async daftarAktif(workspaceId: string): Promise<ProyekDto[]> {
+    const baris = await this.db
       .select()
       .from(projects)
       .where(and(eq(projects.workspace_id, workspaceId), isNull(projects.archived_at)))
-      .orderBy(desc(projects.updated_at))
-      .all() as ProyekDto[];
+      .orderBy(desc(projects.updated_at));
+    return baris as ProyekDto[];
   }
 
-  cariDenganId(workspaceId: string, projectId: string): ProyekDto | null {
-    const baris = this.db
+  async cariDenganId(workspaceId: string, projectId: string): Promise<ProyekDto | null> {
+    const [baris] = await this.db
       .select()
       .from(projects)
       .where(
@@ -26,22 +26,22 @@ export class ProyekRepository {
           isNull(projects.archived_at),
         ),
       )
-      .get();
+      .limit(1);
 
     return (baris as ProyekDto | undefined) ?? null;
   }
 
-  buat(data: ProyekDto): ProyekDto {
-    this.db.insert(projects).values(data).run();
+  async buat(data: ProyekDto): Promise<ProyekDto> {
+    await this.db.insert(projects).values(data);
     return data;
   }
 
-  perbarui(
+  async perbarui(
     workspaceId: string,
     projectId: string,
     pembaruan: Partial<Omit<ProyekDto, 'id' | 'workspace_id' | 'created_at'>>,
-  ): ProyekDto | null {
-    const hasil = this.db
+  ): Promise<ProyekDto | null> {
+    const [hasil] = await this.db
       .update(projects)
       .set(pembaruan)
       .where(
@@ -51,14 +51,13 @@ export class ProyekRepository {
           isNull(projects.archived_at),
         ),
       )
-      .returning()
-      .get();
+      .returning();
 
     return (hasil as ProyekDto | undefined) ?? null;
   }
 
-  arsipkan(workspaceId: string, projectId: string, waktuArsipIso: string): boolean {
-    const hasil = this.db
+  async arsipkan(workspaceId: string, projectId: string, waktuArsipIso: string): Promise<boolean> {
+    const [hasil] = await this.db
       .update(projects)
       .set({ archived_at: waktuArsipIso, updated_at: waktuArsipIso })
       .where(
@@ -68,8 +67,7 @@ export class ProyekRepository {
           isNull(projects.archived_at),
         ),
       )
-      .returning({ id: projects.id })
-      .get();
+      .returning({ id: projects.id });
 
     return Boolean(hasil);
   }

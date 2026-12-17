@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
-import type { KoneksiBasisData } from '../../db/client.js';
+import type { KoneksiBasisData, OpsiBasisData } from '../../db/client.js';
 import { AntreanRepository } from './antrean.repository.js';
 import { eksekusiJob, type OpsiLapis1Worker } from './pekerja-ekstraksi.js';
 
@@ -16,17 +16,17 @@ export class PengelolaWorker {
 
   constructor(
     private readonly koneksiDb: KoneksiBasisData,
-    private readonly dbPath: string,
+    private readonly dbConfig: OpsiBasisData,
     private readonly enabled: boolean,
     private readonly opsiLapis1?: OpsiLapis1Worker,
   ) {
-    this.antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
+    this.antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.pool);
   }
 
-  mulai(): void {
-    this.antreanRepo.pulihkanJobBerjalanSaatStartup();
+  async mulai(): Promise<void> {
+    await this.antreanRepo.pulihkanJobBerjalanSaatStartup();
 
-    if (!this.enabled || this.dbPath === ':memory:') {
+    if (!this.enabled) {
       return;
     }
 
@@ -41,11 +41,11 @@ export class PengelolaWorker {
       `;
       this.worker = new Worker(bootstrap, {
         eval: true,
-        workerData: { dbPath: this.dbPath, opsiLapis1: this.opsiLapis1 },
+        workerData: { dbConfig: this.dbConfig, opsiLapis1: this.opsiLapis1 },
       });
     } else {
       this.worker = new Worker(berkasWorker, {
-        workerData: { dbPath: this.dbPath, opsiLapis1: this.opsiLapis1 },
+        workerData: { dbConfig: this.dbConfig, opsiLapis1: this.opsiLapis1 },
       });
     }
 
@@ -69,15 +69,15 @@ export class PengelolaWorker {
     if (!this.worker) {
       let total = 0;
       while (true) {
-        const job = this.antreanRepo.ambilJobBerikutnya(sekarangIso);
+        const job = await this.antreanRepo.ambilJobBerikutnya(sekarangIso);
         if (!job) break;
         try {
           await eksekusiJob(this.koneksiDb, job, this.opsiLapis1);
-          this.antreanRepo.tandaiSelesai(job.id);
+          await this.antreanRepo.tandaiSelesai(job.id);
           total += 1;
         } catch (err) {
           const pesan = err instanceof Error ? err.message : 'Galat pemrosesan job';
-          this.antreanRepo.tandaiGagalDenganRetry(job.id, pesan, job.attempts);
+          await this.antreanRepo.tandaiGagalDenganRetry(job.id, pesan, job.attempts);
         }
       }
       return total;

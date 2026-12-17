@@ -11,6 +11,21 @@ jobs:
     name: Lint, Tipe, Uji, & E2E
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: notula_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d notula_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Ambil kode sumber
         uses: actions/checkout@v4
@@ -34,6 +49,9 @@ jobs:
         run: npm run typecheck
 
       - name: Uji unit dan integrasi
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
         run: npm test
 
       - name: Evaluasi placeholder / mesin NLP
@@ -43,4 +61,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Uji E2E
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
         run: npm run test:e2e

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { KeluaranLapis1 } from '@notula/shared';
 import type { BasisDataNotula } from '../db/client.js';
+import { bacaJsonKolom } from '../db/json-kolom.js';
 import { llmCache } from '../db/schema.js';
 
 export const VERSI_PROMPT_LAPIS1 = 'v1.0';
@@ -20,32 +21,28 @@ export function buatKunciCacheLlm(
 export class CacheLlmRepository {
   constructor(private readonly db: BasisDataNotula) {}
 
-  ambil(kunci: string): KeluaranLapis1 | null {
-    const row = this.db.select().from(llmCache).where(eq(llmCache.key, kunci)).get();
+  async ambil(kunci: string): Promise<KeluaranLapis1 | null> {
+    const [row] = await this.db.select().from(llmCache).where(eq(llmCache.key, kunci)).limit(1);
     if (!row) return null;
-    try {
-      return JSON.parse(row.response) as KeluaranLapis1;
-    } catch {
-      return null;
-    }
+    return bacaJsonKolom<KeluaranLapis1 | null>(row.response, null);
   }
 
-  simpan(kunci: string, keluaran: KeluaranLapis1): void {
+  async simpan(kunci: string, keluaran: KeluaranLapis1): Promise<void> {
     const sekarang = new Date().toISOString();
-    this.db
+    const nilai = keluaran as unknown as Record<string, unknown>;
+    await this.db
       .insert(llmCache)
       .values({
         key: kunci,
-        response: JSON.stringify(keluaran),
+        response: nilai,
         created_at: sekarang,
       })
       .onConflictDoUpdate({
         target: llmCache.key,
         set: {
-          response: JSON.stringify(keluaran),
+          response: nilai,
           created_at: sekarang,
         },
-      })
-      .run();
+      });
   }
 }

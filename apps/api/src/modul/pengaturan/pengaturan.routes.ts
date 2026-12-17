@@ -13,10 +13,14 @@ export function buatRouterPengaturan(opsi: {
   const { repo, env, wajibAuth } = opsi;
   const router = Router();
 
-  router.get('/settings/processing', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const settings = repo.ambilPengaturan(sesi.workspaceId);
-    res.json({ settings });
+  router.get('/settings/processing', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const settings = await repo.ambilPengaturan(sesi.workspaceId);
+      res.json({ settings });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.put('/settings/processing', wajibAuth, async (req, res, next) => {
@@ -30,10 +34,14 @@ export function buatRouterPengaturan(opsi: {
     }
   });
 
-  router.get('/usage', wajibAuth, (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const usage = repo.ambilKuota(sesi.workspaceId);
-    res.json({ usage });
+  router.get('/usage', wajibAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const usage = await repo.ambilKuota(sesi.workspaceId);
+      res.json({ usage });
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

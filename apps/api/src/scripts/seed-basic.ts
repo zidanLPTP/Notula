@@ -9,20 +9,23 @@ import { ProyekService } from '../modul/proyek/proyek.service.js';
 
 async function jalankanSeedDasar() {
   const env = muatKonfigurasi();
-  const koneksiDb = bukaBasisData(env.DATABASE_PATH);
+  const koneksiDb = await bukaBasisData({
+    databaseUrl: env.DATABASE_URL,
+    poolMax: 2,
+    schema: env.DB_SCHEMA,
+  });
 
   try {
-    const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.sqlite);
+    const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.pool);
     const authService = new AuthService(authRepo);
     const emailDemo = 'demo@notula.local';
 
     let userId: string;
     let workspaceId: string;
 
-    const sudahAda = authRepo.cariPenggunaDenganEmail(emailDemo);
+    const sudahAda = await authRepo.cariPenggunaDenganEmail(emailDemo);
     if (sudahAda) {
-      const sesi = authService.masuk({ email: emailDemo, password: 'NotulaDemo123!' });
-      const dataMasuk = await sesi;
+      const dataMasuk = await authService.masuk({ email: emailDemo, password: 'NotulaDemo123!' });
       userId = dataMasuk.profil!.user.id;
       workspaceId = dataMasuk.profil!.workspace.id;
       console.info(`[seed] Akun demo sudah ada (${emailDemo}), melewati pembuatan akun.`);
@@ -39,10 +42,10 @@ async function jalankanSeedDasar() {
 
     const proyekRepo = new ProyekRepository(koneksiDb.db);
     const proyekService = new ProyekService(proyekRepo);
-    const proyekSaatIni = proyekService.daftar(workspaceId);
+    const proyekSaatIni = await proyekService.daftar(workspaceId);
 
     if (proyekSaatIni.length === 0) {
-      proyekService.buat(workspaceId, {
+      await proyekService.buat(workspaceId, {
         name: 'Proyek KP Notula',
         focus_summary: 'Menyusun fondasi ruang kerja, kalender proyek, dan alur koreksi catatan.',
         category: 'kuliah',
@@ -55,15 +58,15 @@ async function jalankanSeedDasar() {
 
     const orangRepo = new OrangRepository(koneksiDb.db);
     const orangService = new OrangService(orangRepo);
-    if (orangService.daftar(workspaceId).length === 0) {
-      orangService.buat(workspaceId, { display_name: 'Dina', aliases: ['din', '@dina'] });
-      orangService.buat(workspaceId, { display_name: 'Budi', aliases: ['mas budi'] });
+    if ((await orangService.daftar(workspaceId)).length === 0) {
+      await orangService.buat(workspaceId, { display_name: 'Dina', aliases: ['din', '@dina'] });
+      await orangService.buat(workspaceId, { display_name: 'Budi', aliases: ['mas budi'] });
       console.info('[seed] 2 orang contoh ditambahkan.');
     }
 
     console.info(`[seed] Selesai untuk user=${userId} workspace=${workspaceId}.`);
   } finally {
-    koneksiDb.tutup();
+    await koneksiDb.tutup();
   }
 }
 

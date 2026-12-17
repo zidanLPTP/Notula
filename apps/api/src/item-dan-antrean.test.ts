@@ -1,40 +1,31 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import type { KoneksiBasisData } from './db/client.js';
 import { jalankanSweepRetention } from './modul/antrean/pekerja-ekstraksi.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
-describe('Integrasi Item, FTS5, Retensi, Merge/Unmerge, dan Worker Threads', () => {
-  let folderSementara: string;
+describe('Integrasi Item, tsvector GIN, Retensi VACUUM, Merge/Unmerge, dan Worker Threads', () => {
+  let ctxDb: KonteksDbUji;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
   let worker: ReturnType<typeof buatAplikasi>['worker'];
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-item-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3997',
-      DATABASE_PATH: path.join(folderSementara, 'uji-item.db'),
       SESSION_SECRET: 'rahasia-uji-item-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    const dibuat = buatAplikasi(koneksiDb, env);
+    koneksiDb = ctxDb.koneksiDb;
+    const dibuat = buatAplikasi(koneksiDb, ctxDb.env);
     app = dibuat.app;
     worker = dibuat.worker;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   async function daftarDanBuatProyek(email: string, namaProyek: string) {
@@ -200,27 +191,28 @@ describe('Integrasi Item, FTS5, Retensi, Merge/Unmerge, dan Worker Threads', () 
 
     await worker.tick();
 
-    // Sebelum disapu, segments_fts harus menemukan kata kunci unik.
-    const ftsSebelum = koneksiDb.sqlite
-      .prepare('SELECT rowid FROM segments_fts WHERE segments_fts MATCH ?')
-      .all(kataKunciUnik);
-    expect(ftsSebelum.length).toBeGreaterThan(0);
+    // Sebelum disapu, segments.search_tsv harus menemukan kata kunci unik.
+    const tsvSebelum = await koneksiDb.pool.query(
+      "SELECT id FROM segments WHERE search_tsv @@ plainto_tsquery('simple', $1)",
+      [kataKunciUnik],
+    );
+    expect(tsvSebelum.rows.length).toBeGreaterThan(0);
 
-    // Terima item agar ikut teruji di items_fts setelah segments disapu.
+    // Terima item agar ikut teruji di items.search_tsv setelah segments disapu.
     const daftar = await agen.get(`/api/v1/items?project_id=${projectId}`).expect(200);
     expect(daftar.body.items.length).toBeGreaterThan(0);
 
     // Jalankan sweep_retention dengan waktu masa depan (8 hari setelah sekarang) + VACUUM.
-    expect(koneksiDb.sqlite.pragma('secure_delete', { simple: true })).toBe(1);
     const delapanHariKemudian = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString();
-    const jumlahDisapu = jalankanSweepRetention(koneksiDb, delapanHariKemudian, true);
+    const jumlahDisapu = await jalankanSweepRetention(koneksiDb, delapanHariKemudian, true);
     expect(jumlahDisapu).toBe(1);
 
-    // segments_fts wajib mengembalikan 0 hasil setelah trigger 'delete' + 'optimize'.
-    const ftsSesudah = koneksiDb.sqlite
-      .prepare('SELECT rowid FROM segments_fts WHERE segments_fts MATCH ?')
-      .all(kataKunciUnik);
-    expect(ftsSesudah).toHaveLength(0);
+    // segments.search_tsv wajib mengembalikan 0 hasil setelah penghapusan retensi + VACUUM.
+    const tsvSesudah = await koneksiDb.pool.query(
+      "SELECT id FROM segments WHERE search_tsv @@ plainto_tsquery('simple', $1)",
+      [kataKunciUnik],
+    );
+    expect(tsvSesudah.rows).toHaveLength(0);
 
     // Pencarian items_fts (GET /items?q=) tetap berfungsi walau segments sudah hilang.
     const cariItem = await agen
@@ -240,20 +232,15 @@ describe('Integrasi Item, FTS5, Retensi, Merge/Unmerge, dan Worker Threads', () 
   });
 
   it('menjalankan worker_threads nyata tanpa memblokir respons GET /health saat mengekstrak sumber besar', async () => {
-    const folderWorker = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-worker-nyata-'));
-    const envWorker = muatKonfigurasi({
-      NODE_ENV: 'test',
+    const ctxWorker = await siapkanDbUji({
       PORT: '3996',
-      DATABASE_PATH: path.join(folderWorker, 'worker-nyata.db'),
       SESSION_SECRET: 'rahasia-worker-nyata-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
       WORKER_ENABLED: 'true',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'false',
     });
 
-    const dbWorker = bukaBasisData(envWorker.DATABASE_PATH);
-    const { app: appWorker, worker: pengelolaWorker } = buatAplikasi(dbWorker, envWorker);
+    const { app: appWorker, worker: pengelolaWorker } = buatAplikasi(ctxWorker.koneksiDb, ctxWorker.env);
 
     try {
       const agen = request.agent(appWorker);
@@ -310,8 +297,7 @@ describe('Integrasi Item, FTS5, Retensi, Merge/Unmerge, dan Worker Threads', () 
       expect(statusAkhir).toBe('done');
     } finally {
       await pengelolaWorker.berhenti();
-      dbWorker.tutup();
-      fs.rmSync(folderWorker, { recursive: true, force: true });
+      await ctxWorker.bersihkan();
     }
   });
 });

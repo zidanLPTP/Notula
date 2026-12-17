@@ -1,41 +1,50 @@
 import { parentPort, workerData } from 'node:worker_threads';
-import { bukaBasisData } from '../../db/client.js';
+import { bukaBasisData, type OpsiBasisData } from '../../db/client.js';
 import { AntreanRepository } from './antrean.repository.js';
 import { eksekusiJob, type OpsiLapis1Worker } from './pekerja-ekstraksi.js';
 
 interface DataWorker {
-  dbPath: string;
+  dbConfig: OpsiBasisData;
   opsiLapis1?: OpsiLapis1Worker;
 }
 
 const data = workerData as DataWorker;
-const koneksiDb = bukaBasisData(data.dbPath);
-const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
 
-let sedangBerjalan = false;
+let janjiBerjalan: Promise<number> | null = null;
 let berhenti = false;
 
-async function prosesSemuaAntreanSiap(): Promise<number> {
-  if (sedangBerjalan || berhenti) return 0;
-  sedangBerjalan = true;
-  let jumlahDiproses = 0;
-  try {
-    while (!berhenti) {
-      const job = antreanRepo.ambilJobBerikutnya();
-      if (!job) break;
-      try {
-        await eksekusiJob(koneksiDb, job, data.opsiLapis1);
-        antreanRepo.tandaiSelesai(job.id);
-        jumlahDiproses += 1;
-      } catch (err) {
-        const pesan = err instanceof Error ? err.message : 'Galat pemrosesan job';
-        antreanRepo.tandaiGagalDenganRetry(job.id, pesan, job.attempts);
+const koneksiDb = await bukaBasisData({
+  ...data.dbConfig,
+  poolMax: 2,
+});
+const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.pool);
+
+function prosesSemuaAntreanSiap(): Promise<number> {
+  if (janjiBerjalan) return janjiBerjalan;
+  if (berhenti) return Promise.resolve(0);
+
+  janjiBerjalan = (async () => {
+    let jumlahDiproses = 0;
+    try {
+      while (!berhenti) {
+        const job = await antreanRepo.ambilJobBerikutnya();
+        if (!job) break;
+        try {
+          await eksekusiJob(koneksiDb, job, data.opsiLapis1);
+          await antreanRepo.tandaiSelesai(job.id);
+          jumlahDiproses += 1;
+        } catch (err) {
+          const pesan = err instanceof Error ? err.message : 'Galat pemrosesan job';
+          await antreanRepo.tandaiGagalDenganRetry(job.id, pesan, job.attempts);
+        }
       }
+    } finally {
+      janjiBerjalan = null;
     }
-  } finally {
-    sedangBerjalan = false;
-  }
-  return jumlahDiproses;
+    return jumlahDiproses;
+  })();
+
+  return janjiBerjalan;
 }
 
 const interval = setInterval(() => {
@@ -52,9 +61,14 @@ parentPort?.on('message', (pesan: { type?: string; requestId?: string }) => {
   if (pesan?.type === 'stop') {
     berhenti = true;
     clearInterval(interval);
-    koneksiDb.tutup();
-    parentPort?.postMessage({ type: 'stopped' });
-    process.exit(0);
+    void (janjiBerjalan ?? Promise.resolve(0))
+      .catch(() => 0)
+      .finally(() =>
+        koneksiDb.tutup().finally(() => {
+          parentPort?.postMessage({ type: 'stopped' });
+          process.exit(0);
+        }),
+      );
   }
 });
 

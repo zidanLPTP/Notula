@@ -20,20 +20,21 @@ export class PengaturanRepository {
     this.budgetRepo = new BudgetLlmRepository(db);
   }
 
-  ambilPengaturanMentah(workspaceId: string) {
-    return this.db
+  async ambilPengaturanMentah(workspaceId: string) {
+    const [row] = await this.db
       .select()
       .from(aiSettings)
       .where(eq(aiSettings.workspace_id, workspaceId))
-      .get();
+      .limit(1);
+    return row;
   }
 
-  ambilPengaturan(workspaceId: string): PengaturanPemeriksaanDto {
-    const row = this.db
+  async ambilPengaturan(workspaceId: string): Promise<PengaturanPemeriksaanDto> {
+    const [row] = await this.db
       .select()
       .from(aiSettings)
       .where(eq(aiSettings.workspace_id, workspaceId))
-      .get();
+      .limit(1);
 
     if (!row) {
       return {
@@ -61,11 +62,11 @@ export class PengaturanRepository {
     masukan: MasukanPengaturanPemeriksaan,
     env: KonfigurasiEnv,
   ): Promise<PengaturanPemeriksaanDto> {
-    const lama = this.db
+    const [lama] = await this.db
       .select()
       .from(aiSettings)
       .where(eq(aiSettings.workspace_id, workspaceId))
-      .get();
+      .limit(1);
 
     let baseUrlValid: string | null = masukan.base_url?.trim() || null;
     if (masukan.mode !== 'off') {
@@ -88,7 +89,7 @@ export class PengaturanRepository {
     }
 
     const sekarang = new Date().toISOString();
-    this.db
+    await this.db
       .insert(aiSettings)
       .values({
         workspace_id: workspaceId,
@@ -111,13 +112,12 @@ export class PengaturanRepository {
           redact_pii: masukan.redact_pii,
           updated_at: sekarang,
         },
-      })
-      .run();
+      });
 
     return this.ambilPengaturan(workspaceId);
   }
 
-  ambilKuota(workspaceId: string): StatistikKuotaDto {
+  async ambilKuota(workspaceId: string): Promise<StatistikKuotaDto> {
     return this.budgetRepo.ambilStatistikBulan(workspaceId);
   }
 }

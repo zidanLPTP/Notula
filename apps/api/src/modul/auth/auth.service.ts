@@ -10,7 +10,7 @@ export class AuthService {
   constructor(private readonly repo: AuthRepository) {}
 
   async daftar(masukan: MasukanDaftar) {
-    const sudahAda = this.repo.cariPenggunaDenganEmail(masukan.email);
+    const sudahAda = await this.repo.cariPenggunaDenganEmail(masukan.email);
     if (sudahAda) {
       throw new GalatAplikasi(409, 'EMAIL_TERDAFTAR', 'Alamat email sudah terdaftar.');
     }
@@ -24,7 +24,7 @@ export class AuthService {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + MASA_BERLAKU_SESI_MS).toISOString();
 
-    this.repo.buatAkunDanRuangKerja({
+    await this.repo.buatAkunDanRuangKerja({
       userId,
       workspaceId,
       sessionId,
@@ -36,7 +36,7 @@ export class AuthService {
       nowIso: now.toISOString(),
     });
 
-    const profil = this.repo.ambilProfilLengkap(userId, workspaceId);
+    const profil = await this.repo.ambilProfilLengkap(userId, workspaceId);
     if (!profil) {
       throw new GalatAplikasi(500, 'GALAT_INTERNAL', 'Gagal menyiapkan profil baru.');
     }
@@ -45,7 +45,7 @@ export class AuthService {
   }
 
   async masuk(masukan: MasukanMasuk) {
-    const pengguna = this.repo.cariPenggunaDenganEmail(masukan.email);
+    const pengguna = await this.repo.cariPenggunaDenganEmail(masukan.email);
     if (!pengguna) {
       throw new GalatAplikasi(401, 'KREDENSIAL_SALAH', 'Email atau kata sandi tidak sesuai.');
     }
@@ -61,7 +61,7 @@ export class AuthService {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + MASA_BERLAKU_SESI_MS).toISOString();
 
-    this.repo.buatSesi({
+    await this.repo.buatSesi({
       id: sessionId,
       userId: pengguna.id,
       tokenHash,
@@ -69,40 +69,40 @@ export class AuthService {
       nowIso: now.toISOString(),
     });
 
-    const sesi = this.repo.cariSesiAktifDenganHash(tokenHash, now.toISOString());
+    const sesi = await this.repo.cariSesiAktifDenganHash(tokenHash, now.toISOString());
     if (!sesi) {
       throw new GalatAplikasi(500, 'GALAT_INTERNAL', 'Gagal membuat sesi masuk.');
     }
 
-    const profil = this.repo.ambilProfilLengkap(pengguna.id, sesi.workspaceId);
+    const profil = await this.repo.ambilProfilLengkap(pengguna.id, sesi.workspaceId);
     return { profil, tokenMentah };
   }
 
-  keluar(sessionId: string) {
-    this.repo.hapusSesiDenganId(sessionId);
+  async keluar(sessionId: string) {
+    await this.repo.hapusSesiDenganId(sessionId);
   }
 
-  ambilSaya(userId: string, workspaceId: string) {
-    const profil = this.repo.ambilProfilLengkap(userId, workspaceId);
+  async ambilSaya(userId: string, workspaceId: string) {
+    const profil = await this.repo.ambilProfilLengkap(userId, workspaceId);
     if (!profil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Profil pengguna tidak ditemukan.');
     }
     return profil;
   }
 
-  suntingSaya(userId: string, workspaceId: string, masukan: MasukanSuntingProfil) {
-    this.repo.perbaruiProfil(userId, {
+  async suntingSaya(userId: string, workspaceId: string, masukan: MasukanSuntingProfil) {
+    await this.repo.perbaruiProfil(userId, {
       ...(masukan.name !== undefined ? { name: masukan.name } : {}),
       ...(masukan.tz !== undefined ? { tz: masukan.tz } : {}),
     });
     return this.ambilSaya(userId, workspaceId);
   }
 
-  eksporAkun(userId: string, workspaceId: string) {
+  async eksporAkun(userId: string, workspaceId: string) {
     return this.repo.eksporDataAkun(userId, workspaceId);
   }
 
-  hapusAkun(userId: string) {
-    this.repo.hapusAkun(userId);
+  async hapusAkun(userId: string) {
+    await this.repo.hapusAkun(userId);
   }
 }

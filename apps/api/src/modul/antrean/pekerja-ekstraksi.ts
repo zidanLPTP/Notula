@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, asc, eq, inArray, isNull, lte, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
 import {
   AMBANG_USULAN_GABUNG,
   extract,
@@ -10,7 +10,8 @@ import {
   type HasilUraiSumber,
 } from '@notula/nlp';
 import type { MetaSumberDto } from '@notula/shared';
-import type { KoneksiBasisData } from '../../db/client.js';
+import { bersihkanFisikRetensi, type KoneksiBasisData } from '../../db/client.js';
+import { bacaJsonKolom } from '../../db/json-kolom.js';
 import {
   guestSessions,
   itemEvents,
@@ -28,21 +29,15 @@ import {
 import { jalankanPemeriksaanLapis1 } from '../../llm/lapis1.js';
 import type { BarisJob } from './antrean.repository.js';
 
-function uraiMeta(rawMeta: string): MetaSumberDto {
-  try {
-    return JSON.parse(rawMeta) as MetaSumberDto;
-  } catch {
-    return {
-      detected_format: 'free_text',
-      has_speakers: false,
-      single_speaker_owner: false,
-      participants: [],
-      filtered_system_count: 0,
-      line_count: 0,
-      parse_ms: 0,
-    };
-  }
-}
+const META_FALLBACK: MetaSumberDto = {
+  detected_format: 'free_text',
+  has_speakers: false,
+  single_speaker_owner: false,
+  participants: [],
+  filtered_system_count: 0,
+  line_count: 0,
+  parse_ms: 0,
+};
 
 function petakanTipeUsulanStatus(
   tipe: 'done' | 'postpone' | 'drop',
@@ -62,33 +57,36 @@ export async function jalankanEkstraksiSumber(
   payload: { sourceId: string; mode?: 'initial' | 'reprocess' },
   opsiLapis1?: OpsiLapis1Worker,
 ): Promise<void> {
-  const { db, sqlite } = koneksiDb;
-  const sourceRow = db.select().from(sources).where(eq(sources.id, payload.sourceId)).get();
+  const { db, pool } = koneksiDb;
+  const [sourceRow] = await db.select().from(sources).where(eq(sources.id, payload.sourceId)).limit(1);
   if (!sourceRow) return;
 
-  const projectRow = db.select().from(projects).where(eq(projects.id, sourceRow.project_id)).get();
-  const workspaceRow = db
+  const [projectRow] = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.id, sourceRow.project_id))
+    .limit(1);
+  const [workspaceRow] = await db
     .select()
     .from(workspaces)
     .where(eq(workspaces.id, sourceRow.workspace_id))
-    .get();
+    .limit(1);
   const ownerRow = workspaceRow
-    ? db.select().from(users).where(eq(users.id, workspaceRow.owner_id)).get()
+    ? (await db.select().from(users).where(eq(users.id, workspaceRow.owner_id)).limit(1))[0]
     : undefined;
 
   try {
-    db.update(sources)
+    await db
+      .update(sources)
       .set({ status: 'processing', progress_step: 'Menyiapkan naskah sumber...', error: null })
-      .where(eq(sources.id, sourceRow.id))
-      .run();
+      .where(eq(sources.id, sourceRow.id));
 
-    const meta = uraiMeta(sourceRow.meta);
-    let segmenSaatIni = db
+    const meta = bacaJsonKolom<MetaSumberDto>(sourceRow.meta, META_FALLBACK);
+    let segmenSaatIni = await db
       .select()
       .from(segments)
       .where(eq(segments.source_id, sourceRow.id))
-      .orderBy(asc(segments.idx))
-      .all();
+      .orderBy(asc(segments.idx));
 
     let hasilUrai: HasilUraiSumber;
     if (segmenSaatIni.length === 0 || payload.mode === 'reprocess') {
@@ -116,19 +114,18 @@ export async function jalankanEkstraksiSumber(
         text: s.text,
       }));
 
-      sqlite.transaction(() => {
-        db.delete(segments).where(eq(segments.source_id, sourceRow.id)).run();
+      await db.transaction(async (tx) => {
+        await tx.delete(segments).where(eq(segments.source_id, sourceRow.id));
         if (segmenBaru.length > 0) {
-          db.insert(segments).values(segmenBaru).run();
+          await tx.insert(segments).values(segmenBaru);
         }
-      })();
+      });
 
-      segmenSaatIni = db
+      segmenSaatIni = await db
         .select()
         .from(segments)
         .where(eq(segments.source_id, sourceRow.id))
-        .orderBy(asc(segments.idx))
-        .all();
+        .orderBy(asc(segments.idx));
     } else {
       hasilUrai = {
         detected_format: meta.detected_format,
@@ -151,27 +148,25 @@ export async function jalankanEkstraksiSumber(
       };
     }
 
-    db.update(sources)
+    await db
+      .update(sources)
       .set({ progress_step: 'Mencari tugas, keputusan, dan tenggat...' })
-      .where(eq(sources.id, sourceRow.id))
-      .run();
+      .where(eq(sources.id, sourceRow.id));
 
-    const daftarOrang = db
+    const orangRows = await db
       .select()
       .from(people)
-      .where(eq(people.workspace_id, sourceRow.workspace_id))
-      .all()
-      .map((p) => ({
+      .where(eq(people.workspace_id, sourceRow.workspace_id));
+    const daftarOrang = orangRows.map((p) => {
+      const rawAliases = bacaJsonKolom<unknown>(p.aliases, []);
+      return {
         id: p.id,
         displayName: p.display_name,
-        aliases: (() => {
-          try {
-            return JSON.parse(p.aliases) as string[];
-          } catch {
-            return [];
-          }
-        })(),
-      }));
+        aliases: Array.isArray(rawAliases)
+          ? rawAliases.filter((a): a is string => typeof a === 'string')
+          : [],
+      };
+    });
 
     const proyekKonteks = projectRow
       ? {
@@ -212,49 +207,43 @@ export async function jalankanEkstraksiSumber(
 
     const itemFinalUntukSimpan = hasilLapis1.items;
 
-    db.update(sources)
+    await db
+      .update(sources)
       .set({ progress_step: 'Menyimpan draf hasil ekstraksi dan bukti...' })
-      .where(eq(sources.id, sourceRow.id))
-      .run();
+      .where(eq(sources.id, sourceRow.id));
 
     const petaSegmenByIdx = new Map(segmenSaatIni.map((s) => [s.idx, s]));
     const sekarangIso = new Date().toISOString();
 
-    sqlite.transaction(() => {
+    await db.transaction(async (tx) => {
       if (payload.mode === 'reprocess') {
-        // Pertahankan item confirmed; hanya hapus draf item dan usulan pending dari sumber ini.
-        const mentionMilikSumber = db
+        const mentionMilikSumber = await tx
           .select({ item_id: itemMentions.item_id })
           .from(itemMentions)
-          .where(eq(itemMentions.source_id, sourceRow.id))
-          .all();
+          .where(eq(itemMentions.source_id, sourceRow.id));
 
         const kandidatItemIds = Array.from(new Set(mentionMilikSumber.map((m) => m.item_id)));
         if (kandidatItemIds.length > 0) {
-          db.delete(items)
-            .where(and(inArray(items.id, kandidatItemIds), eq(items.review_state, 'draft')))
-            .run();
+          await tx
+            .delete(items)
+            .where(and(inArray(items.id, kandidatItemIds), eq(items.review_state, 'draft')));
         }
-        db.delete(itemProposals)
+        await tx
+          .delete(itemProposals)
           .where(
             and(eq(itemProposals.source_id, sourceRow.id), eq(itemProposals.status, 'pending')),
-          )
-          .run();
+          );
       }
 
       const jumlahItem = itemFinalUntukSimpan.length;
       let nomorBerikutnya = 1;
       if (jumlahItem > 0) {
-        const ws = db
-          .select({ next_item_number: workspaces.next_item_number })
-          .from(workspaces)
+        const [ws] = await tx
+          .update(workspaces)
+          .set({ next_item_number: sql`${workspaces.next_item_number} + ${jumlahItem}` })
           .where(eq(workspaces.id, sourceRow.workspace_id))
-          .get();
-        nomorBerikutnya = ws?.next_item_number ?? 1;
-        db.update(workspaces)
-          .set({ next_item_number: nomorBerikutnya + jumlahItem })
-          .where(eq(workspaces.id, sourceRow.workspace_id))
-          .run();
+          .returning({ next_item_number: workspaces.next_item_number });
+        nomorBerikutnya = (ws?.next_item_number ?? jumlahItem + 1) - jumlahItem;
       }
 
       const drafBaruUntukProposal: Array<{
@@ -272,32 +261,30 @@ export async function jalankanEkstraksiSumber(
         const assigneePersonId = item.assignee?.personId ?? null;
         const candidateName = !assigneePersonId && item.assignee?.name ? item.assignee.name : null;
 
-        db.insert(items)
-          .values({
-            id: itemId,
-            workspace_id: sourceRow.workspace_id,
-            project_id: sourceRow.project_id,
-            display_number: displayNumber,
-            kind: item.kind,
-            title: item.title,
-            description: '',
-            assignee_person_id: assigneePersonId,
-            assignee_reason: item.assignee?.reason ?? null,
-            candidate_assignee_name: candidateName,
-            due_at: item.due?.resolved ? item.due.iso : null,
-            due_raw: item.due?.raw ?? null,
-            due_approx: Boolean(item.due?.approx),
-            review_state: 'draft',
-            work_state: 'todo',
-            confidence: item.confidence,
-            needs_check: item.needsCheck,
-            possibly_answered: Boolean(item.possiblyAnswered),
-            extractor_tier: item.triggers.includes('lapis1') ? 'llm' : item.tier,
-            canonical_id: null,
-            created_at: sekarangIso,
-            updated_at: sekarangIso,
-          })
-          .run();
+        await tx.insert(items).values({
+          id: itemId,
+          workspace_id: sourceRow.workspace_id,
+          project_id: sourceRow.project_id,
+          display_number: displayNumber,
+          kind: item.kind,
+          title: item.title,
+          description: '',
+          assignee_person_id: assigneePersonId,
+          assignee_reason: item.assignee?.reason ?? null,
+          candidate_assignee_name: candidateName,
+          due_at: item.due?.resolved ? item.due.iso : null,
+          due_raw: item.due?.raw ?? null,
+          due_approx: Boolean(item.due?.approx),
+          review_state: 'draft',
+          work_state: 'todo',
+          confidence: item.confidence,
+          needs_check: item.needsCheck,
+          possibly_answered: Boolean(item.possiblyAnswered),
+          extractor_tier: item.triggers.includes('lapis1') ? 'llm' : item.tier,
+          canonical_id: null,
+          created_at: sekarangIso,
+          updated_at: sekarangIso,
+        });
 
         drafBaruUntukProposal.push({
           id: itemId,
@@ -309,38 +296,33 @@ export async function jalankanEkstraksiSumber(
 
         for (const bukti of item.evidence) {
           const segRow = petaSegmenByIdx.get(bukti.segmentIdx);
-          db.insert(itemMentions)
-            .values({
-              id: crypto.randomUUID(),
-              item_id: itemId,
-              source_id: sourceRow.id,
-              segment_id: segRow?.id ?? null,
-              segment_idx: bukti.segmentIdx,
-              start_offset: bukti.start,
-              end_offset: bukti.end,
-              quote: bukti.quote.slice(0, 200),
-              created_at: sekarangIso,
-            })
-            .run();
-        }
-
-        db.insert(itemEvents)
-          .values({
+          await tx.insert(itemMentions).values({
             id: crypto.randomUUID(),
             item_id: itemId,
-            type: 'created',
-            actor_label: 'Notula',
-            payload: JSON.stringify({
-              source_id: sourceRow.id,
-              tier: item.tier,
-            }),
+            source_id: sourceRow.id,
+            segment_id: segRow?.id ?? null,
+            segment_idx: bukti.segmentIdx,
+            start_offset: bukti.start,
+            end_offset: bukti.end,
+            quote: bukti.quote.slice(0, 200),
             created_at: sekarangIso,
-          })
-          .run();
+          });
+        }
+
+        await tx.insert(itemEvents).values({
+          id: crypto.randomUUID(),
+          item_id: itemId,
+          type: 'created',
+          actor_label: 'Notula',
+          payload: {
+            source_id: sourceRow.id,
+            tier: item.tier,
+          },
+          created_at: sekarangIso,
+        });
       }
 
-      // Muat item confirmed yang terbuka di proyek yang sama untuk usulan gabung & usulan status.
-      const itemTerbuka = db
+      const itemTerbuka = await tx
         .select({
           id: items.id,
           title: items.title,
@@ -357,10 +339,8 @@ export async function jalankanEkstraksiSumber(
             ne(items.work_state, 'done'),
             ne(items.work_state, 'dropped'),
           ),
-        )
-        .all();
+        );
 
-      // Usulan penggabungan lintas sumber (tidak pernah auto-merge meski sim >= 0.90).
       if (drafBaruUntukProposal.length > 0 && itemTerbuka.length > 0) {
         const petaNamaPj = new Map(daftarOrang.map((o) => [o.id, o.displayName]));
         for (const draf of drafBaruUntukProposal) {
@@ -391,27 +371,24 @@ export async function jalankanEkstraksiSumber(
             }
           }
           if (targetMirip) {
-            db.insert(itemProposals)
-              .values({
-                id: crypto.randomUUID(),
-                workspace_id: sourceRow.workspace_id,
-                project_id: sourceRow.project_id,
-                source_id: sourceRow.id,
-                draft_item_id: draf.id,
-                target_item_id: targetMirip.id,
-                proposal_type: 'merge',
-                proposed_payload: JSON.stringify({ draft_title: draf.title }),
-                score: targetMirip.skor,
-                status: 'pending',
-                created_at: sekarangIso,
-                resolved_at: null,
-              })
-              .run();
+            await tx.insert(itemProposals).values({
+              id: crypto.randomUUID(),
+              workspace_id: sourceRow.workspace_id,
+              project_id: sourceRow.project_id,
+              source_id: sourceRow.id,
+              draft_item_id: draf.id,
+              target_item_id: targetMirip.id,
+              proposal_type: 'merge',
+              proposed_payload: { draft_title: draf.title },
+              score: targetMirip.skor,
+              status: 'pending',
+              created_at: sekarangIso,
+              resolved_at: null,
+            });
           }
         }
       }
 
-      // Hubungkan usulan perubahan status dengan item confirmed yang terbuka di proyek yang sama.
       if (hasilEkstraksi.statusProposals.length > 0 && itemTerbuka.length > 0) {
         for (const usulan of hasilEkstraksi.statusProposals) {
           let targetTerbaik: { id: string; skor: number } | null = null;
@@ -422,25 +399,23 @@ export async function jalankanEkstraksiSumber(
             }
           }
           if (targetTerbaik) {
-            db.insert(itemProposals)
-              .values({
-                id: crypto.randomUUID(),
-                workspace_id: sourceRow.workspace_id,
-                project_id: sourceRow.project_id,
-                source_id: sourceRow.id,
-                draft_item_id: null,
-                target_item_id: targetTerbaik.id,
-                proposal_type: petakanTipeUsulanStatus(usulan.type),
-                proposed_payload: JSON.stringify({
-                  new_due_at: usulan.newDue ?? null,
-                  quote: usulan.evidence[0]?.quote ?? '',
-                }),
-                score: targetTerbaik.skor,
-                status: 'pending',
-                created_at: sekarangIso,
-                resolved_at: null,
-              })
-              .run();
+            await tx.insert(itemProposals).values({
+              id: crypto.randomUUID(),
+              workspace_id: sourceRow.workspace_id,
+              project_id: sourceRow.project_id,
+              source_id: sourceRow.id,
+              draft_item_id: null,
+              target_item_id: targetTerbaik.id,
+              proposal_type: petakanTipeUsulanStatus(usulan.type),
+              proposed_payload: {
+                new_due_at: usulan.newDue ?? null,
+                quote: usulan.evidence[0]?.quote ?? '',
+              },
+              score: targetTerbaik.skor,
+              status: 'pending',
+              created_at: sekarangIso,
+              resolved_at: null,
+            });
           }
         }
       }
@@ -453,99 +428,96 @@ export async function jalankanEkstraksiSumber(
 
       const hapusSegera = sourceRow.retention === 'delete_after_processing';
       if (hapusSegera) {
-        db.delete(segments).where(eq(segments.source_id, sourceRow.id)).run();
+        await tx.delete(segments).where(eq(segments.source_id, sourceRow.id));
       }
 
-      db.update(sources)
+      await tx
+        .update(sources)
         .set({
           raw_text: hapusSegera ? null : sourceRow.raw_text,
-          meta: JSON.stringify(metaTerbaru),
+          meta: metaTerbaru as unknown as Record<string, unknown>,
           status: 'done',
           progress_step: 'Selesai diekstrak',
           error: null,
         })
-        .where(eq(sources.id, sourceRow.id))
-        .run();
-    })();
+        .where(eq(sources.id, sourceRow.id));
+    });
 
     if (sourceRow.retention === 'delete_after_processing') {
-      sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
       try {
-        sqlite.pragma('wal_checkpoint(TRUNCATE)');
+        await bersihkanFisikRetensi(pool);
       } catch {
-        // Abaikan pada DB :memory:.
+        // Abaikan bila tidak diizinkan; autovacuum tetap membersihkan dead tuples.
       }
     }
   } catch (err) {
     const pesan = err instanceof Error ? err.message : 'Gagal memproses sumber.';
-    db.update(sources)
+    await db
+      .update(sources)
       .set({
         status: 'failed',
         progress_step: 'Gagal diproses',
         error: pesan.slice(0, 400),
       })
-      .where(eq(sources.id, sourceRow.id))
-      .run();
+      .where(eq(sources.id, sourceRow.id));
     throw err;
   }
 }
 
-export function jalankanSweepRetention(
+export async function jalankanSweepRetention(
   koneksiDb: KoneksiBasisData,
   sekarangIso: string = new Date().toISOString(),
-  runVacuum: boolean = false,
-): number {
-  const { db, sqlite } = koneksiDb;
-  const kandidat = db
+  runVacuum: boolean = true,
+): Promise<number> {
+  const { db, pool } = koneksiDb;
+  const kandidat = await db
     .select({ id: sources.id })
     .from(sources)
-    .where(and(inArray(sources.retention, ['7d', '30d']), lte(sources.delete_at, sekarangIso)))
-    .all();
+    .where(and(inArray(sources.retention, ['7d', '30d']), lte(sources.delete_at, sekarangIso)));
 
   let disapu = 0;
-  sqlite.transaction(() => {
+  await db.transaction(async (tx) => {
     for (const s of kandidat) {
-      const ubahSegmen = db.delete(segments).where(eq(segments.source_id, s.id)).run();
-      const sumber = db
+      const terhapus = await tx
+        .delete(segments)
+        .where(eq(segments.source_id, s.id))
+        .returning({ id: segments.id });
+      const [sumber] = await tx
         .select({ raw_text: sources.raw_text })
         .from(sources)
         .where(eq(sources.id, s.id))
-        .get();
-      if (sumber?.raw_text !== null || ubahSegmen.changes > 0) {
-        db.update(sources).set({ raw_text: null }).where(eq(sources.id, s.id)).run();
+        .limit(1);
+      if (sumber?.raw_text !== null || terhapus.length > 0) {
+        await tx.update(sources).set({ raw_text: null }).where(eq(sources.id, s.id));
         disapu += 1;
       }
     }
-  })();
+  });
 
-  if (disapu > 0) {
-    sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
+  if (disapu > 0 && runVacuum) {
     try {
-      sqlite.pragma('wal_checkpoint(TRUNCATE)');
-      if (runVacuum) {
-        sqlite.exec('VACUUM;');
-      }
+      await bersihkanFisikRetensi(pool);
     } catch {
-      // Abaikan pada DB :memory:.
+      // Abaikan bila koneksi tidak mengizinkan VACUUM eksplisit.
     }
   }
 
   return disapu;
 }
 
-export function jalankanSweepSessions(
+export async function jalankanSweepSessions(
   koneksiDb: KoneksiBasisData,
   sekarangIso: string = new Date().toISOString(),
-): number {
-  const resPemilik = koneksiDb.db
+): Promise<number> {
+  const resPemilik = await koneksiDb.db
     .delete(sessions)
     .where(lte(sessions.expires_at, sekarangIso))
-    .run();
-  const resTamu = koneksiDb.db
+    .returning({ id: sessions.id });
+  const resTamu = await koneksiDb.db
     .delete(guestSessions)
     .where(lte(guestSessions.expires_at, sekarangIso))
-    .run();
-  return resPemilik.changes + resTamu.changes;
+    .returning({ id: guestSessions.id });
+  return resPemilik.length + resTamu.length;
 }
 
 export async function eksekusiJob(
@@ -563,10 +535,10 @@ export async function eksekusiJob(
   if (job.type === 'sweep_retention') {
     const sekarangIso =
       typeof job.payload.nowIso === 'string' ? job.payload.nowIso : new Date().toISOString();
-    jalankanSweepRetention(koneksiDb, sekarangIso);
+    await jalankanSweepRetention(koneksiDb, sekarangIso, true);
     return;
   }
   if (job.type === 'sweep_sessions') {
-    jalankanSweepSessions(koneksiDb);
+    await jalankanSweepSessions(koneksiDb);
   }
 }

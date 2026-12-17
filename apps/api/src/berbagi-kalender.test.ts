@@ -1,41 +1,32 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DAFTAR_ALIAS_KUCING } from '@notula/shared';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import type { KoneksiBasisData } from './db/client.js';
 import { jalankanSweepSessions } from './modul/antrean/pekerja-ekstraksi.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
-describe('Integrasi Kalender, Pencarian FTS5, Usulan Gabung AC-05, & Berbagi Tamu AC-06', () => {
-  let folderSementara: string;
+describe('Integrasi Kalender, Pencarian Teks, Usulan Gabung AC-05, & Berbagi Tamu AC-06', () => {
+  let ctxDb: KonteksDbUji;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
   let worker: ReturnType<typeof buatAplikasi>['worker'];
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-t6-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3995',
-      DATABASE_PATH: path.join(folderSementara, 'uji-t6.db'),
       SESSION_SECRET: 'rahasia-uji-t6-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    const dibuat = buatAplikasi(koneksiDb, env);
+    koneksiDb = ctxDb.koneksiDb;
+    const dibuat = buatAplikasi(koneksiDb, ctxDb.env);
     app = dibuat.app;
     worker = dibuat.worker;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   async function daftarDanBuatProyek(email: string, namaProyek: string) {
@@ -288,7 +279,7 @@ describe('Integrasi Kalender, Pencarian FTS5, Usulan Gabung AC-05, & Berbagi Tam
 
     // Sweep sessions membersihkan guest_sessions kedaluwarsa.
     const masaDepan = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-    expect(jalankanSweepSessions(koneksiDb, masaDepan)).toBeGreaterThan(0);
+    expect(await jalankanSweepSessions(koneksiDb, masaDepan)).toBeGreaterThan(0);
 
     // Verifikasi OpenAPI mendokumentasikan semua endpoint T6.
     const spec = await request(app).get('/api/v1/openapi.json').expect(200);

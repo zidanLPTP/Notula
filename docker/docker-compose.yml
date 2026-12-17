@@ -1,16 +1,46 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: notula-postgres
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - max_connections=50
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-notula}
+      POSTGRES_USER: ${POSTGRES_USER:-notula}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Wajib isi POSTGRES_PASSWORD}
+    volumes:
+      - notula_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-notula} -d ${POSTGRES_DB:-notula}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   notula:
     build:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: notula-app
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "${PORT:-3001}:3001"
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_PATH: /app/data/notula.db
+      DATABASE_URL: postgresql://${POSTGRES_USER:-notula}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-notula}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      DB_IDLE_TIMEOUT_MS: ${DB_IDLE_TIMEOUT_MS:-30000}
       TRUST_PROXY: ${TRUST_PROXY:-1}
       APP_URL: ${APP_URL:-http://localhost:3001}
       SESSION_SECRET: ${SESSION_SECRET:?Wajib isi SESSION_SECRET minimal 32 karakter}
@@ -19,8 +49,6 @@ services:
       ALLOW_LOCAL_LLM_URL: ${ALLOW_LOCAL_LLM_URL:-false}
       UPLOAD_MAX_AUDIO_MB: ${UPLOAD_MAX_AUDIO_MB:-25}
       RATE_LIMIT_MAX_PER_MIN: ${RATE_LIMIT_MAX_PER_MIN:-20}
-    volumes:
-      - notula_data:/app/data
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
@@ -29,4 +57,4 @@ services:
       start_period: 15s
 
 volumes:
-  notula_data:
+  notula_pgdata:

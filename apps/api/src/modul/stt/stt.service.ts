@@ -48,7 +48,7 @@ export class SttService {
       throw new GalatAplikasi(status, kode, cekBerkas.pesan);
     }
 
-    const pengaturan = this.pengaturanRepo.ambilPengaturanMentah(workspaceId);
+    const pengaturan = await this.pengaturanRepo.ambilPengaturanMentah(workspaceId);
     const urlMentah = (input.base_url ?? pengaturan?.base_url ?? '').trim();
     if (!urlMentah || (!input.base_url && pengaturan?.mode === 'off')) {
       throw new GalatAplikasi(

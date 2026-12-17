@@ -1,5 +1,5 @@
-import { and, count, desc, eq, asc } from 'drizzle-orm';
-import type Database from 'better-sqlite3';
+import { and, asc, count, desc, eq } from 'drizzle-orm';
+import type pg from 'pg';
 import type {
   DetailSumberDto,
   MetaSumberDto,
@@ -8,27 +8,22 @@ import type {
   SourceStatus,
   SumberDto,
 } from '@notula/shared';
-import type { BasisDataNotula } from '../../db/client.js';
+import { bersihkanFisikRetensi, type BasisDataNotula } from '../../db/client.js';
+import { bacaJsonKolom } from '../../db/json-kolom.js';
 import { segments, sources } from '../../db/schema.js';
 
 type BarisSource = typeof sources.$inferSelect;
 type BarisSegment = typeof segments.$inferSelect;
 
-function uraiMetaJson(rawMeta: string): MetaSumberDto {
-  try {
-    return JSON.parse(rawMeta) as MetaSumberDto;
-  } catch {
-    return {
-      detected_format: 'free_text',
-      has_speakers: false,
-      single_speaker_owner: false,
-      participants: [],
-      filtered_system_count: 0,
-      line_count: 0,
-      parse_ms: 0,
-    };
-  }
-}
+const META_FALLBACK: MetaSumberDto = {
+  detected_format: 'free_text',
+  has_speakers: false,
+  single_speaker_owner: false,
+  participants: [],
+  filtered_system_count: 0,
+  line_count: 0,
+  parse_ms: 0,
+};
 
 function petakanBarisSource(baris: BarisSource, jumlahSegmen?: number): SumberDto {
   return {
@@ -40,7 +35,7 @@ function petakanBarisSource(baris: BarisSource, jumlahSegmen?: number): SumberDt
     occurred_at: baris.occurred_at,
     content_hash: baris.content_hash,
     raw_text: baris.raw_text,
-    meta: uraiMetaJson(baris.meta),
+    meta: bacaJsonKolom<MetaSumberDto>(baris.meta, META_FALLBACK),
     status: baris.status as SourceStatus,
     progress_step: baris.progress_step,
     retention: baris.retention as RetentionPolicy,
@@ -70,60 +65,56 @@ function petakanBarisSegmen(baris: BarisSegment): SegmenDto {
 export class SumberRepository {
   constructor(
     private readonly db: BasisDataNotula,
-    private readonly sqlite: Database.Database,
+    private readonly pool: pg.Pool,
   ) {}
 
-  daftarPerProyek(workspaceId: string, projectId: string): SumberDto[] {
-    const daftar = this.db
+  async daftarPerProyek(workspaceId: string, projectId: string): Promise<SumberDto[]> {
+    const daftar = await this.db
       .select()
       .from(sources)
       .where(and(eq(sources.workspace_id, workspaceId), eq(sources.project_id, projectId)))
-      .orderBy(desc(sources.created_at))
-      .all();
+      .orderBy(desc(sources.created_at));
 
     if (daftar.length === 0) return [];
 
-    const hitungan = this.db
+    const hitungan = await this.db
       .select({
         sourceId: segments.source_id,
         total: count(),
       })
       .from(segments)
-      .groupBy(segments.source_id)
-      .all();
+      .groupBy(segments.source_id);
 
-    const petaJumlah = new Map(hitungan.map((h) => [h.sourceId, h.total]));
+    const petaJumlah = new Map(hitungan.map((h) => [h.sourceId, Number(h.total)]));
     return daftar.map((baris) => petakanBarisSource(baris, petaJumlah.get(baris.id) ?? 0));
   }
 
-  cariDenganId(workspaceId: string, sourceId: string): SumberDto | null {
-    const baris = this.db
+  async cariDenganId(workspaceId: string, sourceId: string): Promise<SumberDto | null> {
+    const [baris] = await this.db
       .select()
       .from(sources)
       .where(and(eq(sources.id, sourceId), eq(sources.workspace_id, workspaceId)))
-      .get();
+      .limit(1);
 
     if (!baris) return null;
-    const jumlahRow = this.db
+    const [jumlahRow] = await this.db
       .select({ total: count() })
       .from(segments)
-      .where(eq(segments.source_id, sourceId))
-      .get();
+      .where(eq(segments.source_id, sourceId));
 
-    return petakanBarisSource(baris, jumlahRow?.total ?? 0);
+    return petakanBarisSource(baris, Number(jumlahRow?.total ?? 0));
   }
 
-  ambilDetail(workspaceId: string, sourceId: string): DetailSumberDto | null {
-    const sumber = this.cariDenganId(workspaceId, sourceId);
+  async ambilDetail(workspaceId: string, sourceId: string): Promise<DetailSumberDto | null> {
+    const sumber = await this.cariDenganId(workspaceId, sourceId);
     if (!sumber) return null;
 
-    const daftarSegmen = this.db
+    const barisSegmen = await this.db
       .select()
       .from(segments)
       .where(eq(segments.source_id, sourceId))
-      .orderBy(asc(segments.idx))
-      .all()
-      .map(petakanBarisSegmen);
+      .orderBy(asc(segments.idx));
+    const daftarSegmen = barisSegmen.map(petakanBarisSegmen);
 
     return {
       source: { ...sumber, segment_count: daftarSegmen.length },
@@ -131,12 +122,12 @@ export class SumberRepository {
     };
   }
 
-  cariDuplikatDalamProyek(
+  async cariDuplikatDalamProyek(
     workspaceId: string,
     projectId: string,
     contentHash: string,
-  ): { id: string; title: string } | null {
-    const baris = this.db
+  ): Promise<{ id: string; title: string } | null> {
+    const [baris] = await this.db
       .select({ id: sources.id, title: sources.title })
       .from(sources)
       .where(
@@ -147,23 +138,21 @@ export class SumberRepository {
         ),
       )
       .orderBy(desc(sources.created_at))
-      .get();
+      .limit(1);
 
     return baris ?? null;
   }
 
-  simpanBaru(masukan: {
+  async simpanBaru(masukan: {
     sumber: BarisSource;
     segmenList: Array<typeof segments.$inferInsert>;
-  }): DetailSumberDto {
-    const jalankan = this.sqlite.transaction(() => {
-      this.db.insert(sources).values(masukan.sumber).run();
+  }): Promise<DetailSumberDto> {
+    await this.db.transaction(async (tx) => {
+      await tx.insert(sources).values(masukan.sumber);
       if (masukan.segmenList.length > 0) {
-        this.db.insert(segments).values(masukan.segmenList).run();
+        await tx.insert(segments).values(masukan.segmenList);
       }
     });
-
-    jalankan();
 
     return {
       source: petakanBarisSource(masukan.sumber, masukan.segmenList.length),
@@ -182,38 +171,35 @@ export class SumberRepository {
     };
   }
 
-  simpanHasilProsesUlang(masukan: {
+  async simpanHasilProsesUlang(masukan: {
     workspaceId: string;
     sourceId: string;
-    metaJson: string;
+    metaObj: Record<string, unknown>;
     status: SourceStatus;
     progressStep: string;
     segmenList: Array<typeof segments.$inferInsert>;
-  }): DetailSumberDto | null {
-    const jalankan = this.sqlite.transaction(() => {
-      const diperbarui = this.db
+  }): Promise<DetailSumberDto | null> {
+    const baris = await this.db.transaction(async (tx) => {
+      const [diperbarui] = await tx
         .update(sources)
         .set({
-          meta: masukan.metaJson,
+          meta: masukan.metaObj,
           status: masukan.status,
           progress_step: masukan.progressStep,
           error: null,
         })
         .where(and(eq(sources.id, masukan.sourceId), eq(sources.workspace_id, masukan.workspaceId)))
-        .returning()
-        .get();
+        .returning();
 
       if (!diperbarui) return null;
 
-      // Kontrak proses ulang: segmen diregenerasi; pada T5 hanya item berstatus draft & usulan pending yang dihapus sementara item confirmed dipertahankan.
-      this.db.delete(segments).where(eq(segments.source_id, masukan.sourceId)).run();
+      await tx.delete(segments).where(eq(segments.source_id, masukan.sourceId));
       if (masukan.segmenList.length > 0) {
-        this.db.insert(segments).values(masukan.segmenList).run();
+        await tx.insert(segments).values(masukan.segmenList);
       }
       return diperbarui;
     });
 
-    const baris = jalankan();
     if (!baris) return null;
 
     return {
@@ -233,9 +219,9 @@ export class SumberRepository {
     };
   }
 
-  hapusTeksMentah(workspaceId: string, sourceId: string): SumberDto | null {
-    const jalankan = this.sqlite.transaction(() => {
-      const diperbarui = this.db
+  async hapusTeksMentah(workspaceId: string, sourceId: string): Promise<SumberDto | null> {
+    const baris = await this.db.transaction(async (tx) => {
+      const [diperbarui] = await tx
         .update(sources)
         .set({
           raw_text: null,
@@ -243,17 +229,21 @@ export class SumberRepository {
           progress_step: 'Teks mentah dan segmen sumber telah dihapus.',
         })
         .where(and(eq(sources.id, sourceId), eq(sources.workspace_id, workspaceId)))
-        .returning()
-        .get();
+        .returning();
 
       if (!diperbarui) return null;
-      this.db.delete(segments).where(eq(segments.source_id, sourceId)).run();
+      await tx.delete(segments).where(eq(segments.source_id, sourceId));
       return diperbarui;
     });
 
-    const baris = jalankan();
     if (!baris) return null;
-    this.sqlite.exec("INSERT INTO segments_fts(segments_fts) VALUES ('optimize');");
+
+    try {
+      await bersihkanFisikRetensi(this.pool);
+    } catch {
+      // Abaikan bila koneksi tidak mengizinkan VACUUM eksplisit; autovacuum tetap berjalan.
+    }
+
     return petakanBarisSource(baris, 0);
   }
 }

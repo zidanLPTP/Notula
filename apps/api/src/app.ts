@@ -72,14 +72,18 @@ export function buatAplikasi(
   app.use(express.json({ limit: `${env.UPLOAD_MAX_TEXT_KB + 512}kb` }));
   app.use(cookieParser());
 
-  // Cek kesehatan proses dan status WAL SQLite.
-  app.get('/health', (_req, res) => {
-    const modeWal = koneksiDb.sqlite.pragma('journal_mode', { simple: true });
-    res.json({
-      ok: true,
-      wal: String(modeWal),
-      time: new Date().toISOString(),
-    });
+  // Cek kesehatan proses dan koneksi pool PostgreSQL.
+  app.get('/health', async (_req, res, next) => {
+    try {
+      await koneksiDb.pool.query('SELECT 1');
+      res.json({
+        ok: true,
+        db: 'postgresql',
+        time: new Date().toISOString(),
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   const dokumenOpenApi = buatSpesifikasiOpenApi();
@@ -93,17 +97,27 @@ export function buatAplikasi(
     );
   }
 
-  const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.sqlite);
+  const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.pool);
   const authService = new AuthService(authRepo);
   const wajibAuth = buatMiddlewareAuth(authRepo);
   const rateLimiterAuth = buatRateLimiterAuth(env.NODE_ENV !== 'test');
 
-  const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.sqlite);
-  const worker = new PengelolaWorker(koneksiDb, env.DATABASE_PATH, env.WORKER_ENABLED, {
-    encryptionKey: env.ENCRYPTION_KEY,
-    allowLocalLlmUrl: env.ALLOW_LOCAL_LLM_URL,
-  });
-  worker.mulai();
+  const antreanRepo = new AntreanRepository(koneksiDb.db, koneksiDb.pool);
+  const worker = new PengelolaWorker(
+    koneksiDb,
+    {
+      databaseUrl: env.DATABASE_URL,
+      poolMax: 2,
+      idleTimeoutMs: env.DB_IDLE_TIMEOUT_MS,
+      schema: koneksiDb.schema,
+    },
+    env.WORKER_ENABLED,
+    {
+      encryptionKey: env.ENCRYPTION_KEY,
+      allowLocalLlmUrl: env.ALLOW_LOCAL_LLM_URL,
+    },
+  );
+  void worker.mulai();
   const cacheLru = new CacheLruMemori();
 
   const proyekRepo = new ProyekRepository(koneksiDb.db);
@@ -112,22 +126,22 @@ export function buatAplikasi(
   const orangRepo = new OrangRepository(koneksiDb.db);
   const orangService = new OrangService(orangRepo);
 
-  const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.sqlite);
+  const sumberRepo = new SumberRepository(koneksiDb.db, koneksiDb.pool);
   const sumberService = new SumberService(sumberRepo, proyekRepo, env, antreanRepo, worker);
   const rateLimiterSumber = buatRateLimiterSumber(env.NODE_ENV !== 'test');
   const rateLimiterTamu = buatRateLimiterTamu(env.NODE_ENV !== 'test');
 
-  const itemRepo = new ItemRepository(koneksiDb.db, koneksiDb.sqlite);
+  const itemRepo = new ItemRepository(koneksiDb.db);
   const itemService = new ItemService(itemRepo, proyekRepo);
 
-  const proposalRepo = new ProposalRepository(koneksiDb.db, koneksiDb.sqlite);
+  const proposalRepo = new ProposalRepository(koneksiDb.db);
   const proposalService = new ProposalService(proposalRepo, proyekRepo);
 
-  const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.sqlite);
+  const berbagiRepo = new BerbagiRepository(koneksiDb.db, koneksiDb.pool);
   const pengaturanRepo = new PengaturanRepository(koneksiDb.db);
   const sttService = new SttService(pengaturanRepo, env, opsi.fetchStt);
   const budgetRepo = new BudgetLlmRepository(koneksiDb.db);
-  const tanyaRepo = new TanyaRepository(koneksiDb.db, koneksiDb.sqlite);
+  const tanyaRepo = new TanyaRepository(koneksiDb.db, koneksiDb.pool);
   const tanyaService = new TanyaService(tanyaRepo, pengaturanRepo, budgetRepo, env, opsi.fetchLlm);
 
   const routerV1 = Router();
@@ -172,7 +186,7 @@ export function buatAplikasi(
   routerV1.use(
     buatRouterKalenderDanCari({
       db: koneksiDb.db,
-      sqlite: koneksiDb.sqlite,
+      pool: koneksiDb.pool,
       cache: cacheLru,
       wajibAuth,
     }),

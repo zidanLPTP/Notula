@@ -13,33 +13,45 @@ export function buatRouterProposal(service: ProposalService, wajibAuth: RequestH
   const router = Router();
   router.use(wajibAuth);
 
-  router.get('/projects/:projectId/proposals', (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const query = validasiPayload(skemaQueryProposal, req.query);
-    const proposals = service.daftarPerProyek(
-      sesi.workspaceId,
-      String(req.params.projectId),
-      query.status,
-    );
-    res.json({ proposals });
+  router.get('/projects/:projectId/proposals', async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const query = validasiPayload(skemaQueryProposal, req.query);
+      const proposals = await service.daftarPerProyek(
+        sesi.workspaceId,
+        String(req.params.projectId),
+        query.status,
+      );
+      res.json({ proposals });
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.post('/proposals/:id/accept', (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const masukan = validasiPayload(skemaTerimaProposal, req.body ?? {});
-    const proposal = service.terima(
-      sesi.workspaceId,
-      sesi.name,
-      String(req.params.id),
-      masukan.overrides,
-    );
-    res.json({ proposal });
+  router.post('/proposals/:id/accept', async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const masukan = validasiPayload(skemaTerimaProposal, req.body ?? {});
+      const proposal = await service.terima(
+        sesi.workspaceId,
+        sesi.name,
+        String(req.params.id),
+        masukan.overrides,
+      );
+      res.json({ proposal });
+    } catch (err) {
+      next(err);
+    }
   });
 
-  router.post('/proposals/:id/dismiss', (req, res) => {
-    const sesi = ambilSesiPemilik(req);
-    const proposal = service.abaikan(sesi.workspaceId, String(req.params.id));
-    res.json({ proposal });
+  router.post('/proposals/:id/dismiss', async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const proposal = await service.abaikan(sesi.workspaceId, String(req.params.id));
+      res.json({ proposal });
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

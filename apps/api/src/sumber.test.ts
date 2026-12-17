@@ -1,39 +1,27 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
 describe('Integrasi API Sumber (Teks & Kontrak Audio STT)', () => {
-  let folderSementara: string;
-  let koneksiDb: KoneksiBasisData;
+  let ctxDb: KonteksDbUji;
   let app: ReturnType<typeof buatAplikasi>['app'];
   let worker: ReturnType<typeof buatAplikasi>['worker'];
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-sumber-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3998',
-      DATABASE_PATH: path.join(folderSementara, 'uji-sumber.db'),
       SESSION_SECRET: 'rahasia-uji-sumber-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    const dibuat = buatAplikasi(koneksiDb, env);
+    const dibuat = buatAplikasi(ctxDb.koneksiDb, ctxDb.env);
     app = dibuat.app;
     worker = dibuat.worker;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   async function daftarDanBuatProyek(email: string, namaProyek: string) {

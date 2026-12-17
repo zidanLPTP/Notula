@@ -1,40 +1,30 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import type { KoneksiBasisData } from './db/client.js';
 import { sessions } from './db/schema.js';
 import { hashKataSandi, hashScrypt, verifikasiKataSandi } from './infra/sandi.js';
 import { hashToken } from './infra/token.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
 describe('Integrasi API Fondasi & Isolasi Notula', () => {
-  let folderSementara: string;
+  let ctxDb: KonteksDbUji;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-api-uji-'));
-    const jalurDb = path.join(folderSementara, 'uji.db');
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3999',
-      DATABASE_PATH: jalurDb,
       SESSION_SECRET: 'rahasia-uji-supertest-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    app = buatAplikasi(koneksiDb, env).app;
+    koneksiDb = ctxDb.koneksiDb;
+    app = buatAplikasi(koneksiDb, ctxDb.env).app;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   async function ambilCsrf(agen: ReturnType<typeof request.agent>): Promise<string> {
@@ -42,10 +32,10 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
     return (res.body as { csrfToken: string }).csrfToken;
   }
 
-  it('memverifikasi /health WAL, header keamanan, dan dokumen OpenAPI /api/docs', async () => {
+  it('memverifikasi /health PostgreSQL, header keamanan, dan dokumen OpenAPI /api/docs', async () => {
     const resHealth = await request(app).get('/health').expect(200);
     expect(resHealth.body.ok).toBe(true);
-    expect(resHealth.body.wal).toBe('wal');
+    expect(resHealth.body.db).toBe('postgresql');
     expect(resHealth.headers['referrer-policy']).toBe('no-referrer');
 
     const resSpec = await request(app).get('/api/v1/openapi.json').expect(200);
@@ -89,7 +79,7 @@ describe('Integrasi API Fondasi & Isolasi Notula', () => {
     const cookieSesi = cookieStrings.find((c) => c.startsWith('notula_session='));
     expect(cookieSesi).toBeDefined();
     const tokenMentah = cookieSesi!.split(';')[0]!.replace('notula_session=', '');
-    const seluruhSesiDb = koneksiDb.db.select().from(sessions).all();
+    const seluruhSesiDb = await koneksiDb.db.select().from(sessions);
     expect(seluruhSesiDb.some((s) => s.token_hash === tokenMentah)).toBe(false);
     expect(seluruhSesiDb.some((s) => s.token_hash === hashToken(tokenMentah))).toBe(true);
 

@@ -40,7 +40,11 @@ export default defineConfig({
       env: {
         NODE_ENV: 'test',
         PORT: String(portApiUji),
-        DATABASE_PATH: './data/notula-e2e.db',
+        DATABASE_URL:
+          process.env.TEST_DATABASE_URL ??
+          process.env.DATABASE_URL ??
+          'postgresql://postgres:postgres@127.0.0.1:5432/notula_test',
+        DB_SCHEMA: 'e2e_notula',
         SESSION_SECRET: 'rahasia-uji-e2e-notula-yang-panjang-minimal-32-karakter',
         ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
         CORS_ORIGIN: `http://127.0.0.1:${portWebUji}`,

@@ -1,38 +1,26 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
-describe('Tanya Proyek Berbasis SQLite FTS5 & Sitasi', () => {
-  let folderSementara: string;
-  let koneksiDb: KoneksiBasisData;
+describe('Tanya Proyek Berbasis PostgreSQL tsvector & Sitasi', () => {
+  let ctxDb: KonteksDbUji;
   let app: ReturnType<typeof buatAplikasi>['app'];
   const fetchLlmMock = vi.fn<typeof globalThis.fetch>();
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-tanya-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3993',
-      DATABASE_PATH: path.join(folderSementara, 'tanya.db'),
       SESSION_SECRET: 'rahasia-uji-supertest-notula-minimal-32-karakter',
-      ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
       ALLOW_LOCAL_LLM_URL: 'false',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    app = buatAplikasi(koneksiDb, env, { fetchLlm: fetchLlmMock }).app;
+    app = buatAplikasi(ctxDb.koneksiDb, ctxDb.env, { fetchLlm: fetchLlmMock }).app;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   it('mencari lintas sumber di satu proyek, mengisolasi proyek/workspace lain, tahan karakter khusus, dan fallback saat kuota habis', async () => {

@@ -1,49 +1,87 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Database from 'better-sqlite3';
-import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import pg from 'pg';
 import * as skema from './schema.js';
 
-export type BasisDataNotula = BetterSQLite3Database<typeof skema>;
+// Pastikan TIMESTAMPTZ (OID 1184) selalu dikembalikan sebagai string ISO-8601 UTC.
+pg.types.setTypeParser(1184, (nilai: string) => new Date(nilai).toISOString());
+
+export type BasisDataNotula = NodePgDatabase<typeof skema>;
+
+export interface OpsiBasisData {
+  databaseUrl: string;
+  poolMax?: number;
+  idleTimeoutMs?: number;
+  schema?: string;
+}
 
 export interface KoneksiBasisData {
-  sqlite: Database.Database;
+  pool: pg.Pool;
   db: BasisDataNotula;
-  tutup: () => void;
+  schema: string;
+  tutup: () => Promise<void>;
 }
 
 const FOLDER_INI = path.dirname(fileURLToPath(import.meta.url));
 const FOLDER_MIGRASI = path.join(FOLDER_INI, 'migrations');
 
-export function bukaBasisData(lokasiBerkas: string): KoneksiBasisData {
-  if (lokasiBerkas !== ':memory:') {
-    fs.mkdirSync(path.dirname(path.resolve(lokasiBerkas)), { recursive: true });
+function validasiNamaSchema(nama: string): string {
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(nama)) {
+    throw new Error(`Nama schema PostgreSQL tidak valid: ${nama}`);
+  }
+  return nama;
+}
+
+export async function bukaBasisData(
+  masukan: string | OpsiBasisData,
+): Promise<KoneksiBasisData> {
+  const opsi: OpsiBasisData =
+    typeof masukan === 'string' ? { databaseUrl: masukan } : masukan;
+  const schema = opsi.schema ? validasiNamaSchema(opsi.schema) : 'public';
+
+  if (schema !== 'public') {
+    const adminPool = new pg.Pool({
+      connectionString: opsi.databaseUrl,
+      max: 1,
+      connectionTimeoutMillis: 5000,
+    });
+    try {
+      await adminPool.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
+    } finally {
+      await adminPool.end();
+    }
   }
 
-  const sqlite = new Database(lokasiBerkas);
-  // Pragma keamanan, keutuhan relasi, dan pembersihan fisik penghapusan data.
-  sqlite.pragma('journal_mode = WAL');
-  sqlite.pragma('foreign_keys = ON');
-  sqlite.pragma('busy_timeout = 5000');
-  sqlite.pragma('secure_delete = ON');
+  const pool = new pg.Pool({
+    connectionString: opsi.databaseUrl,
+    max: opsi.poolMax ?? 10,
+    idleTimeoutMillis: opsi.idleTimeoutMs ?? 30_000,
+    connectionTimeoutMillis: 5_000,
+    options: schema === 'public' ? '-c timezone=UTC' : `-c search_path=${schema},public -c timezone=UTC`,
+  });
 
-  const db = drizzle(sqlite, { schema: skema });
-  migrate(db, { migrationsFolder: FOLDER_MIGRASI });
+  const db = drizzle(pool, { schema: skema });
+  await migrate(db, {
+    migrationsFolder: FOLDER_MIGRASI,
+    migrationsSchema: schema === 'public' ? 'drizzle' : schema,
+  });
 
   return {
-    sqlite,
+    pool,
     db,
-    tutup: () => {
-      try {
-        sqlite.pragma('wal_checkpoint(TRUNCATE)');
-      } catch {
-        // Abaikan bila DB :memory: atau sudah tertutup.
-      }
-      if (sqlite.open) {
-        sqlite.close();
-      }
+    schema,
+    tutup: async () => {
+      await pool.end();
     },
   };
+}
+
+/**
+ * Membersihkan dead tuples MVCC pada tabel segments dan sources di luar blok transaksi
+ * setelah penghapusan data mentah (AC-07).
+ */
+export async function bersihkanFisikRetensi(pool: pg.Pool): Promise<void> {
+  await pool.query('VACUUM (ANALYZE) segments, sources');
 }

@@ -1,47 +1,19 @@
 {
   "version": "7",
-  "dialect": "sqlite",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "6",
-      "when": 1797397479433,
-      "tag": "0000_sparkling_bloodstorm",
+      "version": "7",
+      "when": 1797476221602,
+      "tag": "0000_strong_masked_marvel",
       "breakpoints": true
     },
     {
       "idx": 1,
-      "version": "6",
-      "when": 1797399187699,
-      "tag": "0001_worthless_lester",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1797410002876,
-      "tag": "0002_blue_speed",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1797410010660,
-      "tag": "0003_fts5_indeks",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1797411554905,
-      "tag": "0004_conscious_rhino",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1797412276282,
-      "tag": "0005_past_zzzax",
+      "version": "7",
+      "when": 1797476230396,
+      "tag": "0001_tsvector_gin",
       "breakpoints": true
     }
   ]

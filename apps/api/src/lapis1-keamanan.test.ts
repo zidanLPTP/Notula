@@ -1,45 +1,37 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { extract, parseSource } from '@notula/nlp';
 import { buatAplikasi } from './app.js';
-import { muatKonfigurasi } from './config/env.js';
-import { bukaBasisData, type KoneksiBasisData } from './db/client.js';
+import type { KoneksiBasisData } from './db/client.js';
 import { dekripsiKunciApi, enkripsiKunciApi } from './infra/enkripsi-kunci.js';
 import { validasiBaseUrlLlm } from './infra/validasi-ssrf.js';
 import { BudgetLlmRepository } from './llm/budget.js';
 import { jalankanPemeriksaanLapis1 } from './llm/lapis1.js';
 import { siapkanCuplikanLapis1 } from './llm/redact.js';
+import { siapkanDbUji, type KonteksDbUji } from './test-db.helper.js';
 
 describe('Keamanan AES-256-GCM, Anti-SSRF, Lapis 1 LLM Mock, Cache, & Kuota AC-07', () => {
-  let folderSementara: string;
+  let ctxDb: KonteksDbUji;
   let koneksiDb: KoneksiBasisData;
   let app: ReturnType<typeof buatAplikasi>['app'];
 
   const kunciEnkripsi = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-  beforeAll(() => {
-    folderSementara = fs.mkdtempSync(path.join(os.tmpdir(), 'notula-t7-uji-'));
-    const env = muatKonfigurasi({
-      NODE_ENV: 'test',
+  beforeAll(async () => {
+    ctxDb = await siapkanDbUji({
       PORT: '3994',
-      DATABASE_PATH: path.join(folderSementara, 'uji-t7.db'),
       SESSION_SECRET: 'rahasia-uji-t7-notula-minimal-32-karakter',
       ENCRYPTION_KEY: kunciEnkripsi,
       ALLOW_LOCAL_LLM_URL: 'false',
-      WORKER_ENABLED: 'false',
       LOG_LEVEL: 'silent',
       API_DOCS_ENABLED: 'true',
     });
-    koneksiDb = bukaBasisData(env.DATABASE_PATH);
-    app = buatAplikasi(koneksiDb, env).app;
+    koneksiDb = ctxDb.koneksiDb;
+    app = buatAplikasi(koneksiDb, ctxDb.env).app;
   });
 
-  afterAll(() => {
-    koneksiDb.tutup();
-    fs.rmSync(folderSementara, { recursive: true, force: true });
+  afterAll(async () => {
+    await ctxDb.bersihkan();
   });
 
   it('mengenkripsi dan mendekripsi kunci API memakai AES-256-GCM dengan IV unik per penyimpanan', () => {
@@ -227,7 +219,7 @@ describe('Keamanan AES-256-GCM, Anti-SSRF, Lapis 1 LLM Mock, Cache, & Kuota AC-0
 
     // AC-07: jika kuota bulanan habis, sistem otomatis fallback ke Lapis 0 tanpa memanggil fetch.
     const budgetRepo = new BudgetLlmRepository(koneksiDb.db);
-    budgetRepo.catatPanggilan(workspaceId, 1000, 1000, 5.0);
+    await budgetRepo.catatPanggilan(workspaceId, 1000, 1000, 5.0);
 
     const hasilHabis = await jalankanPemeriksaanLapis1({
       db: koneksiDb.db,

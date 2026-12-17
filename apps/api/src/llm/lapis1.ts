@@ -62,18 +62,18 @@ export async function jalankanPemeriksaanLapis1(params: {
   projectContext?: KonteksProyekNlp;
   fetchFn?: FetchLlmFn;
 }): Promise<HasilPemurnianLapis1> {
-  const setting = params.db
+  const [setting] = await params.db
     .select()
     .from(aiSettings)
     .where(eq(aiSettings.workspace_id, params.workspaceId))
-    .get();
+    .limit(1);
 
   if (!setting || setting.mode === 'off' || !setting.base_url || !setting.model) {
     return { items: params.itemsLapis0, llmCalls: 0, llmMs: 0, usedFallbackToRules: false };
   }
 
   const budgetRepo = new BudgetLlmRepository(params.db);
-  if (!budgetRepo.masihAdaKuota(params.workspaceId)) {
+  if (!(await budgetRepo.masihAdaKuota(params.workspaceId))) {
     return { items: params.itemsLapis0, llmCalls: 0, llmMs: 0, usedFallbackToRules: true };
   }
 
@@ -114,7 +114,7 @@ export async function jalankanPemeriksaanLapis1(params: {
       continue;
     }
 
-    if (!budgetRepo.masihAdaKuota(params.workspaceId)) {
+    if (!(await budgetRepo.masihAdaKuota(params.workspaceId))) {
       fallback = true;
       hasilAkhir.push(item);
       continue;
@@ -128,10 +128,10 @@ export async function jalankanPemeriksaanLapis1(params: {
     }
 
     const kunciCache = buatKunciCacheLlm(cuplikan, setting.model);
-    let keluaran = cacheRepo.ambil(kunciCache);
+    let keluaran = await cacheRepo.ambil(kunciCache);
 
     if (keluaran) {
-      budgetRepo.catatCacheHit(params.workspaceId);
+      await budgetRepo.catatCacheHit(params.workspaceId);
     } else {
       try {
         const resp = await panggilAdapterOpenAiCompatible(
@@ -149,8 +149,8 @@ export async function jalankanPemeriksaanLapis1(params: {
         );
         keluaran = resp.keluaran;
         panggilanSumber += 1;
-        budgetRepo.catatPanggilan(params.workspaceId, resp.tokensIn, resp.tokensOut);
-        cacheRepo.simpan(kunciCache, keluaran);
+        await budgetRepo.catatPanggilan(params.workspaceId, resp.tokensIn, resp.tokensOut);
+        await cacheRepo.simpan(kunciCache, keluaran);
       } catch {
         // Kegagalan jaringan/validasi selalu fallback aman ke hasil Lapis 0.
         fallback = true;

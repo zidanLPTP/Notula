@@ -9,25 +9,25 @@ export class ProposalService {
     private readonly proyekRepo: ProyekRepository,
   ) {}
 
-  daftarPerProyek(
+  async daftarPerProyek(
     workspaceId: string,
     projectId: string,
     status?: ProposalStatus,
-  ): ProposalItemDto[] {
-    const proyek = this.proyekRepo.cariDenganId(workspaceId, projectId);
+  ): Promise<ProposalItemDto[]> {
+    const proyek = await this.proyekRepo.cariDenganId(workspaceId, projectId);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
     return this.repo.daftarPerProyek(workspaceId, projectId, status);
   }
 
-  terima(
+  async terima(
     workspaceId: string,
     actorLabel: string,
     proposalId: string,
     overrides?: OverridesGabungDto,
-  ): ProposalItemDto {
-    const hasil = this.repo.terima(workspaceId, actorLabel, proposalId, overrides);
+  ): Promise<ProposalItemDto> {
+    const hasil = await this.repo.terima(workspaceId, actorLabel, proposalId, overrides);
     if (!hasil) {
       throw new GalatAplikasi(
         404,
@@ -38,8 +38,8 @@ export class ProposalService {
     return hasil;
   }
 
-  abaikan(workspaceId: string, proposalId: string): ProposalItemDto {
-    const hasil = this.repo.abaikan(workspaceId, proposalId);
+  async abaikan(workspaceId: string, proposalId: string): Promise<ProposalItemDto> {
+    const hasil = await this.repo.abaikan(workspaceId, proposalId);
     if (!hasil) {
       throw new GalatAplikasi(
         404,

@@ -17,9 +17,9 @@ export class ItemService {
     private readonly proyekRepo: ProyekRepository,
   ) {}
 
-  daftar(workspaceId: string, filter: FilterItemQuery): ItemDto[] {
+  async daftar(workspaceId: string, filter: FilterItemQuery): Promise<ItemDto[]> {
     if (filter.project_id) {
-      const proyek = this.proyekRepo.cariDenganId(workspaceId, filter.project_id);
+      const proyek = await this.proyekRepo.cariDenganId(workspaceId, filter.project_id);
       if (!proyek) {
         throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
       }
@@ -27,54 +27,58 @@ export class ItemService {
     return this.repo.daftarItem(workspaceId, filter);
   }
 
-  ambilDetail(workspaceId: string, itemId: string): DetailItemDto {
-    const detail = this.repo.ambilDetail(workspaceId, itemId);
+  async ambilDetail(workspaceId: string, itemId: string): Promise<DetailItemDto> {
+    const detail = await this.repo.ambilDetail(workspaceId, itemId);
     if (!detail) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Item tidak ditemukan.');
     }
     return detail;
   }
 
-  buatManual(params: {
+  async buatManual(params: {
     workspaceId: string;
     actorLabel: string;
     masukan: MasukanBuatItemManual;
-  }): DetailItemDto {
-    const proyek = this.proyekRepo.cariDenganId(params.workspaceId, params.masukan.project_id);
+  }): Promise<DetailItemDto> {
+    const proyek = await this.proyekRepo.cariDenganId(params.workspaceId, params.masukan.project_id);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
     return this.repo.buatManual(params);
   }
 
-  sunting(params: {
+  async sunting(params: {
     workspaceId: string;
     actorLabel: string;
     itemId: string;
     masukan: MasukanSuntingItem;
-  }): DetailItemDto {
-    const hasil = this.repo.suntingItem(params);
+  }): Promise<DetailItemDto> {
+    const hasil = await this.repo.suntingItem(params);
     if (!hasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Item tidak ditemukan.');
     }
     return hasil;
   }
 
-  aksiMassal(workspaceId: string, actorLabel: string, masukan: MasukanAksiMassalItem): ItemDto[] {
-    const proyek = this.proyekRepo.cariDenganId(workspaceId, masukan.project_id);
+  async aksiMassal(
+    workspaceId: string,
+    actorLabel: string,
+    masukan: MasukanAksiMassalItem,
+  ): Promise<ItemDto[]> {
+    const proyek = await this.proyekRepo.cariDenganId(workspaceId, masukan.project_id);
     if (!proyek) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
     return this.repo.aksiMassal(workspaceId, actorLabel, masukan);
   }
 
-  gabung(
+  async gabung(
     workspaceId: string,
     actorLabel: string,
     sourceItemId: string,
     targetItemId: string,
     overrides?: OverridesGabungDto,
-  ): DetailItemDto {
+  ): Promise<DetailItemDto> {
     if (sourceItemId === targetItemId) {
       throw new GalatAplikasi(
         400,
@@ -82,7 +86,7 @@ export class ItemService {
         'Item tidak bisa digabung dengan dirinya sendiri.',
       );
     }
-    const hasil = this.repo.gabungItem(
+    const hasil = await this.repo.gabungItem(
       workspaceId,
       actorLabel,
       sourceItemId,
@@ -99,8 +103,8 @@ export class ItemService {
     return hasil;
   }
 
-  pisah(workspaceId: string, actorLabel: string, itemId: string): DetailItemDto {
-    const hasil = this.repo.pisahItem(workspaceId, actorLabel, itemId);
+  async pisah(workspaceId: string, actorLabel: string, itemId: string): Promise<DetailItemDto> {
+    const hasil = await this.repo.pisahItem(workspaceId, actorLabel, itemId);
     if (!hasil) {
       throw new GalatAplikasi(
         404,

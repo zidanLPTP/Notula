@@ -15,24 +15,30 @@ export interface SesiPemilikAktif {
 }
 
 export function buatMiddlewareAuth(authRepo: AuthRepository) {
-  return (req: Request, _res: Response, next: NextFunction) => {
-    const tokenMentah =
-      typeof req.cookies?.[NAMA_COOKIE_SESI] === 'string' ? req.cookies[NAMA_COOKIE_SESI] : '';
+  return async (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const tokenMentah =
+        typeof req.cookies?.[NAMA_COOKIE_SESI] === 'string' ? req.cookies[NAMA_COOKIE_SESI] : '';
 
-    if (!tokenMentah) {
-      return next(new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Silakan masuk terlebih dahulu.'));
+      if (!tokenMentah) {
+        return next(
+          new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Silakan masuk terlebih dahulu.'),
+        );
+      }
+
+      const tokenHash = hashToken(tokenMentah);
+      const sesi = await authRepo.cariSesiAktifDenganHash(tokenHash, new Date().toISOString());
+      if (!sesi) {
+        return next(
+          new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Sesi tidak valid atau telah berakhir.'),
+        );
+      }
+
+      req.sesiPemilik = sesi;
+      return next();
+    } catch (err) {
+      return next(err);
     }
-
-    const tokenHash = hashToken(tokenMentah);
-    const sesi = authRepo.cariSesiAktifDenganHash(tokenHash, new Date().toISOString());
-    if (!sesi) {
-      return next(
-        new GalatAplikasi(401, 'TIDAK_TERAUTENTIKASI', 'Sesi tidak valid atau telah berakhir.'),
-      );
-    }
-
-    req.sesiPemilik = sesi;
-    return next();
   };
 }
 

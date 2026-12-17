@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import type Database from 'better-sqlite3';
+import { and, asc, desc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
+import type pg from 'pg';
 import {
   DAFTAR_ALIAS_KUCING,
   formatNomorTampil,
@@ -42,33 +42,35 @@ export interface KonteksTautanValid {
 export class BerbagiRepository {
   constructor(
     private readonly db: BasisDataNotula,
-    private readonly sqlite: Database.Database,
+    private readonly pool: pg.Pool,
   ) {}
 
-  daftarTautan(workspaceId: string): ShareLinkDto[] {
-    const rows = this.db
+  async daftarTautan(workspaceId: string): Promise<ShareLinkDto[]> {
+    const rows = await this.db
       .select()
       .from(shareLinks)
       .where(and(eq(shareLinks.workspace_id, workspaceId), isNull(shareLinks.revoked_at)))
-      .orderBy(desc(shareLinks.created_at))
-      .all();
+      .orderBy(desc(shareLinks.created_at));
 
-    return rows.map((r) => {
+    const hasil: ShareLinkDto[] = [];
+    for (const r of rows) {
       let targetTitle: string | undefined;
       if (r.target_type === 'project') {
-        targetTitle = this.db
+        const [p] = await this.db
           .select({ name: projects.name })
           .from(projects)
           .where(eq(projects.id, r.target_id))
-          .get()?.name;
+          .limit(1);
+        targetTitle = p?.name;
       } else {
-        targetTitle = this.db
+        const [s] = await this.db
           .select({ title: sources.title })
           .from(sources)
           .where(eq(sources.id, r.target_id))
-          .get()?.title;
+          .limit(1);
+        targetTitle = s?.title;
       }
-      return {
+      hasil.push({
         id: r.id,
         workspace_id: r.workspace_id,
         target_type: r.target_type as ShareTargetType,
@@ -78,18 +80,18 @@ export class BerbagiRepository {
         include_raw_text: Boolean(r.include_raw_text),
         revoked_at: r.revoked_at,
         created_at: r.created_at,
-      };
-    });
+      });
+    }
+    return hasil;
   }
 
-  buatTautan(
+  async buatTautan(
     workspaceId: string,
     masukan: MasukanBuatShareLink,
-  ): { share: ShareLinkDto; token: string } | null {
-    // Verifikasi target milik workspace dan belum diarsipkan.
+  ): Promise<{ share: ShareLinkDto; token: string } | null> {
     let targetTitle: string | undefined;
     if (masukan.target_type === 'project') {
-      const p = this.db
+      const [p] = await this.db
         .select()
         .from(projects)
         .where(
@@ -99,16 +101,16 @@ export class BerbagiRepository {
             isNull(projects.archived_at),
           ),
         )
-        .get();
+        .limit(1);
       if (!p) return null;
       targetTitle = p.name;
     } else {
-      const s = this.db
+      const [s] = await this.db
         .select({ title: sources.title, archived_at: projects.archived_at })
         .from(sources)
         .innerJoin(projects, eq(sources.project_id, projects.id))
         .where(and(eq(sources.id, masukan.target_id), eq(sources.workspace_id, workspaceId)))
-        .get();
+        .limit(1);
       if (!s || s.archived_at !== null) return null;
       targetTitle = s.title;
     }
@@ -118,20 +120,17 @@ export class BerbagiRepository {
     const id = crypto.randomUUID();
     const sekarang = new Date().toISOString();
 
-    this.db
-      .insert(shareLinks)
-      .values({
-        id,
-        workspace_id: workspaceId,
-        target_type: masukan.target_type,
-        target_id: masukan.target_id,
-        token_hash: tokenHash,
-        permission: masukan.permission,
-        include_raw_text: masukan.include_raw_text,
-        revoked_at: null,
-        created_at: sekarang,
-      })
-      .run();
+    await this.db.insert(shareLinks).values({
+      id,
+      workspace_id: workspaceId,
+      target_type: masukan.target_type,
+      target_id: masukan.target_id,
+      token_hash: tokenHash,
+      permission: masukan.permission,
+      include_raw_text: masukan.include_raw_text,
+      revoked_at: null,
+      created_at: sekarang,
+    });
 
     return {
       share: {
@@ -149,12 +148,12 @@ export class BerbagiRepository {
     };
   }
 
-  suntingTautan(
+  async suntingTautan(
     workspaceId: string,
     shareId: string,
     masukan: MasukanSuntingShareLink,
-  ): { share: ShareLinkDto; tokenHash: string } | null {
-    const lama = this.db
+  ): Promise<{ share: ShareLinkDto; tokenHash: string } | null> {
+    const [lama] = await this.db
       .select()
       .from(shareLinks)
       .where(
@@ -164,7 +163,7 @@ export class BerbagiRepository {
           isNull(shareLinks.revoked_at),
         ),
       )
-      .get();
+      .limit(1);
     if (!lama) return null;
 
     const permissionBaru = masukan.permission ?? (lama.permission as SharePermission);
@@ -173,14 +172,13 @@ export class BerbagiRepository {
         ? masukan.include_raw_text
         : Boolean(lama.include_raw_text);
 
-    this.db
+    await this.db
       .update(shareLinks)
       .set({
         permission: permissionBaru,
         include_raw_text: includeRawBaru,
       })
-      .where(eq(shareLinks.id, shareId))
-      .run();
+      .where(eq(shareLinks.id, shareId));
 
     return {
       tokenHash: lama.token_hash,
@@ -197,8 +195,8 @@ export class BerbagiRepository {
     };
   }
 
-  cabutTautan(workspaceId: string, shareId: string): string | null {
-    const lama = this.db
+  async cabutTautan(workspaceId: string, shareId: string): Promise<string | null> {
+    const [lama] = await this.db
       .select()
       .from(shareLinks)
       .where(
@@ -208,14 +206,13 @@ export class BerbagiRepository {
           isNull(shareLinks.revoked_at),
         ),
       )
-      .get();
+      .limit(1);
     if (!lama) return null;
 
-    this.db
+    await this.db
       .update(shareLinks)
       .set({ revoked_at: new Date().toISOString() })
-      .where(eq(shareLinks.id, shareId))
-      .run();
+      .where(eq(shareLinks.id, shareId));
 
     return lama.token_hash;
   }
@@ -223,47 +220,51 @@ export class BerbagiRepository {
   /**
    * Validasi token berbagi, pencabutan, dan status arsip proyek SEBELUM menyentuh cache LRU/ETag.
    */
-  validasiKonteksTamu(tokenMentah: string): KonteksTautanValid | null {
+  async validasiKonteksTamu(tokenMentah: string): Promise<KonteksTautanValid | null> {
     if (!tokenMentah || tokenMentah.length < 16) return null;
     const tokenHash = hashTokenSha256(tokenMentah);
-    const link = this.db
+    const [link] = await this.db
       .select()
       .from(shareLinks)
       .where(and(eq(shareLinks.token_hash, tokenHash), isNull(shareLinks.revoked_at)))
-      .get();
+      .limit(1);
     if (!link) return null;
 
     if (link.target_type === 'project') {
-      const proyek = this.db
+      const [proyek] = await this.db
         .select()
         .from(projects)
         .where(and(eq(projects.id, link.target_id), isNull(projects.archived_at)))
-        .get();
+        .limit(1);
       if (!proyek) return null;
       return { shareLink: link, project: proyek, source: null };
     }
 
-    const sumber = this.db.select().from(sources).where(eq(sources.id, link.target_id)).get();
+    const [sumber] = await this.db
+      .select()
+      .from(sources)
+      .where(eq(sources.id, link.target_id))
+      .limit(1);
     if (!sumber) return null;
-    const proyek = this.db
+    const [proyek] = await this.db
       .select()
       .from(projects)
       .where(and(eq(projects.id, sumber.project_id), isNull(projects.archived_at)))
-      .get();
+      .limit(1);
     if (!proyek) return null;
     return { shareLink: link, project: proyek, source: sumber };
   }
 
-  pastikanSesiTamu(
+  async pastikanSesiTamu(
     shareLinkId: string,
     cookieMentah?: string,
-  ): { aliasName: string; cookieBaru?: string } {
+  ): Promise<{ aliasName: string; cookieBaru?: string }> {
     const sekarangMs = Date.now();
     const sekarangIso = new Date(sekarangMs).toISOString();
 
     if (cookieMentah) {
       const hashCookie = hashTokenSha256(cookieMentah);
-      const ada = this.db
+      const [ada] = await this.db
         .select()
         .from(guestSessions)
         .where(
@@ -272,73 +273,68 @@ export class BerbagiRepository {
             eq(guestSessions.token_hash, hashCookie),
           ),
         )
-        .get();
+        .limit(1);
       if (ada && ada.expires_at > sekarangIso) {
         return { aliasName: ada.alias_name };
       }
     }
 
     // Batasi maksimal 100 sesi aktif per tautan (eviksi kedaluwarsa & tertua).
-    this.sqlite
-      .prepare('DELETE FROM guest_sessions WHERE share_link_id = ? AND expires_at <= ?')
-      .run(shareLinkId, sekarangIso);
+    await this.db
+      .delete(guestSessions)
+      .where(
+        and(eq(guestSessions.share_link_id, shareLinkId), lte(guestSessions.expires_at, sekarangIso)),
+      );
 
-    const daftarSesi = this.db
+    const daftarSesi = await this.db
       .select({ id: guestSessions.id })
       .from(guestSessions)
       .where(eq(guestSessions.share_link_id, shareLinkId))
-      .orderBy(asc(guestSessions.created_at))
-      .all();
+      .orderBy(asc(guestSessions.created_at));
 
     if (daftarSesi.length >= 100) {
       const hapusIds = daftarSesi.slice(0, daftarSesi.length - 99).map((s) => s.id);
-      this.db.delete(guestSessions).where(inArray(guestSessions.id, hapusIds)).run();
+      await this.db.delete(guestSessions).where(inArray(guestSessions.id, hapusIds));
     }
 
     const tokenBaru = crypto.randomBytes(24).toString('base64url');
     const alias = DAFTAR_ALIAS_KUCING[crypto.randomInt(0, DAFTAR_ALIAS_KUCING.length)]!;
     const kedaluwarsa = new Date(sekarangMs + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    this.db
-      .insert(guestSessions)
-      .values({
-        id: crypto.randomUUID(),
-        share_link_id: shareLinkId,
-        token_hash: hashTokenSha256(tokenBaru),
-        alias_name: alias,
-        expires_at: kedaluwarsa,
-        created_at: sekarangIso,
-      })
-      .run();
+    await this.db.insert(guestSessions).values({
+      id: crypto.randomUUID(),
+      share_link_id: shareLinkId,
+      token_hash: hashTokenSha256(tokenBaru),
+      alias_name: alias,
+      expires_at: kedaluwarsa,
+      created_at: sekarangIso,
+    });
 
     return { aliasName: alias, cookieBaru: tokenBaru };
   }
 
-  private ambilPeopleProyek(projectId: string, workspaceId: string) {
-    // Batasi daftar people hanya ke orang yang terlibat dalam item/segmen proyek dibagikan
-    // (menjaga isolasi proyek lain di workspace).
-    const rows = this.sqlite
-      .prepare(
-        `
-        SELECT DISTINCT p.id, p.display_name
-        FROM people p
-        WHERE p.workspace_id = ?
-          AND (
-            p.id IN (SELECT assignee_person_id FROM items WHERE project_id = ? AND assignee_person_id IS NOT NULL)
-            OR p.id IN (
-              SELECT seg.person_id FROM segments seg
-              INNER JOIN sources src ON src.id = seg.source_id
-              WHERE src.project_id = ? AND seg.person_id IS NOT NULL
-            )
+  private async ambilPeopleProyek(projectId: string, workspaceId: string) {
+    const hasil = await this.pool.query<{ id: string; display_name: string }>(
+      `
+      SELECT DISTINCT p.id, p.display_name
+      FROM people p
+      WHERE p.workspace_id = $1
+        AND (
+          p.id IN (SELECT assignee_person_id FROM items WHERE project_id = $2 AND assignee_person_id IS NOT NULL)
+          OR p.id IN (
+            SELECT seg.person_id FROM segments seg
+            INNER JOIN sources src ON src.id = seg.source_id
+            WHERE src.project_id = $3 AND seg.person_id IS NOT NULL
           )
-        ORDER BY p.display_name ASC
+        )
+      ORDER BY p.display_name ASC
       `,
-      )
-      .all(workspaceId, projectId, projectId) as Array<{ id: string; display_name: string }>;
-    return rows;
+      [workspaceId, projectId, projectId],
+    );
+    return hasil.rows;
   }
 
-  muatDataTamu(konteks: KonteksTautanValid): Omit<ResponSharedDto, 'guest_alias'> {
+  async muatDataTamu(konteks: KonteksTautanValid): Promise<Omit<ResponSharedDto, 'guest_alias'>> {
     const { shareLink, project, source } = konteks;
     const isSourceScope = shareLink.target_type === 'source' && source !== null;
 
@@ -354,30 +350,27 @@ export class BerbagiRepository {
       );
     }
 
-    const daftarItemRaw = this.db
+    const daftarItemRaw = await this.db
       .select()
       .from(items)
       .where(and(...kondisiItem))
-      .orderBy(asc(items.display_number))
-      .all();
+      .orderBy(asc(items.display_number));
 
-    const peopleProyek = this.ambilPeopleProyek(project.id, project.workspace_id);
+    const peopleProyek = await this.ambilPeopleProyek(project.id, project.workspace_id);
     const petaOrang = new Map(peopleProyek.map((p) => [p.id, p.display_name]));
 
     const itemIds = daftarItemRaw.map((i) => i.id);
     const petaMentions = new Map<string, NonNullable<ItemDto['mentions']>>();
 
     if (itemIds.length > 0) {
-      const anak = this.db
+      const anak = await this.db
         .select({ id: items.id, canonical_id: items.canonical_id })
         .from(items)
-        .where(inArray(items.canonical_id, itemIds))
-        .all();
+        .where(inArray(items.canonical_id, itemIds));
       const anakKeInduk = new Map(anak.map((a) => [a.id, a.canonical_id!]));
       const semuaId = Array.from(new Set([...itemIds, ...anak.map((a) => a.id)]));
 
-      // Isolasi target_type = 'source': hanya muat kutipan dari source target agar sumber lain tidak bocor.
-      const mentionRows = this.db
+      const mentionRows = await this.db
         .select({
           id: itemMentions.id,
           item_id: itemMentions.item_id,
@@ -397,8 +390,7 @@ export class BerbagiRepository {
             ? and(inArray(itemMentions.item_id, semuaId), eq(itemMentions.source_id, source.id))
             : inArray(itemMentions.item_id, semuaId),
         )
-        .orderBy(asc(itemMentions.created_at))
-        .all();
+        .orderBy(asc(itemMentions.created_at));
 
       for (const m of mentionRows) {
         const pemilik = anakKeInduk.get(m.item_id) ?? m.item_id;
@@ -474,42 +466,42 @@ export class BerbagiRepository {
     };
   }
 
-  mutasiItemTamu(params: {
+  async mutasiItemTamu(params: {
     konteks: KonteksTautanValid;
     itemId: string;
     aliasKucing: string;
     masukan: MasukanMutasiTamu;
-  }): { status: 200; item: ItemDto } | { status: 400 | 403 | 404; pesan: string } {
+  }): Promise<{ status: 200; item: ItemDto } | { status: 400 | 403 | 404; pesan: string }> {
     const { konteks, itemId, aliasKucing, masukan } = params;
     if (konteks.shareLink.permission !== 'edit') {
       return { status: 403, pesan: 'Tautan berbagi ini hanya memiliki izin lihat.' };
     }
 
-    const item = this.db
+    const [item] = await this.db
       .select()
       .from(items)
       .where(and(eq(items.id, itemId), eq(items.project_id, konteks.project.id)))
-      .get();
+      .limit(1);
 
     if (!item || item.review_state !== 'confirmed' || item.canonical_id !== null) {
       return { status: 404, pesan: 'Item terkonfirmasi tidak ditemukan pada tautan ini.' };
     }
 
     if (konteks.shareLink.target_type === 'source' && konteks.source) {
-      const adaDiSumber = this.db
+      const [adaDiSumber] = await this.db
         .select({ id: itemMentions.id })
         .from(itemMentions)
         .where(
           and(eq(itemMentions.item_id, item.id), eq(itemMentions.source_id, konteks.source.id)),
         )
-        .get();
+        .limit(1);
       if (!adaDiSumber) {
         return { status: 404, pesan: 'Item tidak termasuk dalam sumber yang dibagikan.' };
       }
     }
 
     if (masukan.assignee_person_id) {
-      const orangDiProyek = this.ambilPeopleProyek(
+      const orangDiProyek = await this.ambilPeopleProyek(
         konteks.project.id,
         konteks.project.workspace_id,
       );
@@ -531,8 +523,8 @@ export class BerbagiRepository {
         : item.assignee_person_id;
     const dueBaru = masukan.due_at !== undefined ? masukan.due_at : item.due_at;
 
-    this.sqlite.transaction(() => {
-      this.db
+    await this.db.transaction(async (tx) => {
+      await tx
         .update(items)
         .set({
           title: titleBaru,
@@ -542,32 +534,31 @@ export class BerbagiRepository {
           due_at: dueBaru,
           updated_at: sekarang,
         })
-        .where(eq(items.id, item.id))
-        .run();
+        .where(eq(items.id, item.id));
 
-      this.db
-        .insert(itemEvents)
-        .values({
-          id: crypto.randomUUID(),
-          item_id: item.id,
-          type: workBaru !== item.work_state ? 'status_changed' : 'edited',
-          actor_label: aliasKucing,
-          payload: JSON.stringify({
-            guest: true,
-            from_work: item.work_state,
-            to_work: workBaru,
-            from_label: LABEL_STATUS_KERJA[item.work_state as WorkState] ?? item.work_state,
-            to_label: LABEL_STATUS_KERJA[workBaru as WorkState] ?? workBaru,
-            due_display: formatTenggatSnapshot(
-              masukan.due_at !== undefined ? masukan.due_at : item.due_at,
-            ),
-          }),
-          created_at: sekarang,
-        })
-        .run();
-    })();
+      await tx.insert(itemEvents).values({
+        id: crypto.randomUUID(),
+        item_id: item.id,
+        type: workBaru !== item.work_state ? 'status_changed' : 'edited',
+        actor_label: aliasKucing,
+        payload: {
+          guest: true,
+          from_work: item.work_state,
+          to_work: workBaru,
+          from_label: LABEL_STATUS_KERJA[item.work_state as WorkState] ?? item.work_state,
+          to_label: LABEL_STATUS_KERJA[workBaru as WorkState] ?? workBaru,
+          due_display: formatTenggatSnapshot(
+            masukan.due_at !== undefined ? masukan.due_at : item.due_at,
+          ),
+        },
+        created_at: sekarang,
+      });
+    });
 
-    const orangProyek = this.ambilPeopleProyek(konteks.project.id, konteks.project.workspace_id);
+    const orangProyek = await this.ambilPeopleProyek(
+      konteks.project.id,
+      konteks.project.workspace_id,
+    );
     const petaOrang = new Map(orangProyek.map((p) => [p.id, p.display_name]));
 
     return {

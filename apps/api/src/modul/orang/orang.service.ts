@@ -20,16 +20,16 @@ export class OrangService {
     });
   }
 
-  sunting(workspaceId: string, personId: string, masukan: MasukanSuntingOrang) {
-    const hasil = this.repo.perbarui(workspaceId, personId, masukan);
+  async sunting(workspaceId: string, personId: string, masukan: MasukanSuntingOrang) {
+    const hasil = await this.repo.perbarui(workspaceId, personId, masukan);
     if (!hasil) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Data orang tidak ditemukan.');
     }
     return hasil;
   }
 
-  hapus(workspaceId: string, personId: string) {
-    const terhapus = this.repo.hapus(workspaceId, personId);
+  async hapus(workspaceId: string, personId: string) {
+    const terhapus = await this.repo.hapus(workspaceId, personId);
     if (!terhapus) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Data orang tidak ditemukan.');
     }
