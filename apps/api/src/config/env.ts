@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const skemaEnv = z.object({
@@ -46,6 +49,23 @@ const skemaEnv = z.object({
 export type KonfigurasiEnv = z.infer<typeof skemaEnv>;
 
 export function muatKonfigurasi(sumber: NodeJS.ProcessEnv = process.env): KonfigurasiEnv {
+  if (
+    sumber === process.env &&
+    process.env.NODE_ENV !== 'test' &&
+    typeof process.loadEnvFile === 'function'
+  ) {
+    const folderIni = path.dirname(fileURLToPath(import.meta.url));
+    const kandidatEnv = [
+      path.resolve(process.cwd(), '.env'),
+      path.resolve(folderIni, '../../../../.env'),
+    ];
+    for (const berkasEnv of kandidatEnv) {
+      if (fs.existsSync(berkasEnv)) {
+        process.loadEnvFile(berkasEnv);
+        break;
+      }
+    }
+  }
   const hasil = skemaEnv.safeParse(sumber);
   if (!hasil.success) {
     const rincian = hasil.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
