@@ -235,6 +235,9 @@ export function HalamanPemeriksaanLanjutan() {
                       onChange={(e) => setAnggaran(e.target.value)}
                       className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
                     />
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {TEKS_UI.pemeriksaan.ketAnggaranGratis}
+                    </p>
                   </div>
                 </div>
 
@@ -342,7 +345,9 @@ export function HalamanPemeriksaanLanjutan() {
                   ${(usage?.cost_est_usd ?? 0).toFixed(4)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  Batas: ${usage?.monthly_budget_usd ?? 5}
+                  {(usage?.monthly_budget_usd ?? 5) === 0
+                    ? TEKS_UI.pemeriksaan.tanpaBatasBiaya
+                    : `Batas: $${usage?.monthly_budget_usd ?? 5}`}
                 </p>
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">

@@ -11,6 +11,7 @@ import {
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
+import { usePengaturanPemeriksaan } from '../../hooks/usePemeriksaanLanjutan.js';
 import { useBuatSumber } from '../../hooks/useSumber.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { adapterSttEksternal } from '../../lib/stt-eksternal.js';
@@ -31,7 +32,10 @@ export function HalamanTambahSumber() {
   const navigasi = useNavigate();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
+  const { data: pengaturanPemeriksaan } = usePengaturanPemeriksaan();
   const buatSumber = useBuatSumber(projectId);
+  const [pilihanMesin, setPilihanMesin] = useState<'lanjutan' | 'lokal'>('lanjutan');
+  const bisaPilihMesin = Boolean(pengaturanPemeriksaan && pengaturanPemeriksaan.mode !== 'off');
 
   const [tabAktif, setTabAktif] = useState<TabModalitas>('text');
   const [judul, setJudul] = useState('');
@@ -177,6 +181,7 @@ export function HalamanTambahSumber() {
         raw_text: teksMentah,
         retention: retensi,
         single_speaker_owner: false,
+        ...(bisaPilihMesin ? { pilihanMesin } : {}),
       });
       navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
         replace: true,
@@ -208,6 +213,7 @@ export function HalamanTambahSumber() {
         retention: retensi,
         single_speaker_owner: catatanPribadi,
         audio_meta: metaAudio,
+        ...(bisaPilihMesin ? { pilihanMesin } : {}),
       });
       navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
         replace: true,
@@ -355,6 +361,46 @@ export function HalamanTambahSumber() {
               </select>
             </div>
           </div>
+
+          {bisaPilihMesin ? (
+            <div>
+              <p className="block text-sm font-medium text-[var(--text)]">
+                {TEKS_UI.sumber.labelPilihanMesin}
+              </p>
+              <div
+                role="radiogroup"
+                aria-label={TEKS_UI.sumber.labelPilihanMesin}
+                className="mt-1.5 grid gap-2 sm:grid-cols-2"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pilihanMesin === 'lanjutan'}
+                  onClick={() => setPilihanMesin('lanjutan')}
+                  className={`min-h-[40px] rounded-lg border px-3 py-2 text-left text-sm transition ${
+                    pilihanMesin === 'lanjutan'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text)]'
+                      : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {TEKS_UI.sumber.opsiMesinLanjutan}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pilihanMesin === 'lokal'}
+                  onClick={() => setPilihanMesin('lokal')}
+                  className={`min-h-[40px] rounded-lg border px-3 py-2 text-left text-sm transition ${
+                    pilihanMesin === 'lokal'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text)]'
+                      : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {TEKS_UI.sumber.opsiMesinLokal}
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           {tabAktif === 'text' ? (
             <form

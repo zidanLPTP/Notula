@@ -214,7 +214,10 @@ export async function jalankanEkstraksiSumber(
     let jalurHasilMeta: MetaSumberDto['jalurHasil'] = 'lokal';
     let alasanFallbackMeta: AlasanFallbackLlm | undefined;
 
-    if (opsiLapis1 && modeAi !== 'off' && strategiAi === 'llm_first') {
+    const pilihanMesinSumber = meta.pilihanMesin;
+    const paksaLokal = pilihanMesinSumber === 'lokal';
+
+    if (!paksaLokal && opsiLapis1 && modeAi !== 'off' && strategiAi === 'llm_first') {
       modeEkstraksiMeta = 'llm_first';
       const hasilUtama = await jalankanEkstraksiLlmUtama({
         db,
@@ -266,7 +269,7 @@ export async function jalankanEkstraksiSumber(
       statusProposalsUntukSimpan = hasilEkstraksi.statusProposals;
       nlpMs = hasilEkstraksi.stats.ms;
 
-      if (opsiLapis1 && modeAi !== 'off') {
+      if (!paksaLokal && opsiLapis1 && modeAi !== 'off') {
         modeEkstraksiMeta = 'selective';
         const hasilLapis1 = await jalankanPemeriksaanLapis1({
           db,
@@ -291,7 +294,7 @@ export async function jalankanEkstraksiSumber(
       } else {
         modeEkstraksiMeta = 'off';
         itemFinalUntukSimpan = hasilEkstraksi.items;
-        jalurHasilMeta = 'lokal';
+        jalurHasilMeta = paksaLokal ? 'bawaan' : 'lokal';
       }
     }
 

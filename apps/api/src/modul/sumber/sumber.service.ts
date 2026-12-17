@@ -134,6 +134,7 @@ export class SumberService {
       filtered_system_count: hasilUrai.filtered_system_count,
       line_count: hasilUrai.line_count,
       parse_ms: hasilUrai.parseMs,
+      ...(masukan.pilihanMesin ? { pilihanMesin: masukan.pilihanMesin } : {}),
       audio_file_name: masukan.audio_meta?.file_name ?? null,
       audio_size_bytes: masukan.audio_meta?.size_bytes ?? null,
       stt_adapter: masukan.audio_meta?.adapter ?? null,

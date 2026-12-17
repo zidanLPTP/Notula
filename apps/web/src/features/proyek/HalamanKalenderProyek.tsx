@@ -58,12 +58,6 @@ export function HalamanKalenderProyek() {
               <span className="rounded-md bg-[var(--surface-active)] px-2.5 py-1 text-[var(--text)]">
                 {TEKS_UI.ruangProyek.menuKalender}
               </span>
-              <Link
-                to={`/projects/${projectId}/review`}
-                className="rounded-md px-2.5 py-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
-              >
-                {TEKS_UI.ruangProyek.menuMejaKoreksi}
-              </Link>
             </div>
           </div>
         </header>

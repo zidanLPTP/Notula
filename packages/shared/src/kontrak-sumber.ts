@@ -54,6 +54,7 @@ export const skemaBuatSumber = z
     retention: z.enum(RETENSI_SUMBER).default('keep'),
     single_speaker_owner: z.boolean().default(false),
     participants: z.array(z.string().trim().min(1).max(80)).max(100).optional(),
+    pilihanMesin: z.enum(['lanjutan', 'lokal']).optional(),
     audio_meta: skemaMetaAudio.optional(),
   })
   .strict();
@@ -82,7 +83,8 @@ export const skemaMetaSumber = z.object({
   nlp_ms: z.number().nonnegative().optional(),
   llm_ms: z.number().nonnegative().optional(),
   modeEkstraksi: z.enum(['off', 'selective', 'llm_first']).optional(),
-  jalurHasil: z.enum(['lokal', 'lanjutan', 'fallback_lokal']).optional(),
+  pilihanMesin: z.enum(['lanjutan', 'lokal']).optional(),
+  jalurHasil: z.enum(['lokal', 'bawaan', 'lanjutan', 'fallback_lokal']).optional(),
   alasanFallback: z
     .enum([
       'budget_exhausted',
