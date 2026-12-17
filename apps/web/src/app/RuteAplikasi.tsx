@@ -88,6 +88,11 @@ const HalamanTambahSumber = lazy(() =>
     default: m.HalamanTambahSumber,
   })),
 );
+const HalamanGaleriStatusDev = lazy(() =>
+  import('../features/publik/HalamanGaleriStatusDev.js').then((m) => ({
+    default: m.HalamanGaleriStatusDev,
+  })),
+);
 
 function RuteTerlindungi({ children }: { children: ReactNode }) {
   const { data: profil, isLoading } = useSesi();
@@ -289,6 +294,10 @@ export function RuteAplikasi() {
             </RuteTerlindungi>
           }
         />
+
+        {import.meta.env.DEV && (
+          <Route path="/dev/status-galeri" element={<HalamanGaleriStatusDev />} />
+        )}
 
         <Route path="*" element={<HalamanTidakDitemukan />} />
         </Routes>
