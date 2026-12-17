@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
-import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   PilFilterCepatItem,
@@ -171,18 +171,21 @@ export function HalamanPapanTugas() {
         {isLoading ? (
           <SkeletonPapanTugas />
         ) : itemTersaring.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-            <AnimasiLottie jenis="catatan" label={TEKS_UI.papan.kosongPapanJudul} ukuran={80} />
-            <h2 className="mt-3 text-base font-semibold text-[var(--text)]">
-              {TEKS_UI.papan.kosongPapanJudul}
-            </h2>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">{TEKS_UI.papan.kosongPapanIsi}</p>
-            <Link
-              to={`/projects/${projectId}/review`}
-              className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <ResponStatus
+              status="kosong_tugas"
+              ukuran="ringkas"
+              tampilkanKode={false}
+              judul={TEKS_UI.papan.kosongPapanJudul}
+              deskripsi={TEKS_UI.papan.kosongPapanIsi}
             >
-              {TEKS_UI.ruangProyek.menuMejaKoreksi}
-            </Link>
+              <Link
+                to={`/projects/${projectId}/review`}
+                className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+              >
+                {TEKS_UI.ruangProyek.menuMejaKoreksi}
+              </Link>
+            </ResponStatus>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-3">

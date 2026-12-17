@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 206" width="260" height="206" role="img" aria-labelledby="judul-shiro desk-shiro">
+  <title id="judul-shiro">Maskot Shiro Notula</title>
+  <desc id="desk-shiro">Ilustrasi kartun kucing putih chibi bertelinga kanan hitam bernama Shiro yang sedang duduk manis tanpa memegang apa pun.</desc>
+
+  
+  <ellipse cx="130" cy="187" rx="54" ry="7" fill="#E6E6E2" />
+
+  
+  <path d="M46 44 L48.8 51.2 L56 54 L48.8 56.8 L46 64 L43.2 56.8 L36 54 L43.2 51.2 Z" fill="#FEF08A" stroke="#191918" stroke-width="1.8" stroke-linejoin="round" />
+  <circle cx="62" cy="36" r="2.2" fill="#191918" />
+  <g stroke="#191918" stroke-width="2" stroke-linecap="round">
+    <line x1="196" y1="30" x2="205" y2="23" />
+    <line x1="201" y1="40" x2="212" y2="38" />
+  </g>
+
+  <g transform="translate(8, 0)">
+    
+    <path d="M88 164 C55 168 36 148 40 122 C43 106 59 102 65 112 C70 121 57 129 60 141 C63 151 74 152 88 149 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+
+    
+    <path d="M82 152 C80 128 96 112 122 112 C148 112 164 128 162 154 C160 176 144 182 122 182 C100 182 84 176 82 152 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+
+    
+    <g>
+      <ellipse cx="89" cy="176" rx="11" ry="6" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" />
+      <line x1="84" y1="176.5" x2="84" y2="180" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="88.5" y1="177.2" x2="88.5" y2="180.8" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+
+      <ellipse cx="155" cy="176" rx="11" ry="6" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" />
+      <line x1="155.5" y1="177.2" x2="155.5" y2="180.8" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="160" y1="176.5" x2="160" y2="180" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    
+    <g>
+      <path d="M101 144 C99.5 157 100.5 169 102.5 177 C103.5 186 117.5 186 118.5 177 C119.5 169 119 159 117 151" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="108.5" y1="178.5" x2="108.5" y2="182.2" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="112.5" y1="178.5" x2="112.5" y2="182.2" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+
+      <path d="M143 144 C144.5 157 143.5 169 141.5 177 C140.5 186 126.5 186 125.5 177 C124.5 169 125 159 127 151" fill="#FFFFFF" stroke="#191918" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="131.5" y1="178.5" x2="131.5" y2="182.2" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="135.5" y1="178.5" x2="135.5" y2="182.2" stroke="#191918" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    
+    <path d="M79 68 L74 28 C73.5 22 79 20 84 24 L108 48 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M84 61 L80 35 C80 32 83 31 86 33 L100 47 Z" fill="#FDECEC" />
+
+    
+    <path d="M136 48 L160 24 C165 20 170.5 22 170 28 L165 68 Z" fill="#191918" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+
+    
+    <path d="M69 86 C69 55 92 43 122 43 C152 43 175 55 175 86 C175 112 155 123 122 123 C89 123 69 112 69 86 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" />
+
+    
+    <ellipse cx="88" cy="96" rx="9" ry="5" fill="#FDECEC" />
+    <ellipse cx="156" cy="96" rx="9" ry="5" fill="#FDECEC" />
+
+    
+    <circle cx="102" cy="85" r="7.5" fill="#191918" />
+    <circle cx="104.5" cy="82.5" r="2.6" fill="#FFFFFF" />
+    <circle cx="100" cy="88" r="1.2" fill="#FFFFFF" />
+
+    <circle cx="144" cy="85" r="7.5" fill="#191918" />
+    <circle cx="146.5" cy="82.5" r="2.6" fill="#FFFFFF" />
+    <circle cx="142" cy="88" r="1.2" fill="#FFFFFF" />
+
+    
+    <path d="M119.5 92 Q123 90.5 126.5 92 Q126 95.5 123 96.5 Q120 95.5 119.5 92 Z" fill="#191918" />
+    <path d="M113 100 Q118 106.5 123 99 Q128 106.5 133 100" fill="none" stroke="#191918" stroke-width="2.2" stroke-linecap="round" />
+
+    
+    <path d="M62 87 L76 89 M60 95 L75 95 M170 89 L184 87 M171 95 L186 95" stroke="#191918" stroke-width="1.9" stroke-linecap="round" />
+  </g>
+</svg>

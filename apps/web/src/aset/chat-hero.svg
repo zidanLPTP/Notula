@@ -10,12 +10,6 @@
   </defs>
 
   
-  <g stroke="#191918" stroke-width="2.2" stroke-linecap="round" fill="none">
-    <path d="M22 64 L12 58 M20 78 L10 80 M28 50 L22 40" />
-    <path d="M698 340 L708 334 M700 354 L710 356" />
-  </g>
-
-  
   <g transform="translate(490, 8)">
     
     <path d="M12 26 L15 7 L29 17 Q41 14 53 17 L67 7 L70 26 Z" fill="#191918" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
@@ -31,9 +25,17 @@
   
   <g transform="translate(578, 6)">
     
-    <path d="M12 28 L16 8 L30 18 Q42 15 54 18 L68 8 L72 28 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" stroke-linejoin="round" />
+    <!-- Bentuk dasar kepala & telinga -->
+<path d="M12 28 L16 8 L30 18 Q42 15 54 18 L68 8 L72 28 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" stroke-linejoin="round" />
+
+<!-- Bagian hitam telinga kiri -->
+<path d="M15.5 23 L18 12.5 L26.5 18.5 Z" fill="#191918" stroke-linejoin="round" />
+
+<!-- Bagian hitam telinga kanan -->
+<path d="M68.5 23 L66 12.5 L57.5 18.5 Z" fill="#191918" stroke-linejoin="round" />
     
-    <path d="M56 18 L67 10 L70 26 L56 26 Z" fill="#191918" />
+    <path d="M55 18.5 Q62 14 67.5 9.5 Q70.5 18 71 27 Q62 24 55 18.5 Z" fill="#191918" />
+
     
     <circle cx="32" cy="22" r="2.3" fill="#191918" />
     <circle cx="52" cy="22" r="2.3" fill="#191918" />

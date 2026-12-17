@@ -8,13 +8,6 @@
       .teks-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
     </style>
   </defs>
-
-  
-  <g stroke="#191918" stroke-width="2" stroke-linecap="round" fill="none">
-    <path d="M14 78 L6 73 M12 90 L4 92" />
-    <path d="M584 282 L592 277 M586 294 L594 296" />
-  </g>
-
   
   <g transform="translate(412, 4)">
     

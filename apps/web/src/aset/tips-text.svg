@@ -9,36 +9,10 @@
     </style>
   </defs>
 
-  
-  <g stroke="#191918" stroke-width="2" stroke-linecap="round" fill="none">
-    <path d="M12 68 L4 62 M10 82 L2 84" />
-    <path d="M948 196 L956 190 M950 210 L958 212" />
-  </g>
-
-  
   <rect x="26" y="48" width="912" height="190" rx="18" fill="#191918" />
 
   
   <rect x="18" y="40" width="912" height="190" rx="18" fill="#FFFFFF" stroke="#191918" stroke-width="2.5" />
-
-  
-  <rect x="34" y="62" width="6" height="146" rx="3" fill="#FDE047" stroke="#191918" stroke-width="1.6" />
-
-  
-  <g transform="translate(46, 10)">
-    
-    <g stroke="#191918" stroke-width="1.8" stroke-linecap="round">
-      <line x1="17" y1="0" x2="17" y2="3.5" />
-      <line x1="6" y1="4.5" x2="8.5" y2="7" />
-      <line x1="28" y1="4.5" x2="25.5" y2="7" />
-    </g>
-    
-    <path d="M10 15 A8.5 8.5 0 1 1 24 15 C24 18.8 21 20.5 21 23.5 L13 23.5 C13 20.5 10 18.8 10 15 Z" fill="#FEF08A" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
-    <path d="M14.5 15.5 Q17 18.5 19.5 15.5" fill="none" stroke="#191918" stroke-width="1.6" stroke-linecap="round" />
-    
-    <rect x="13.5" y="23.5" width="7" height="5" rx="1.5" fill="#E6E6E2" stroke="#191918" stroke-width="1.6" />
-  </g>
-
   
   <g transform="translate(88, 25) rotate(-2.5)">
     <rect x="2" y="2" width="102" height="26" rx="7" fill="#191918" />
@@ -53,9 +27,16 @@
   <rect x="434" y="69" width="72" height="24" rx="12" fill="#F7F7F5" stroke="#191918" stroke-width="1.6" />
   <text x="470" y="85" text-anchor="middle" class="teks-mono" font-size="11.5" font-weight="500" fill="#63635E">Opsional</text>
 
-  <text x="56" y="120" class="teks-sans" font-size="14.5" fill="#63635E">Chat grup menumpuk ribuan baris? Apit bagian rapatnya pakai</text>
-  <text x="56" y="143" class="teks-sans" font-size="14.5" fill="#63635E">dua penanda di kanan agar Notula fokus memeras intinya saja.</text>
-  <text x="56" y="175" class="teks-sans" font-size="14.5" font-weight="600" fill="#191918">Tanpa penanda ini pun, seluruh teks tetap diproses biasa.</text>
+  <text x="56" y="120" class="teks-sans" font-size="14.5" fill="#63635E">
+  <tspan x="56" dy="0">Chat grup menumpuk ribuan baris? Apit bagian rapatnya pakai</tspan>
+  <tspan x="56" dy="21">dua penanda, diawali "memulai percakapan" dan diakhiri</tspan>
+  <tspan x="56" dy="21">"akhiri percakapan" agar Notula fokus memeras intinya saja.</tspan>
+</text>
+
+<text x="56" y="188" class="teks-sans" font-size="14.5" font-weight="600" fill="#191918">
+  Tanpa penanda ini pun, seluruh teks tetap diproses biasa.
+</text>
+
 
   
   <rect x="524" y="56" width="384" height="158" rx="14" fill="#F7F7F5" stroke="#191918" stroke-width="2" />
@@ -71,7 +52,6 @@
     <rect x="2" y="2" width="188" height="30" rx="8" fill="#FDE047" />
     <rect x="0" y="0" width="188" height="30" rx="8" fill="#FEF08A" stroke="#191918" stroke-width="2" />
     
-    <path d="M13 8 L13 22 M13 9 L22 12 L13 15" fill="none" stroke="#191918" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     <text x="30" y="19.5" class="teks-mono" font-size="12" font-weight="700" fill="#191918">memulai percakapan</text>
   </g>
 
@@ -85,7 +65,6 @@
   <g transform="translate(716, 163)">
     <rect x="0" y="0" width="176" height="30" rx="8" fill="#FFFFFF" stroke="#191918" stroke-width="2" />
     
-    <path d="M12 15.5 L15.5 19 L22 11.5" fill="none" stroke="#186A42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
     <text x="29" y="19.5" class="teks-mono" font-size="12" font-weight="600" fill="#191918">akhiri percakapan</text>
   </g>
 </svg>

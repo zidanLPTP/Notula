@@ -9,13 +9,6 @@
     </style>
   </defs>
 
-  
-  <g stroke="#191918" stroke-width="2" stroke-linecap="round" fill="none">
-    <path d="M586 78 L594 73 M588 90 L596 92" />
-    <path d="M14 282 L6 277 M12 294 L4 296" />
-  </g>
-
-  
   <g transform="translate(42, 22) rotate(-14)">
     
     <path d="M-24 0 L-11 -8 Q-14 0 -11 8 Z" fill="#FFFFFF" stroke="#191918" stroke-width="2" stroke-linejoin="round" />
@@ -46,10 +39,20 @@
     <path d="M42 15 Q47 12 51 14.2" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
 
     
-    <circle cx="28" cy="18.2" r="3.6" fill="#FFFFFF" />
-    <circle cx="26.4" cy="18.4" r="1.7" fill="#191918" />
-    <circle cx="46" cy="18.2" r="3.6" fill="#FFFFFF" />
-    <circle cx="44.4" cy="18.4" r="1.7" fill="#191918" />
+<!-- Pipi merona (blush) -->
+<ellipse cx="21.5" cy="22.5" rx="3.2" ry="1.6" fill="#FF8FA3" opacity="0.65" />
+<ellipse cx="52.5" cy="22.5" rx="3.2" ry="1.6" fill="#FF8FA3" opacity="0.65" />
+
+<!-- Mata Kiri (pupil lebih besar + kilauan) -->
+<circle cx="28" cy="19.2" r="4.3" fill="#FFFFFF" />
+<circle cx="27.2" cy="19.4" r="2.7" fill="#191918" />
+<circle cx="26.2" cy="18.1" r="1.1" fill="#FFFFFF" />
+
+<!-- Mata Kanan (pupil lebih besar + kilauan) -->
+<circle cx="46" cy="19.2" r="4.3" fill="#FFFFFF" />
+<circle cx="45.2" cy="19.4" r="2.7" fill="#191918" />
+<circle cx="44.2" cy="18.1" r="1.1" fill="#FFFFFF" />
+
 
     
     <path d="M25.5 24.5 Q27 22.3 29 23.4" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />

@@ -44,6 +44,20 @@
   --brand-dot: #af3011;
   --auth-contrast-bg: #191918;
   --auth-contrast-ink: #f7f7f5;
+
+  /* Token maskot Shiro & Kuro (Editorial Cartoonize - Light) */
+  --maskot-tinta: #191918;
+  --maskot-bulu: #ffffff;
+  --maskot-kuro: #191918;
+  --maskot-kuro-telinga: #3a3a36;
+  --maskot-rim: #191918;
+  --maskot-pipi: #fdecec;
+  --maskot-aksen: #fef08a;
+  --maskot-bayangan: #e6e6e2;
+  --maskot-kardus: #e9d8ba;
+  --maskot-kardus-gelap: #ccb38a;
+  --maskot-kartu-bg: #f7f7f5;
+
   --font-sans: 'Onest', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'Fraunces Variable', Georgia, serif;
@@ -81,6 +95,20 @@
   --brand-dot: #af3011;
   --auth-contrast-bg: #f7f7f5;
   --auth-contrast-ink: #191918;
+
+  /* Token maskot Shiro & Kuro (Editorial Cartoonize - Dark) */
+  --maskot-tinta: #191918;
+  --maskot-bulu: #f7f7f5;
+  --maskot-kuro: #191918;
+  --maskot-kuro-telinga: #3a3a36;
+  --maskot-rim: #e8e8e6;
+  --maskot-pipi: #f5b8b8;
+  --maskot-aksen: #fde047;
+  --maskot-bayangan: #121211;
+  --maskot-kardus: #c7b08a;
+  --maskot-kardus-gelap: #9c8460;
+  --maskot-kartu-bg: #2a2a28;
+
   --proj-batu: #cbd5e1;
   --proj-batu-soft: #282e36;
   --proj-laut: #7dd3fc;

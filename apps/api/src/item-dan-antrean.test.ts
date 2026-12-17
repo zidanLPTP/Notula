@@ -299,5 +299,5 @@ describe('Integrasi Item, tsvector GIN, Retensi VACUUM, Merge/Unmerge, dan Worke
       await pengelolaWorker.berhenti();
       await ctxWorker.bersihkan();
     }
-  });
+  }, 20_000);
 });

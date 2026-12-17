@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarBlank, Kanban, ListBullets } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import type { EventKalenderDto, ItemDto, WorkState } from '@notula/shared';
-import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
 import { GridKalender } from '../../components/GridKalender.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { PenandaProyek } from '../../components/PenandaProyek.js';
@@ -33,22 +33,20 @@ export function HalamanTamuBerbagi() {
 
   if (isError || !data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 text-center text-[var(--text)]">
-        <AnimasiLottie
-          jenis="bingung"
-          label={TEKS_UI.berbagi.tamuTidakDitemukanJudul}
-          ukuran={110}
-        />
-        <h1 className="mt-4 text-2xl font-semibold">{TEKS_UI.berbagi.tamuTidakDitemukanJudul}</h1>
-        <p className="mt-2 max-w-[46ch] text-sm text-[var(--text-muted)]">
-          {TEKS_UI.berbagi.tamuTidakDitemukanIsi}
-        </p>
-        <Link
-          to="/"
-          className="mt-5 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 py-8 text-center text-[var(--text)]">
+        <ResponStatus
+          status="403"
+          tagJudul="h1"
+          judul={TEKS_UI.berbagi.tamuTidakDitemukanJudul}
+          deskripsi={TEKS_UI.berbagi.tamuTidakDitemukanIsi}
         >
-          {TEKS_UI.privasi.kembali}
-        </Link>
+          <Link
+            to="/"
+            className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+          >
+            {TEKS_UI.privasi.kembali}
+          </Link>
+        </ResponStatus>
       </div>
     );
   }

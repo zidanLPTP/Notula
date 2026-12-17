@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Keyboard, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type ProposalItemDto } from '@notula/shared';
-import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   ModalItemDariSegmen,
@@ -488,20 +488,21 @@ export function HalamanMejaKoreksi() {
               ) : null}
 
               {daftarDraf.length === 0 ? (
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-                  <AnimasiLottie jenis="catatan" label={TEKS_UI.koreksi.kosongJudul} ukuran={84} />
-                  <h2 className="mt-3 text-base font-semibold text-[var(--text)]">
-                    {TEKS_UI.koreksi.kosongJudul}
-                  </h2>
-                  <p className="mx-auto mt-1.5 max-w-[48ch] text-sm text-[var(--text-muted)]">
-                    {TEKS_UI.koreksi.kosongIsi}
-                  </p>
-                  <Link
-                    to={`/projects/${projectId}/board`}
-                    className="mt-4 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <ResponStatus
+                    status="selesai_koreksi"
+                    ukuran="ringkas"
+                    tampilkanKode={false}
+                    judul={TEKS_UI.koreksi.kosongJudul}
+                    deskripsi={TEKS_UI.koreksi.kosongIsi}
                   >
-                    {TEKS_UI.koreksi.lihatPapan}
-                  </Link>
+                    <Link
+                      to={`/projects/${projectId}/board`}
+                      className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+                    >
+                      {TEKS_UI.koreksi.lihatPapan}
+                    </Link>
+                  </ResponStatus>
                 </div>
               ) : (
                 <div className="space-y-3">

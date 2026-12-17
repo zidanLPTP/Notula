@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { AnimasiLottie } from './components/AnimasiLottie.js';
+import { ResponStatus } from './components/ilustrasi/ResponStatus.js';
 import { TombolTema } from './components/TombolTema.js';
 import { HalamanUtama } from './features/publik/HalamanUtama.js';
 import { HalamanTambahSumber } from './features/sumber/HalamanTambahSumber.js';
@@ -86,5 +87,22 @@ describe('Antarmuka Web Notula', () => {
     const hasilSrt = stt.imporTranskrip('rapat.srt', srt);
     expect(hasilSrt.has_speakers).toBe(false);
     expect(hasilSrt.segments[0]?.start_ms).toBe(1000);
+  });
+
+  it('merender ResponStatus 404 (4-kardus-4) dan varian status server dengan bahasa ramah', () => {
+    const { rerender } = render(<ResponStatus status="404" tagJudul="h1" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Halaman ini sepertinya sudah kabur...',
+    );
+    expect(screen.getByText('404')).toBeInTheDocument();
+
+    rerender(<ResponStatus status="401" />);
+    expect(screen.getByText('Eh, kamu siapa? Aku belum kenal nih!')).toBeInTheDocument();
+
+    rerender(<ResponStatus status="502" />);
+    expect(screen.getByText('Notula sedang istirahat sebentar.')).toBeInTheDocument();
+
+    rerender(<ResponStatus status="offline" />);
+    expect(screen.getByText('OFFLINE')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { TEKS_UI } from '../strings/id.js';
-import { AnimasiLottie } from './AnimasiLottie.js';
+import { ResponStatus } from './ilustrasi/ResponStatus.js';
 
 interface PropsBatasGalat {
   children: ReactNode;
@@ -24,22 +24,20 @@ export class BatasGalat extends Component<PropsBatasGalat, StateBatasGalat> {
   render() {
     if (this.state.terjadiGalat) {
       return (
-        <div
-          role="alert"
-          className="mx-auto my-12 max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center"
-        >
-          <AnimasiLottie jenis="bingung" label={TEKS_UI.galat.batasGalatJudul} />
-          <h2 className="mt-4 text-lg font-semibold text-[var(--text)]">
-            {TEKS_UI.galat.batasGalatJudul}
-          </h2>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">{TEKS_UI.galat.batasGalatIsi}</p>
-          <button
-            type="button"
-            onClick={() => this.setState({ terjadiGalat: false })}
-            className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+        <div role="alert" className="mx-auto my-12 px-4">
+          <ResponStatus
+            status="500"
+            judul={TEKS_UI.galat.batasGalatJudul}
+            deskripsi={TEKS_UI.galat.batasGalatIsi}
           >
-            {TEKS_UI.galat.cobaLagi}
-          </button>
+            <button
+              type="button"
+              onClick={() => this.setState({ terjadiGalat: false })}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+            >
+              {TEKS_UI.galat.cobaLagi}
+            </button>
+          </ResponStatus>
         </div>
       );
     }

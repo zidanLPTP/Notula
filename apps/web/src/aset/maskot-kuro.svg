@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 206" width="260" height="206" role="img" aria-labelledby="judul-kuro desk-kuro">
+  <title id="judul-kuro">Maskot Kuro Notula</title>
+  <desc id="desk-kuro">Ilustrasi kartun kucing hitam chibi bersenyum jail bernama Kuro yang sedang duduk santai tanpa memegang apa pun.</desc>
+
+  
+  <ellipse cx="130" cy="187" rx="54" ry="7" fill="#E6E6E2" />
+
+  
+  <path d="M56 42 L58.6 48.4 L65 51 L58.6 53.6 L56 60 L53.4 53.6 L47 51 L53.4 48.4 Z" fill="#FEF08A" stroke="#191918" stroke-width="1.8" stroke-linejoin="round" />
+  <g stroke="#191918" stroke-width="2" stroke-linecap="round">
+    <line x1="191" y1="30" x2="200" y2="24" />
+    <line x1="195" y1="40" x2="206" y2="39" />
+  </g>
+  <path d="M216 112 Q222 104 218 97" fill="none" stroke="#191918" stroke-width="1.8" stroke-linecap="round" />
+
+  <g transform="translate(-2, 0)">
+    
+    <path d="M162 162 C198 164 214 142 204 118 C199 106 189 106 189 114" fill="none" stroke="#191918" stroke-width="13.5" stroke-linecap="round" />
+
+    
+    <path d="M92 152 C90 128 106 112 132 112 C158 112 174 128 172 154 C170 176 154 182 132 182 C110 182 94 176 92 152 Z" fill="#191918" />
+
+    
+    <g>
+      <ellipse cx="99" cy="176" rx="11" ry="6" fill="#191918" />
+      <line x1="94" y1="176.5" x2="94" y2="180" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="98.5" y1="177.2" x2="98.5" y2="180.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+
+      <ellipse cx="165" cy="176" rx="11" ry="6" fill="#191918" />
+      <line x1="165.5" y1="177.2" x2="165.5" y2="180.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="170" y1="176.5" x2="170" y2="180" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    
+    <g>
+      <path d="M111 144 C109.5 157 110.5 169 112.5 177 C113.5 186 127.5 186 128.5 177 C129.5 169 129 159 127 151 Z" fill="#191918" />
+      <path d="M111.5 150 C110.4 159 111.2 169 112.9 176.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M127.4 153 C128.5 161 128.8 169 128.1 176.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="118.5" y1="178.5" x2="118.5" y2="182.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="122.5" y1="178.5" x2="122.5" y2="182.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+
+      <path d="M153 144 C154.5 157 153.5 169 151.5 177 C150.5 186 136.5 186 135.5 177 C134.5 169 135 159 137 151 Z" fill="#191918" />
+      <path d="M152.5 150 C153.6 159 152.8 169 151.1 176.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M136.6 153 C135.5 161 135.2 169 135.9 176.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="141.5" y1="178.5" x2="141.5" y2="182.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="145.5" y1="178.5" x2="145.5" y2="182.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+
+    
+    <path d="M88 68 L83 27 C82.5 21 88 19 93 23 L118 47 Z" fill="#191918" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M92 59 L89 35 C89 32 91.5 31 94 33 L109 47 Z" fill="#3A3A36" />
+
+    <path d="M146 47 L171 23 C176 19 181.5 21 181 27 L176 68 Z" fill="#191918" stroke="#191918" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M155 47 L170 33 C172.5 31 175 32 175 35 L172 59 Z" fill="#3A3A36" />
+
+    
+    <path d="M79 86 C79 55 102 43 132 43 C162 43 185 55 185 86 C185 112 165 123 132 123 C99 123 79 112 79 86 Z" fill="#191918" />
+
+    
+    <path d="M102 68 L119 72" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M141 72 Q151 64 160 69" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+
+    
+    <circle cx="110" cy="83" r="8.2" fill="#FFFFFF" />
+    <circle cx="107" cy="83.6" r="4.0" fill="#191918" />
+    <circle cx="108.6" cy="81.6" r="1.4" fill="#FFFFFF" />
+
+    <circle cx="151" cy="83" r="8.2" fill="#FFFFFF" />
+    <circle cx="148" cy="83.6" r="4.0" fill="#191918" />
+    <circle cx="149.6" cy="81.6" r="1.4" fill="#FFFFFF" />
+
+    
+    <path d="M127.5 92.5 Q130.5 90.8 133.5 92.5 Q132.5 95.5 130.5 96.2 Q128.5 95.5 127.5 92.5 Z" fill="#FFFFFF" />
+    <path d="M114 100 Q116 96.5 119.5 98" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <path d="M116.5 98.5 C127 109 141 106 149 98" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+    <path d="M123.5 102.5 L126.2 108.5 L129.5 103.5 Z" fill="#FFFFFF" />
+
+    
+    <path d="M64 87 L80 88 M62 95 L79 95 M184 88 L200 87 M185 95 L202 95" stroke="#191918" stroke-width="1.9" stroke-linecap="round" />
+  </g>
+</svg>

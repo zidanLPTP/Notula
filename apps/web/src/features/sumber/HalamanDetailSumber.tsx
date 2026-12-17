@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowsClockwise, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import type { PeringatanDuplikatDto } from '@notula/shared';
-import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { ModalAksesibel } from '../../components/ModalAksesibel.js';
 import { ModalBagikan } from '../../components/ModalBagikan.js';
@@ -282,11 +282,13 @@ export function HalamanDetailSumber() {
           </div>
 
           {segments.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-              <AnimasiLottie jenis="bingung" label={TEKS_UI.sumber.lembarKosong} ukuran={76} />
-              <p className="mx-auto mt-3 max-w-[52ch] text-sm text-[var(--text-muted)]">
-                {TEKS_UI.sumber.lembarKosong}
-              </p>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <ResponStatus
+                status="sumber_terhapus"
+                ukuran="ringkas"
+                tampilkanKode={false}
+                deskripsi={TEKS_UI.sumber.lembarKosong}
+              />
             </div>
           ) : (
             <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">

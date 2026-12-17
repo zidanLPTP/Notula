@@ -1,0 +1,149 @@
+.respon-status-panggung {
+  background: var(--maskot-kartu-bg);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 0 var(--maskot-bayangan);
+}
+
+.respon-status-angka-komik {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text);
+  text-shadow: 3px 3px 0 var(--maskot-bayangan);
+  user-select: none;
+}
+
+.respon-status-lencana-kode {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+@keyframes rs-naik-turun {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes rs-miring-pelan {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes rs-tarik-getar {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes rs-oleng-pelan {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes rs-napas-tidur {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.04);
+  }
+}
+
+@keyframes rs-zzz-melayang {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.08);
+  }
+}
+
+@keyframes rs-ayun-kabel {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes rs-putar-jarum {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-anim-apung {
+    animation: rs-naik-turun 2.4s ease-in-out infinite;
+  }
+  .rs-anim-miring {
+    transform-origin: center bottom;
+    animation: rs-miring-pelan 2.8s ease-in-out infinite;
+  }
+  .rs-anim-getar {
+    animation: rs-tarik-getar 0.9s ease-in-out infinite;
+  }
+  .rs-anim-oleng {
+    transform-origin: center bottom;
+    animation: rs-oleng-pelan 2.2s ease-in-out infinite;
+  }
+  .rs-anim-tidur {
+    transform-origin: center bottom;
+    animation: rs-napas-tidur 3.2s ease-in-out infinite;
+  }
+  .rs-anim-zzz {
+    animation: rs-zzz-melayang 2.6s ease-out infinite;
+  }
+  .rs-anim-ayun {
+    transform-origin: top center;
+    animation: rs-ayun-kabel 2.4s ease-in-out infinite;
+  }
+  .rs-anim-jarum {
+    transform-origin: 130px 44px;
+    animation: rs-putar-jarum 4s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-anim-apung,
+  .rs-anim-miring,
+  .rs-anim-getar,
+  .rs-anim-oleng,
+  .rs-anim-tidur,
+  .rs-anim-zzz,
+  .rs-anim-ayun,
+  .rs-anim-jarum {
+    animation: none !important;
+  }
+}
