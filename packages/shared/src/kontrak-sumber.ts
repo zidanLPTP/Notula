@@ -81,6 +81,19 @@ export const skemaMetaSumber = z.object({
   parse_ms: z.number().nonnegative(),
   nlp_ms: z.number().nonnegative().optional(),
   llm_ms: z.number().nonnegative().optional(),
+  modeEkstraksi: z.enum(['off', 'selective', 'llm_first']).optional(),
+  jalurHasil: z.enum(['lokal', 'lanjutan', 'fallback_lokal']).optional(),
+  alasanFallback: z
+    .enum([
+      'budget_exhausted',
+      'rate_limit',
+      'timeout',
+      'auth_error',
+      'invalid_response',
+      'unconfigured',
+      'chunk_limit',
+    ])
+    .optional(),
   audio_file_name: z.string().nullable().optional(),
   audio_size_bytes: z.number().int().nonnegative().nullable().optional(),
   stt_adapter: z.string().nullable().optional(),

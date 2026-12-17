@@ -617,7 +617,10 @@ export const TEKS_UI = {
     labelMode: 'Mode pemrosesan',
     opsiOff: 'Bawaan di perangkat (gratis)',
     opsiLocal: 'Server lokal (kompatibel OpenAI)',
-    opsiCloud: 'Layanan eksternal (kunci pribadi)',
+    opsiCloud: 'Layanan cloud (kunci pribadi)',
+    labelStrategi: 'Alur pemeriksaan',
+    opsiLlmFirst: 'Periksa menyeluruh dengan cadangan lokal (disarankan)',
+    opsiSelective: 'Hanya periksa bagian yang ragu',
     labelBaseUrl: 'Alamat server',
     placeholderBaseUrl: 'Contoh: https://api.contoh.com/v1',
     labelModel: 'Nama model',
@@ -642,6 +645,16 @@ export const TEKS_UI = {
       'Menghapus berkas model suara lokal yang tersimpan sementara di peramban agar dapat diunduh ulang bila diperlukan.',
     tombolBersihkanCacheSuara: 'Bersihkan cache suara perangkat',
     cacheSuaraTerhapus: 'Cache suara perangkat berhasil dibersihkan.',
+    lencanaLanjutan: 'Pemeriksaan lanjutan',
+    lencanaCadanganLokal: 'Mode hemat (cadangan lokal)',
+    alasanKuota:
+      'Batas pemakaian bulanan sudah tercapai, jadi catatan diperiksa otomatis dengan mode bawaan.',
+    alasanSibuk:
+      'Layanan lanjutan sedang sibuk, jadi catatan tetap diproses dengan mode bawaan.',
+    alasanBelumSiap:
+      'Layanan lanjutan belum siap, jadi catatan tetap diproses dengan mode bawaan.',
+    alasanPanjang:
+      'Catatan terlalu panjang untuk sekali periksa, jadi diproses otomatis dengan mode bawaan.',
   },
   privasiAkun: {
     tabPrivasi: 'Privasi & Akun',

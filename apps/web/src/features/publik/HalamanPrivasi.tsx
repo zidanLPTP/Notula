@@ -19,7 +19,7 @@ const DAFTAR_PRIVASI: PoinPrivasi[] = [
     kode: 'ARSIP #01 / 03',
     pilLabel: '01 · Ruang Pribadi',
     judul: 'Ruang Pribadi & Izin Rekam',
-    isi: 'Catatan dan rekamanmu hanya tersimpan di ruang kerjamu sendiri. Pastikan peserta rapat sudah setuju sebelum obrolan atau suaranya direkam.',
+    isi: 'Secara bawaan pemrosesan berlangsung di ruang kerjamu sendiri. Jika kamu mengaktifkan mode pemeriksaan lanjutan berbasis cloud, potongan catatan yang sudah disamarkan (seperti nomor kontak atau alamat email) akan dikirim ke layanan pilihanmu hanya untuk menyusun draf catatan. Pastikan peserta rapat sudah setuju sebelum obrolan atau suaranya direkam.',
   },
   {
     label: 'POIN 02 · RETENSI OTOMATIS',

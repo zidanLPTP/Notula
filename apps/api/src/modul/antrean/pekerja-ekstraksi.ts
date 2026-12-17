@@ -13,6 +13,7 @@ import type { MetaSumberDto } from '@notula/shared';
 import { bersihkanFisikRetensi, type KoneksiBasisData } from '../../db/client.js';
 import { bacaJsonKolom } from '../../db/json-kolom.js';
 import {
+  aiSettings,
   guestSessions,
   itemEvents,
   itemMentions,
@@ -27,6 +28,11 @@ import {
   workspaces,
 } from '../../db/schema.js';
 import { jalankanPemeriksaanLapis1 } from '../../llm/lapis1.js';
+import {
+  jalankanEkstraksiLlmUtama,
+  type AlasanFallbackLlm,
+  type OpsiEnvLlmServer,
+} from '../../llm/utama.js';
 import type { BarisJob } from './antrean.repository.js';
 
 const META_FALLBACK: MetaSumberDto = {
@@ -50,6 +56,7 @@ function petakanTipeUsulanStatus(
 export interface OpsiLapis1Worker {
   encryptionKey: string;
   allowLocalLlmUrl: boolean;
+  envLlm?: OpsiEnvLlmServer;
 }
 
 export async function jalankanEkstraksiSumber(
@@ -183,19 +190,85 @@ export async function jalankanEkstraksiSumber(
         }
       : undefined;
 
-    const hasilEkstraksi = extract(hasilUrai, {
-      people: daftarOrang,
-      ownerName: ownerRow?.name ?? 'Pemilik',
-      tz: ownerRow?.tz ?? 'Asia/Jakarta',
-      occurredAt: sourceRow.occurred_at,
-      anchorFallbackIso: sourceRow.created_at,
-      projectContext: proyekKonteks,
-      mode: 'hybrid',
-      model: MODEL_KLASIFIER_BAWAAN,
-    });
+    const [settingAi] = await db
+      .select({
+        mode: aiSettings.mode,
+        extraction_strategy: aiSettings.extraction_strategy,
+      })
+      .from(aiSettings)
+      .where(eq(aiSettings.workspace_id, sourceRow.workspace_id))
+      .limit(1);
 
-    const hasilLapis1 = opsiLapis1
-      ? await jalankanPemeriksaanLapis1({
+    const modeAi = settingAi?.mode ?? 'off';
+    const strategiAi =
+      settingAi?.extraction_strategy === 'llm_first' ? 'llm_first' : 'selective';
+
+    const anchorIsoSumber = sourceRow.occurred_at ?? sourceRow.created_at;
+    const tzPemilik = ownerRow?.tz ?? 'Asia/Jakarta';
+
+    let itemFinalUntukSimpan: ReturnType<typeof extract>['items'] = [];
+    let statusProposalsUntukSimpan: ReturnType<typeof extract>['statusProposals'] = [];
+    let nlpMs = 0;
+    let llmMs = 0;
+    let modeEkstraksiMeta: MetaSumberDto['modeEkstraksi'] = 'off';
+    let jalurHasilMeta: MetaSumberDto['jalurHasil'] = 'lokal';
+    let alasanFallbackMeta: AlasanFallbackLlm | undefined;
+
+    if (opsiLapis1 && modeAi !== 'off' && strategiAi === 'llm_first') {
+      modeEkstraksiMeta = 'llm_first';
+      const hasilUtama = await jalankanEkstraksiLlmUtama({
+        db,
+        workspaceId: sourceRow.workspace_id,
+        encryptionKey: opsiLapis1.encryptionKey,
+        allowLocalLlmUrl: opsiLapis1.allowLocalLlmUrl,
+        envLlm: opsiLapis1.envLlm,
+        segmenList: hasilUrai.segments,
+        people: daftarOrang,
+        tz: tzPemilik,
+        anchorIso: anchorIsoSumber,
+        projectContext: proyekKonteks,
+      });
+
+      if (hasilUtama.berhasil) {
+        itemFinalUntukSimpan = hasilUtama.items;
+        llmMs = hasilUtama.llmMs;
+        jalurHasilMeta = 'lanjutan';
+      } else {
+        const hasilLokal = extract(hasilUrai, {
+          people: daftarOrang,
+          ownerName: ownerRow?.name ?? 'Pemilik',
+          tz: tzPemilik,
+          occurredAt: sourceRow.occurred_at,
+          anchorFallbackIso: sourceRow.created_at,
+          projectContext: proyekKonteks,
+          mode: 'hybrid',
+          model: MODEL_KLASIFIER_BAWAAN,
+        });
+        itemFinalUntukSimpan = hasilLokal.items;
+        statusProposalsUntukSimpan = hasilLokal.statusProposals;
+        nlpMs = hasilLokal.stats.ms;
+        llmMs = hasilUtama.llmMs;
+        jalurHasilMeta = 'fallback_lokal';
+        alasanFallbackMeta = hasilUtama.alasanFallback;
+      }
+    } else {
+      const hasilEkstraksi = extract(hasilUrai, {
+        people: daftarOrang,
+        ownerName: ownerRow?.name ?? 'Pemilik',
+        tz: tzPemilik,
+        occurredAt: sourceRow.occurred_at,
+        anchorFallbackIso: sourceRow.created_at,
+        projectContext: proyekKonteks,
+        mode: 'hybrid',
+        model: MODEL_KLASIFIER_BAWAAN,
+      });
+
+      statusProposalsUntukSimpan = hasilEkstraksi.statusProposals;
+      nlpMs = hasilEkstraksi.stats.ms;
+
+      if (opsiLapis1 && modeAi !== 'off') {
+        modeEkstraksiMeta = 'selective';
+        const hasilLapis1 = await jalankanPemeriksaanLapis1({
           db,
           workspaceId: sourceRow.workspace_id,
           encryptionKey: opsiLapis1.encryptionKey,
@@ -204,13 +277,23 @@ export async function jalankanEkstraksiSumber(
           segmenList: hasilUrai.segments,
           people: daftarOrang,
           participants: hasilUrai.participants,
-          tz: ownerRow?.tz ?? 'Asia/Jakarta',
-          anchorIso: sourceRow.occurred_at ?? sourceRow.created_at,
+          tz: tzPemilik,
+          anchorIso: anchorIsoSumber,
           projectContext: proyekKonteks,
-        })
-      : { items: hasilEkstraksi.items, llmCalls: 0, llmMs: 0, usedFallbackToRules: false };
-
-    const itemFinalUntukSimpan = hasilLapis1.items;
+        });
+        itemFinalUntukSimpan = hasilLapis1.items;
+        llmMs = hasilLapis1.llmMs;
+        jalurHasilMeta = hasilLapis1.usedFallbackToRules
+          ? 'fallback_lokal'
+          : hasilLapis1.llmCalls > 0
+            ? 'lanjutan'
+            : 'lokal';
+      } else {
+        modeEkstraksiMeta = 'off';
+        itemFinalUntukSimpan = hasilEkstraksi.items;
+        jalurHasilMeta = 'lokal';
+      }
+    }
 
     await db
       .update(sources)
@@ -394,8 +477,8 @@ export async function jalankanEkstraksiSumber(
         }
       }
 
-      if (hasilEkstraksi.statusProposals.length > 0 && itemTerbuka.length > 0) {
-        for (const usulan of hasilEkstraksi.statusProposals) {
+      if (statusProposalsUntukSimpan.length > 0 && itemTerbuka.length > 0) {
+        for (const usulan of statusProposalsUntukSimpan) {
           let targetTerbaik: { id: string; skor: number } | null = null;
           for (const kandidat of itemTerbuka) {
             const skor = kemiripanJudul(usulan.targetHint, kandidat.title);
@@ -427,8 +510,11 @@ export async function jalankanEkstraksiSumber(
 
       const metaTerbaru: MetaSumberDto = {
         ...meta,
-        nlp_ms: hasilEkstraksi.stats.ms,
-        llm_ms: hasilLapis1.llmMs,
+        nlp_ms: nlpMs,
+        llm_ms: llmMs,
+        modeEkstraksi: modeEkstraksiMeta,
+        jalurHasil: jalurHasilMeta,
+        ...(alasanFallbackMeta ? { alasanFallback: alasanFallbackMeta } : {}),
       };
 
       const hapusSegera = sourceRow.retention === 'delete_after_processing';

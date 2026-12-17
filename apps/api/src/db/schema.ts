@@ -351,6 +351,7 @@ export const aiSettings = pgTable('ai_settings', {
     .primaryKey()
     .references(() => workspaces.id, { onDelete: 'cascade' }),
   mode: text('mode').notNull().default('off'),
+  extraction_strategy: text('extraction_strategy').notNull().default('selective'),
   base_url: text('base_url'),
   model: text('model'),
   api_key_enc: text('api_key_enc'),

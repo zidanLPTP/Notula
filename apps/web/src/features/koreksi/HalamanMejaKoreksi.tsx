@@ -229,13 +229,41 @@ export function HalamanMejaKoreksi() {
 
   const jumlahYakin = daftarDraf.filter((d) => d.confidence >= 0.75 && !d.needs_check).length;
 
+  const jalurHasilSumber = detailSumber?.source.meta.jalurHasil;
+  const alasanFallbackSumber = detailSumber?.source.meta.alasanFallback;
+  const penjelasanFallback =
+    alasanFallbackSumber === 'budget_exhausted'
+      ? TEKS_UI.pemeriksaan.alasanKuota
+      : alasanFallbackSumber === 'chunk_limit'
+        ? TEKS_UI.pemeriksaan.alasanPanjang
+        : alasanFallbackSumber === 'auth_error' || alasanFallbackSumber === 'unconfigured'
+          ? TEKS_UI.pemeriksaan.alasanBelumSiap
+          : TEKS_UI.pemeriksaan.alasanSibuk;
+
   return (
     <KerangkaSidebar daftarProyek={daftarProyek} proyekAktif={proyek}>
       <div className="mx-auto max-w-7xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--text)]">{TEKS_UI.koreksi.judul}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold text-[var(--text)]">{TEKS_UI.koreksi.judul}</h1>
+              {jalurHasilSumber === 'lanjutan' ? (
+                <span className="rounded-full bg-[var(--surface-active)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)]">
+                  {TEKS_UI.pemeriksaan.lencanaLanjutan}
+                </span>
+              ) : jalurHasilSumber === 'fallback_lokal' ? (
+                <span
+                  title={penjelasanFallback}
+                  className="rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]"
+                >
+                  {TEKS_UI.pemeriksaan.lencanaCadanganLokal}
+                </span>
+              ) : null}
+            </div>
             <p className="mt-1 text-sm text-[var(--text-muted)]">{TEKS_UI.koreksi.subjudul}</p>
+            {jalurHasilSumber === 'fallback_lokal' ? (
+              <p className="mt-1 text-xs text-[var(--text-muted)]">{penjelasanFallback}</p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

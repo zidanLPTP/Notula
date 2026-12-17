@@ -115,6 +115,11 @@ export function buatAplikasi(
     {
       encryptionKey: env.ENCRYPTION_KEY,
       allowLocalLlmUrl: env.ALLOW_LOCAL_LLM_URL,
+      envLlm: {
+        baseUrl: env.LLM_BASE_URL,
+        model: env.LLM_MODEL,
+        apiKey: env.LLM_API_KEY,
+      },
     },
   );
   void worker.mulai();

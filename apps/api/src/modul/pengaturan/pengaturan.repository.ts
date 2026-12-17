@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type {
+  ExtractionStrategy,
   MasukanPengaturanPemeriksaan,
   PengaturanPemeriksaanDto,
   ProcessingMode,
@@ -39,9 +40,10 @@ export class PengaturanRepository {
     if (!row) {
       return {
         mode: 'off',
+        extraction_strategy: 'selective',
         base_url: null,
         model: null,
-        has_api_key: false,
+        has_api_key: Boolean(false),
         monthly_budget_usd: 5,
         redact_pii: true,
       };
@@ -49,6 +51,9 @@ export class PengaturanRepository {
 
     return {
       mode: row.mode as ProcessingMode,
+      extraction_strategy: (row.extraction_strategy === 'llm_first'
+        ? 'llm_first'
+        : 'selective') as ExtractionStrategy,
       base_url: row.base_url,
       model: row.model,
       has_api_key: Boolean(row.api_key_enc),
@@ -70,15 +75,17 @@ export class PengaturanRepository {
 
     let baseUrlValid: string | null = masukan.base_url?.trim() || null;
     if (masukan.mode !== 'off') {
-      if (!baseUrlValid) {
+      if (!baseUrlValid && !env.LLM_BASE_URL) {
         throw new GalatAplikasi(
           400,
           'VALIDASI_GAGAL',
           'Alamat server pemeriksaan lanjutan wajib diisi saat mode aktif.',
         );
       }
-      const parsedUrl = await validasiBaseUrlLlm(baseUrlValid, env.ALLOW_LOCAL_LLM_URL);
-      baseUrlValid = parsedUrl.toString().replace(/\/+$/, '');
+      if (baseUrlValid) {
+        const parsedUrl = await validasiBaseUrlLlm(baseUrlValid, env.ALLOW_LOCAL_LLM_URL);
+        baseUrlValid = parsedUrl.toString().replace(/\/+$/, '');
+      }
     }
 
     let apiKeyEnc = lama?.api_key_enc ?? null;
@@ -94,6 +101,7 @@ export class PengaturanRepository {
       .values({
         workspace_id: workspaceId,
         mode: masukan.mode,
+        extraction_strategy: masukan.extraction_strategy,
         base_url: baseUrlValid,
         model: masukan.model?.trim() || null,
         api_key_enc: apiKeyEnc,
@@ -105,6 +113,7 @@ export class PengaturanRepository {
         target: aiSettings.workspace_id,
         set: {
           mode: masukan.mode,
+          extraction_strategy: masukan.extraction_strategy,
           base_url: baseUrlValid,
           model: masukan.model?.trim() || null,
           api_key_enc: apiKeyEnc,
