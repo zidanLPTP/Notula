@@ -127,10 +127,27 @@ export function ekstrakDaftarPembicaraPercakapan(parsed: HasilUraiSumber): Set<s
   return hasil;
 }
 
+function apakahHanyaObjekPreposisi(teksNorm: string, frasaNama: string): boolean {
+  const escaped = frasaNama.toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escaped) return false;
+  const reNama = new RegExp(`\\b${escaped}\\b`, 'g');
+  let adaCocok = false;
+  for (const m of teksNorm.matchAll(reNama)) {
+    adaCocok = true;
+    const idx = m.index ?? 0;
+    const sebelum = teksNorm.slice(Math.max(0, idx - 24), idx);
+    if (!/\b(?:ke|sama|untuk|buat|dengan|dari|kepada)\s+(?:(?:pak|bu|ibu|bapak|mas|mba|mbak|kak|bang)\s+)?$/i.test(sebelum)) {
+      return false;
+    }
+  }
+  return adaCocok;
+}
+
 function cariKandidatColdStartDalamKalimat(
   teksNorm: string,
   pembicaraPercakapan: Set<string>,
   aturan: AturanBahasaId,
+  abaikanObjekPreposisi: boolean,
 ): { nama: string; dariSapaanAtauPosisi: boolean } | null {
   const cache = ambilCachePj(aturan);
   const kataKata = teksNorm.match(/[a-z]{2,15}/g) ?? [];
@@ -140,9 +157,13 @@ function cariKandidatColdStartDalamKalimat(
   if (mSapaan) {
     const sapaan = mSapaan[1]!;
     const nama = mSapaan[2]!;
-    if (!apakahKataTerlarangSebagaiNama(nama, aturan)) {
+    const namaLengkap = `${kapitalisasiNama(sapaan)} ${kapitalisasiNama(nama)}`;
+    if (
+      !apakahKataTerlarangSebagaiNama(nama, aturan) &&
+      !(abaikanObjekPreposisi && apakahHanyaObjekPreposisi(teksNorm, namaLengkap))
+    ) {
       return {
-        nama: `${kapitalisasiNama(sapaan)} ${kapitalisasiNama(nama)}`,
+        nama: namaLengkap,
         dariSapaanAtauPosisi: true,
       };
     }
@@ -171,14 +192,22 @@ function cariKandidatColdStartDalamKalimat(
 
   // (d) Cocok dengan pembicara lain di percakapan yang sama
   for (const kata of kataKata) {
-    if (pembicaraPercakapan.has(kata) && !apakahKataTerlarangSebagaiNama(kata, aturan)) {
+    if (
+      pembicaraPercakapan.has(kata) &&
+      !apakahKataTerlarangSebagaiNama(kata, aturan) &&
+      !(abaikanObjekPreposisi && apakahHanyaObjekPreposisi(teksNorm, kata))
+    ) {
       return { nama: kapitalisasiNama(kata), dariSapaanAtauPosisi: false };
     }
   }
 
   // (e) Cocok dengan daftar nama panggilan umum Indonesia (rules/id.json -> nama_umum)
   for (const kata of kataKata) {
-    if (cache.namaUmum.has(kata) && !apakahKataTerlarangSebagaiNama(kata, aturan)) {
+    if (
+      cache.namaUmum.has(kata) &&
+      !apakahKataTerlarangSebagaiNama(kata, aturan) &&
+      !(abaikanObjekPreposisi && apakahHanyaObjekPreposisi(teksNorm, kata))
+    ) {
       return { nama: kapitalisasiNama(kata), dariSapaanAtauPosisi: false };
     }
   }
@@ -284,22 +313,26 @@ export function resolveAssignee(params: {
     }
     return {
       assignee: {
-        name: `@${rawMention}`,
+        name: kapitalisasiNama(rawMention),
         reason: 'mention',
       },
       needsCheck: true,
     };
   }
 
+  const adaSubjekOrangPertama =
+    hasilNorm.orangPertamaTerdeteksi || /\b(?:aku|saya)\b/.test(teksNorm);
+
   // 2a. Cocok nama/alias dari tabel people (termasuk toleransi 1 edit)
   const tokenKata = teksNorm.match(/[a-z]{2,20}/g) ?? [];
   for (const orang of people) {
     const semuaSebutan = [orang.displayName, ...(orang.aliases ?? [])];
     for (const sebutan of semuaSebutan) {
-      const bersih = sebutan.toLowerCase().trim();
+      const bersih = sebutan.toLowerCase().replace(/^@+/, '').trim();
       if (
         bersih.length >= 2 &&
-        new RegExp(`\\b${bersih.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(teksNorm)
+        new RegExp(`\\b${bersih.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(teksNorm) &&
+        !(adaSubjekOrangPertama && apakahHanyaObjekPreposisi(teksNorm, bersih))
       ) {
         return {
           assignee: {
@@ -313,7 +346,11 @@ export function resolveAssignee(params: {
     }
   }
   for (const kata of tokenKata) {
-    if (kata.length >= 4 && !apakahKataTerlarangSebagaiNama(kata, aturan)) {
+    if (
+      kata.length >= 4 &&
+      !apakahKataTerlarangSebagaiNama(kata, aturan) &&
+      !(adaSubjekOrangPertama && apakahHanyaObjekPreposisi(teksNorm, kata))
+    ) {
       const mirip = cocokanDenganDaftarOrang(kata, people);
       if (mirip) {
         return {
@@ -335,6 +372,7 @@ export function resolveAssignee(params: {
     teksNorm,
     pembicaraPercakapan,
     aturan,
+    adaSubjekOrangPertama,
   );
   if (kandidatColdStart) {
     return {

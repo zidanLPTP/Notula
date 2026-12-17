@@ -7,12 +7,19 @@ function hitungKata(teks: string): number {
   return bersih.split(/\s+/).length;
 }
 
+const RE_KATA_GANTUNG_AKHIR =
+  /\s+(?:ke|di|dari|yang|yg|dan|atau|untuk|buat|dengan|sama|minggu|pekan|bulan)$/i;
+
 function potongMaks80(teks: string): string {
   const rapi = teks.replace(/\s+/g, ' ').trim();
   if (rapi.length <= 80) return rapi;
   const potongan = rapi.slice(0, 80);
   const spasiTerakhir = potongan.lastIndexOf(' ');
-  return spasiTerakhir >= 35 ? potongan.slice(0, spasiTerakhir).trim() : potongan.trim();
+  let hasil = spasiTerakhir >= 35 ? potongan.slice(0, spasiTerakhir).trim() : potongan.trim();
+  while (hitungKata(hasil) > 3 && RE_KATA_GANTUNG_AKHIR.test(hasil)) {
+    hasil = hasil.replace(RE_KATA_GANTUNG_AKHIR, '').trim();
+  }
+  return hasil;
 }
 
 function kapitalAwal(teks: string): string {
@@ -33,8 +40,11 @@ export function buildTitle(params: {
   const { kalimatAsli, kind, dueRaw, aturan = ATURAN_ID } = params;
   let judul = kalimatAsli.replace(/\s+/g, ' ').trim();
 
-  // 1. Buang @mention pembuka atau sapaan nama di awal bila diikuti koma/sopan santun
-  judul = judul.replace(/^@[a-z0-9._-]+\s*,?\s*/i, '');
+  // 1. Buang @mention pembuka atau sapaan/filler pembuka ("btw,", "oh iya guys,", "mantap ..., eh tapi")
+  judul = judul
+    .replace(/^@[a-z0-9._-]+\s*,?\s*/i, '')
+    .replace(/^(?:mantap|alhamdulillah|oke\s+siap)[^,.!?]{0,24}[,.]\s*(?:eh\s+tapi|tapi|nah|terus)?\s*/i, '')
+    .replace(/^(?:btw|oh\s+iya(?:\s+(?:guys|ges|temen-temen))?|ada\s+nih|terakhir\s+nih|eh\s+tapi|nah|jadi|terus)\s*[,.:]?\s*/i, '');
 
   // 2. Buang penanda sopan santun / catatan eksplisit di awal kalimat (berulang hingga bersih)
   const awalanUrut = [...aturan.penanda.awalan_sopan_santun].sort((a, b) => b.length - a.length);

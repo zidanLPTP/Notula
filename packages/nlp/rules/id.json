@@ -115,7 +115,8 @@
       "silakan",
       "minta",
       "bantu",
-      "coba"
+      "coba",
+      "please"
     ],
     "kata_kerja_perintah": [
       "kirim",
@@ -155,7 +156,13 @@
       "bagikan",
       "tandatangani",
       "ajukan",
-      "tanyakan"
+      "tanyakan",
+      "double check",
+      "finalize",
+      "bikinin",
+      "tanyain",
+      "masukin",
+      "kelarin"
     ],
     "komitmen": [
       "aku yang",
@@ -204,12 +211,18 @@
       "diputuskan",
       "kita pakai",
       "fix",
+      "deal",
       "final",
       "sepakat",
       "jadi kita",
       "resmi kita",
       "dipastikan pakai",
-      "disetujui"
+      "disetujui",
+      "ralat",
+      "diundur jadi",
+      "geser jadi",
+      "ditunda dulu",
+      "pindah ke"
     ],
     "pertanyaan": [
       "apakah",
@@ -224,7 +237,33 @@
       "di mana",
       "gimana"
     ],
-    "catatan_eksplisit": ["catatan:", "info:", "nb:", "fyi:", "fyi ", "penting:"],
+    "catatan_eksplisit": [
+      "catatan:",
+      "catatan penting",
+      "sekadar info",
+      "sekedar info",
+      "info:",
+      "nb:",
+      "fyi:",
+      "fyi",
+      "pengingat",
+      "aturan:",
+      "aturan ",
+      "ingat ya",
+      "penting:"
+    ],
+    "candaan_kondisional": [
+      "kalo menang",
+      "kalau menang",
+      "lotre",
+      "haha",
+      "wkwk",
+      "hehe",
+      "kalau sempat",
+      "kalo sempat",
+      "tidak janji",
+      "ga janji"
+    ],
     "selesai": [
       "sudah selesai",
       "sudah dikirim",
@@ -236,7 +275,8 @@
       "beres",
       "done",
       "kelar",
-      "selesai"
+      "selesai",
+      "aman ya"
     ],
     "diundur": ["diundur", "mundur", "ditunda", "digeser", "reschedule"],
     "batal": ["batal", "dibatalkan", "tidak jadi", "cancel", "urung"],
@@ -282,10 +322,27 @@
       "minta",
       "bantu",
       "coba",
+      "oh iya guys",
+      "oh iya",
+      "terakhir nih",
+      "ada nih",
+      "oke siap",
+      "eh tapi",
+      "alhamdulillah",
+      "mantap",
+      "btw",
+      "oke",
+      "eh",
       "catatan:",
+      "catatan penting",
+      "sekadar info",
+      "sekedar info",
       "info:",
       "nb:",
       "fyi:",
+      "fyi",
+      "pengingat",
+      "ingat ya",
       "penting:"
     ]
   },
@@ -676,7 +733,24 @@
     "waktu",
     "wawancara",
     "web",
-    "website"
+    "website",
+    "btw",
+    "guys",
+    "ges",
+    "min",
+    "bos",
+    "ok",
+    "oke",
+    "fix",
+    "gas",
+    "ntar",
+    "eh",
+    "siap",
+    "mantap",
+    "alhamdulillah",
+    "terakhir",
+    "wkwk",
+    "haha"
   ],
   "nama_umum": [
     "adi",
@@ -848,7 +922,9 @@
     "humas",
     "sponsor",
     "bendahara",
-    "sekretaris"
+    "sekretaris",
+    "slide deck",
+    "deck"
   ],
   "bulan_id": {
     "januari": 1,

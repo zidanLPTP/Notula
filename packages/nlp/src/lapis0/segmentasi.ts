@@ -143,5 +143,36 @@ export function segmentasiKalimat(
     hasil.push(sisa);
   }
 
-  return hasil;
+  return pecahKalimatMajemuk(hasil);
+}
+
+const RE_KONEKTOR_MAJEMUK =
+  /,\s+(?=(?:dan\s+(?:kita\s+)?(?:sepakat|sepakati|diputuskan|fix|deal)|(?:sama|dan|terus)\s+(?:@[a-z0-9._-]+|[a-z]{3,15})\s+(?:tolong|minta|mohon|bikinin|buatkan|siapkan|cek|periksa|kirim|revisi|upload)))/i;
+
+function pecahKalimatMajemuk(daftar: KalimatTersegmentasi[]): KalimatTersegmentasi[] {
+  const keluaran: KalimatTersegmentasi[] = [];
+  for (const kal of daftar) {
+    const m = RE_KONEKTOR_MAJEMUK.exec(kal.text);
+    if (m && m.index !== undefined && m.index >= 12 && kal.text.length - m.index - 1 >= 12) {
+      const kiri = pangkasDenganOffset(kal.text, 0, m.index);
+      const kanan = pangkasDenganOffset(kal.text, m.index + 1, kal.text.length);
+      if (kiri) {
+        keluaran.push({
+          text: kiri.text,
+          start: kal.start + kiri.start,
+          end: kal.start + kiri.end,
+        });
+      }
+      if (kanan) {
+        keluaran.push({
+          text: kanan.text,
+          start: kal.start + kanan.start,
+          end: kal.start + kanan.end,
+        });
+      }
+      continue;
+    }
+    keluaran.push(kal);
+  }
+  return keluaran;
 }
