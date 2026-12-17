@@ -22,6 +22,13 @@
       "when": 1797485000000,
       "tag": "0002_people_per_project",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797490000000,
+      "tag": "0003_ai_settings_strategy",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,35 @@
+[17/12/26, 09.10] Dito: pagiii ges, udh pd bangun blm nih?
+[17/12/26, 09.11] Rani: pagi, aku baru kelar sarapan nih
+[17/12/26, 09.12] Zidan: gas mulai bahas persiapan laporan sama bimbingan KP kita ya
+[17/12/26, 09.14] Zidan: btw revisi form Detail Tugas/Projek kemarin udh aku kirim ke admin prodi ya, jd itu aman
+[17/12/26, 09.15] Bima: mantap dan, eh tapi untuk judul laporan KP kita jadinya pake yg mana nih?
+[17/12/26, 09.16] Rani: fix pake opsi yg nyebut React, Express REST API, sama PostgreSQL aja lah biar sesuai kondisi skrg
+[17/12/26, 09.17] Dito: setuju bgt, deal ya ga usah diganti2 lagi
+[17/12/26, 09.19] Zidan: oke siap. @Dito tolong rapihin diagram ERD Bab 5 buat 19 tabel itu
+[17/12/26, 09.20] Dito: siap bos
+[17/12/26, 09.21] Dito: tp gw kelarin besok jam 15.00 WIB ya, soalnya hari ini masih ngurus KRS
+[17/12/26, 09.23] Bima: anjir gw jg pusing nih liat revisi Bab 4, siapa sih yg ga pusing??
+[17/12/26, 09.24] Zidan: haha sabar bim. btw nanti malem aku kerjain
+[17/12/26, 09.24] Zidan: bagian narasi migrasi basis data
+[17/12/26, 09.24] Zidan: sama screenshot pengujian otomatisnya di Bab 6
+[17/12/26, 09.26] Rani: eh minta tolong bima jg dong, cetak draf laporan Bab 1-3 buat dibawa bimbingan
+[17/12/26, 09.27] Bima: aduh printer kosku rusak nih, aku gabisa ngeprint minggu ini
+[17/12/26, 09.28] Rani: oh yaudah klo gt bukan Bima, pindah ke Dito aja ya yang ngeprint draf Bab 1-3 nya sebelum Senin jam 09.00
+[17/12/26, 09.29] Dito: okee siap, eh sekalian nanya dong pedoman margin laporan KP kita ikut aturan 2024 atau yg terbaru 2026 ya?
+[17/12/26, 09.31] Zidan: ntar aku tanyain ke Pak Hendra pas ketemu
+[17/12/26, 09.33] Rani: oh iya guys, lampiran surat balasan mitra konsultasi jgn lupa dimasukin ke folder Drive bersama paling lambat tgl 23 Des siang jam 12.00
+[17/12/26, 09.35] Bima: btw logo kampus di cover ada yg punya versi PNG HD ga? yg di grup lama burem bgt
+[17/12/26, 09.36] Rani: ada nih, aku upload ke Drive lusa ya
+[17/12/26, 09.38] Zidan: koreksi yg tadi, Dito print Bab 1-3 nya jadi rangkap 2 ya, trs jgn dijilid dulu cukup klip aja
+[17/12/26, 09.40] Dito: siapp, eh tp bimbingan jadinya kan besok jam 10 pagi di ruang lab?
+[17/12/26, 09.41] Zidan: eh ralat!! bimbingan bukan besok jam 10, tapi diundur jadi Senin depan jam 13.30 WIB karena Pak Hendra ada rapat
+[17/12/26, 09.43] Bima: alhamdulillah ada nafas dikit wkwk
+[17/12/26, 09.44] Rani: kalau sempat mungkin malem ini aku coba double check typo di Bab 2 sih, tapi ga janji ya
+[17/12/26, 09.46] Zidan: terus 2 hal sekalian: @Bima please bikin slide deck demo 10 menit deadline Kamis tgl 24 desember, dan kita sepakati dulu durasi videonya maksimal 5 menit tanpa musik berisik
+[17/12/26, 09.48] Bima: catatan penting nih, rekaman suara rapat kemarin jgn lupa dibersihin abis selesai dicatat biar sesuai aturan privasi
+[17/12/26, 09.49] Dito: btw ntar sore kita jadinya ngopi di panam ga nih? wkwk
+[17/12/26, 09.50] Bima: gas lah, aku traktir kalo menang lotre besok haha
+[17/12/26, 09.51] Zidan: jgn lupa juga ttd lembar pengesahan ke prodi paling telat akhir bulan ini
+[17/12/26, 09.52] Rani: oh ya, buat pengumpulan draft ke mitra ditunda dulu ya sampai Bab 6 kelar, jadi ga jadi dikirim besok
+[17/12/26, 09.54] Zidan: terakhir nih, jadwal uji coba kecil ke 3 pengguna kita taruh hari Selasa minggu depan jam setengah 3 sore ya, sama Dito bikinin kuesioner singkat 5 pertanyaan sebelum hari H
+[17/12/26, 09.55] Dito: oke noted semua

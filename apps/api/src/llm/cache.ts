@@ -22,12 +22,20 @@ export class CacheLlmRepository {
   constructor(private readonly db: BasisDataNotula) {}
 
   async ambil(kunci: string): Promise<KeluaranLapis1 | null> {
-    const [row] = await this.db.select().from(llmCache).where(eq(llmCache.key, kunci)).limit(1);
-    if (!row) return null;
-    return bacaJsonKolom<KeluaranLapis1 | null>(row.response, null);
+    return this.ambilJson<KeluaranLapis1>(kunci);
   }
 
   async simpan(kunci: string, keluaran: KeluaranLapis1): Promise<void> {
+    return this.simpanJson(kunci, keluaran);
+  }
+
+  async ambilJson<T>(kunci: string): Promise<T | null> {
+    const [row] = await this.db.select().from(llmCache).where(eq(llmCache.key, kunci)).limit(1);
+    if (!row) return null;
+    return bacaJsonKolom<T | null>(row.response, null);
+  }
+
+  async simpanJson<T>(kunci: string, keluaran: T): Promise<void> {
     const sekarang = new Date().toISOString();
     const nilai = keluaran as unknown as Record<string, unknown>;
     await this.db

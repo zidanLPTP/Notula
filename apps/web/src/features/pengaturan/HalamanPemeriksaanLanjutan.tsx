@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import type { ProcessingMode } from '@notula/shared';
+import type { ExtractionStrategy, ProcessingMode } from '@notula/shared';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   usePengaturanPemeriksaan,
@@ -21,6 +21,7 @@ export function HalamanPemeriksaanLanjutan() {
   const simpanMutasi = useSimpanPengaturanPemeriksaan();
 
   const [mode, setMode] = useState<ProcessingMode>('off');
+  const [strategi, setStrategi] = useState<ExtractionStrategy>('selective');
   const [baseUrl, setBaseUrl] = useState('');
   const [model, setModel] = useState('');
   const [apiKeyBaru, setApiKeyBaru] = useState('');
@@ -32,6 +33,7 @@ export function HalamanPemeriksaanLanjutan() {
   useEffect(() => {
     if (!settings) return;
     setMode(settings.mode);
+    setStrategi(settings.extraction_strategy);
     setBaseUrl(settings.base_url ?? '');
     setModel(settings.model ?? '');
     setAnggaran(String(settings.monthly_budget_usd));
@@ -43,6 +45,7 @@ export function HalamanPemeriksaanLanjutan() {
     setTersimpan(false);
     await simpanMutasi.mutateAsync({
       mode,
+      extraction_strategy: strategi,
       base_url: baseUrl.trim() || null,
       model: model.trim() || null,
       ...(apiKeyBaru.trim() ? { api_key: apiKeyBaru.trim() } : {}),
@@ -142,7 +145,11 @@ export function HalamanPemeriksaanLanjutan() {
                 id="proc-mode"
                 value={mode}
                 onChange={(e) => {
-                  setMode(e.target.value as ProcessingMode);
+                  const baru = e.target.value as ProcessingMode;
+                  if (mode === 'off' && baru !== 'off') {
+                    setStrategi('llm_first');
+                  }
+                  setMode(baru);
                   setTersimpan(false);
                 }}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
@@ -155,6 +162,27 @@ export function HalamanPemeriksaanLanjutan() {
 
             {mode !== 'off' ? (
               <>
+                <div>
+                  <label
+                    htmlFor="proc-strategi"
+                    className="block text-sm font-medium text-[var(--text)]"
+                  >
+                    {TEKS_UI.pemeriksaan.labelStrategi}
+                  </label>
+                  <select
+                    id="proc-strategi"
+                    value={strategi}
+                    onChange={(e) => {
+                      setStrategi(e.target.value as ExtractionStrategy);
+                      setTersimpan(false);
+                    }}
+                    className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text)]"
+                  >
+                    <option value="llm_first">{TEKS_UI.pemeriksaan.opsiLlmFirst}</option>
+                    <option value="selective">{TEKS_UI.pemeriksaan.opsiSelective}</option>
+                  </select>
+                </div>
+
                 <div>
                   <label
                     htmlFor="proc-url"

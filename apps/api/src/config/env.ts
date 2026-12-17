@@ -39,6 +39,9 @@ const skemaEnv = z.object({
     .string()
     .default('false')
     .transform((v) => v === 'true'),
+  LLM_BASE_URL: z.string().trim().optional().default(''),
+  LLM_MODEL: z.string().trim().optional().default(''),
+  LLM_API_KEY: z.string().trim().optional().default(''),
   API_DOCS_ENABLED: z
     .string()
     .default('true')
