@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowSquareOut, GitMerge, X } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import {
@@ -95,9 +96,9 @@ export function SidePeekItem({
     onNotifikasi('Perubahan item tersimpan.');
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-40 flex justify-end bg-black/35"
+      className="notula-backdrop-masuk fixed inset-0 z-40 flex justify-end bg-black/35"
       role="dialog"
       aria-modal="true"
       aria-label={
@@ -107,7 +108,7 @@ export function SidePeekItem({
         if (e.target === e.currentTarget) onTutup();
       }}
     >
-      <aside className="flex h-full w-full max-w-[520px] flex-col overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] shadow-2xl">
+      <aside className="notula-panel-kanan-masuk flex h-full w-full max-w-[520px] flex-col overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] shadow-2xl">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
           <span className="font-mono-notula text-xs font-semibold text-[var(--text-muted)]">
             {detail?.item.display_code ?? '...'}
@@ -436,6 +437,7 @@ export function SidePeekItem({
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -221,7 +221,7 @@ export function HalamanPapanTugas() {
                             key={item.id}
                             draggable
                             onDragStart={() => setDraggedId(item.id)}
-                            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs transition-colors duration-150 hover:border-[var(--border-strong)]"
+                            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm"
                           >
                             <div className="flex items-center justify-between gap-2 text-[11px]">
                               <span className="font-mono-notula font-semibold text-[var(--text-muted)]">

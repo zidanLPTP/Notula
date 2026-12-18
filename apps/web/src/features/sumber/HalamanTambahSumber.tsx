@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { FileAudio, FileText, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { CircleNotch, FileAudio, FileText, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   BATAS_UKURAN_TEKS_BYTE,
@@ -446,11 +446,16 @@ export function HalamanTambahSumber() {
                 <button
                   type="submit"
                   disabled={buatSumber.isPending}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--action)] px-5 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)] disabled:opacity-60"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--action)] px-5 text-sm font-medium text-[var(--action-contrast)] transition-[transform,background-color,opacity] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98] disabled:opacity-60"
                 >
-                  {buatSumber.isPending
-                    ? TEKS_UI.sumber.sedangMenyimpan
-                    : TEKS_UI.sumber.tombolSimpanTeks}
+                  {buatSumber.isPending ? (
+                    <>
+                      <CircleNotch size={16} className="notula-spinner" aria-hidden="true" />
+                      <span>{TEKS_UI.sumber.sedangMenyimpan}</span>
+                    </>
+                  ) : (
+                    TEKS_UI.sumber.tombolSimpanTeks
+                  )}
                 </button>
               </div>
             </form>
@@ -642,11 +647,16 @@ export function HalamanTambahSumber() {
                     <button
                       type="submit"
                       disabled={buatSumber.isPending}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--action)] px-5 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)] disabled:opacity-60"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--action)] px-5 text-sm font-medium text-[var(--action-contrast)] transition-[transform,background-color,opacity] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98] disabled:opacity-60"
                     >
-                      {buatSumber.isPending
-                        ? TEKS_UI.sumber.sedangMenyimpan
-                        : TEKS_UI.sumber.tombolLanjutEkstrak}
+                      {buatSumber.isPending ? (
+                        <>
+                          <CircleNotch size={16} className="notula-spinner" aria-hidden="true" />
+                          <span>{TEKS_UI.sumber.sedangMenyimpan}</span>
+                        </>
+                      ) : (
+                        TEKS_UI.sumber.tombolLanjutEkstrak
+                      )}
                     </button>
                   </div>
                 </form>

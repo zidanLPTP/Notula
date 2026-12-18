@@ -37,3 +37,134 @@
 [data-theme='dark'] .animasi-kucing-tinta {
   filter: invert(0.9);
 }
+
+@keyframes notula-fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes notula-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes notula-slide-kanan {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes notula-scale-masuk {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes notula-toast-naik {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes notula-shrink-x {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes notula-pulse-lembut {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes notula-putar {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.notula-konten-masuk {
+  animation: notula-fade-slide-up 140ms ease-out backwards;
+}
+
+.notula-backdrop-masuk {
+  animation: notula-fade 160ms ease-out backwards;
+}
+
+.notula-panel-kanan-masuk {
+  animation: notula-slide-kanan 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-modal-masuk {
+  animation: notula-scale-masuk 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-toast-masuk {
+  animation: notula-toast-naik 180ms ease-out backwards;
+}
+
+.notula-toast-progres {
+  transform-origin: left center;
+  animation-name: notula-shrink-x;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.notula-skeleton-kilau {
+  animation: notula-pulse-lembut 1.6s ease-in-out infinite;
+}
+
+.notula-spinner {
+  animation: notula-putar 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notula-konten-masuk,
+  .notula-backdrop-masuk,
+  .notula-panel-kanan-masuk,
+  .notula-modal-masuk,
+  .notula-toast-masuk,
+  .notula-skeleton-kilau,
+  .notula-spinner {
+    animation: none !important;
+  }
+  .notula-toast-progres {
+    animation: none !important;
+  }
+}

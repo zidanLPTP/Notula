@@ -252,6 +252,9 @@ export const TEKS_UI = {
     tombolUlangUnggahAudio: 'Ganti berkas audio',
     tombolLanjutEkstrak: 'Lanjut Ekstrak',
     sedangMenyimpan: 'Menyimpan & menguraikan…',
+    prosesMembacaJudul: 'Sedang membaca obrolan dan menyusun draf catatan...',
+    prosesMembacaSub:
+      'Pemeriksaan menyeluruh dapat memakan beberapa detik. Halaman ini akan diperbarui otomatis begitu selesai.',
     detailJudulKembali: '<- Kembali ke Proyek',
     detailStatus: 'Status',
     detailFormat: 'Susunan terdeteksi',
