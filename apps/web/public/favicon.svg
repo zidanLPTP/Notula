@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #ffffff; stroke: #e6e6e2; }
+    .ink { fill: #191918; }
+    .dot { fill: #af3011; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #191919; stroke: #2f2f2d; }
+      .ink { fill: #e8e8e6; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="14" stroke-width="2" />
+  <!-- Monogram N bergaya serif editorial (vektor murni) -->
+  <path
+    class="ink"
+    d="M14.5 16H22.2L37.4 39.2V19.6C37.4 17.9 36.4 17.2 34.4 17.1V16H43.5V17.1C41.5 17.2 40.5 17.9 40.5 19.6V48H37.1L20.3 22.3V44.4C20.3 46.1 21.3 46.8 23.3 46.9V48H14.5V46.9C16.5 46.8 17.5 46.1 17.5 44.4V19.6C17.5 17.9 16.5 17.2 14.5 17.1V16Z"
+  />
+  <!-- Titik aksen khas Notula. -->
+  <circle class="dot" cx="48.5" cy="44.2" r="4.2" />
+</svg>

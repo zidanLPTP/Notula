@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { CircleNotch, FileAudio, FileText, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { CircleNotch, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   BATAS_UKURAN_TEKS_BYTE,
@@ -9,6 +9,13 @@ import {
   type RetentionPolicy,
 } from '@notula/shared';
 import { AnimasiLottie } from '../../components/AnimasiLottie.js';
+import {
+  IkonMesinBawaan,
+  IkonPemeriksaanLanjutan,
+  IkonSumberAudio,
+  IkonSumberChat,
+  IkonSumberDokumen,
+} from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
 import { usePengaturanPemeriksaan } from '../../hooks/usePemeriksaanLanjutan.js';
@@ -269,7 +276,7 @@ export function HalamanTambahSumber() {
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
-            <FileText size={18} />
+            <IkonSumberChat size={18} />
             <span>{TEKS_UI.sumber.tabTeks}</span>
           </button>
 
@@ -288,7 +295,7 @@ export function HalamanTambahSumber() {
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
-            <FileAudio size={18} />
+            <IkonSumberAudio size={18} />
             <span>{TEKS_UI.sumber.tabAudio}</span>
           </button>
         </div>
@@ -377,26 +384,28 @@ export function HalamanTambahSumber() {
                   role="radio"
                   aria-checked={pilihanMesin === 'lanjutan'}
                   onClick={() => setPilihanMesin('lanjutan')}
-                  className={`min-h-[40px] rounded-lg border px-3 py-2 text-left text-sm transition ${
+                  className={`flex min-h-[40px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition ${
                     pilihanMesin === 'lanjutan'
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text)]'
                       : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
-                  {TEKS_UI.sumber.opsiMesinLanjutan}
+                  <IkonPemeriksaanLanjutan size={16} />
+                  <span>{TEKS_UI.sumber.opsiMesinLanjutan}</span>
                 </button>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={pilihanMesin === 'lokal'}
                   onClick={() => setPilihanMesin('lokal')}
-                  className={`min-h-[40px] rounded-lg border px-3 py-2 text-left text-sm transition ${
+                  className={`flex min-h-[40px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition ${
                     pilihanMesin === 'lokal'
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text)]'
                       : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
-                  {TEKS_UI.sumber.opsiMesinLokal}
+                  <IkonMesinBawaan size={16} />
+                  <span>{TEKS_UI.sumber.opsiMesinLokal}</span>
                 </button>
               </div>
             </div>
@@ -418,7 +427,7 @@ export function HalamanTambahSumber() {
                     {TEKS_UI.sumber.labelTeksMentah}
                   </label>
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]">
-                    <UploadSimple size={14} />
+                    <IkonSumberDokumen size={14} />
                     <span>{TEKS_UI.sumber.labelUnggahBerkasTeks}</span>
                     <input
                       type="file"
@@ -576,7 +585,7 @@ export function HalamanTambahSumber() {
                   </label>
 
                   <label className="flex min-h-[112px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-4 text-center hover:bg-[var(--surface-hover)]">
-                    <FileText size={22} className="text-[var(--text-muted)]" />
+                    <IkonSumberDokumen size={22} className="text-[var(--text-muted)]" />
                     <span className="mt-2 text-sm font-medium text-[var(--text)]">
                       {TEKS_UI.sumber.labelUnggahSubtitelAudio}
                     </span>
