@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from '@phosphor-icons/react';
 
 export function ModalAksesibel({
@@ -26,9 +27,9 @@ export function ModalAksesibel({
 
   if (!terbuka) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-contrast)]/45 p-4"
+      className="notula-backdrop-masuk fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-contrast)]/45 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onTutup();
       }}
@@ -39,7 +40,7 @@ export function ModalAksesibel({
         aria-modal="true"
         aria-labelledby="modal-judul"
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg"
+        className="notula-modal-masuk w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg"
       >
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
           <h2 id="modal-judul" className="text-lg font-semibold text-[var(--text)]">
@@ -56,6 +57,7 @@ export function ModalAksesibel({
         </div>
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

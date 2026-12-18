@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowsClockwise, ShareNetwork, Trash } from '@phosphor-icons/react';
+import { ArrowsClockwise, CircleNotch, ShareNetwork, Trash } from '@phosphor-icons/react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import type { PeringatanDuplikatDto } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
@@ -155,7 +155,15 @@ export function HalamanDetailSumber() {
                   ? TEKS_UI.ruangProyek.jenisAudio
                   : TEKS_UI.ruangProyek.jenisTeks}
               </span>
-              <span className="rounded-md bg-[var(--success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--success)]">
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                  sumber.status === 'failed'
+                    ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                    : sumber.status === 'processing' || sumber.status === 'pending'
+                      ? 'bg-[var(--info-soft)] text-[var(--info)]'
+                      : 'bg-[var(--success-soft)] text-[var(--success)]'
+                }`}
+              >
                 {TEKS_UI.sumber.labelStatus[sumber.status]}
               </span>
             </div>
@@ -170,7 +178,7 @@ export function HalamanDetailSumber() {
             {sumber.status === 'done' ? (
               <Link
                 to={`/projects/${projectId}/review/${sumber.id}`}
-                className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+                className="notula-konten-masuk inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] transition-[transform,background-color] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98]"
               >
                 {TEKS_UI.ruangProyek.bukaMejaKoreksi}
               </Link>
@@ -206,6 +214,29 @@ export function HalamanDetailSumber() {
             ) : null}
           </div>
         </header>
+
+        {sumber.status === 'processing' || sumber.status === 'pending' ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="notula-konten-masuk flex items-start gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-xs"
+          >
+            <CircleNotch
+              size={20}
+              weight="bold"
+              className="notula-spinner mt-0.5 shrink-0 text-[var(--info)]"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="text-sm font-medium text-[var(--text)]">
+                {TEKS_UI.sumber.prosesMembacaJudul}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                {TEKS_UI.sumber.prosesMembacaSub}
+              </p>
+            </div>
+          </div>
+        ) : null}
 
         {duplicateWarning ? (
           <div

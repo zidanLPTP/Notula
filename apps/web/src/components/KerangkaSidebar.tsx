@@ -332,7 +332,11 @@ export function KerangkaSidebar({
         </div>
       </aside>
 
-      <main className="flex-1 p-5 sm:p-8">{children}</main>
+      <main className="flex-1 p-5 sm:p-8">
+        <div key={lokasi.pathname} className="notula-konten-masuk">
+          {children}
+        </div>
+      </main>
 
       <PaletPerintah
         terbuka={paletBuka}

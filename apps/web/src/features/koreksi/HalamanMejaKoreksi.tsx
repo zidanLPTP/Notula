@@ -48,6 +48,12 @@ export function HalamanMejaKoreksi() {
   const { data: detailSumber } = useDetailSumber(sumberAktifId);
 
   const [indeksAktif, setIndeksAktif] = useState(0);
+  const [hoverDrafId, setHoverDrafId] = useState<string | null>(null);
+  const [sorotSegmenIdx, setSorotSegmenIdx] = useState<number | null>(null);
+  const [drafKeluarIds, setDrafKeluarIds] = useState<Record<string, boolean>>({});
+  const [drafProsesIds, setDrafProsesIds] = useState<Record<string, boolean>>({});
+  const hoverTimerRef = useRef<number | null>(null);
+  const wadahDrafRef = useRef<HTMLDivElement | null>(null);
   const [sedangSuntingId, setSedangSuntingId] = useState<string | null>(null);
   const [drafJudul, setDrafJudul] = useState('');
   const [drafJenis, setDrafJenis] = useState<ItemKind>('task');
@@ -93,11 +99,20 @@ export function HalamanMejaKoreksi() {
   }, [daftarDraf.length, indeksAktif]);
 
   const itemAktif: ItemDto | undefined = daftarDraf[indeksAktif];
+  const drafSorotId = hoverDrafId ?? itemAktif?.id ?? null;
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
 
   const segmenDisorot = useMemo(() => {
     const peta = new Map<number, 'aktif' | 'lain'>();
     for (const draf of daftarDraf) {
-      const isAktif = itemAktif?.id === draf.id;
+      const isAktif = drafSorotId === draf.id;
       for (const m of draf.mentions ?? []) {
         if (m.source_id === sumberAktifId && m.segment_idx !== null) {
           const lama = peta.get(m.segment_idx);
@@ -108,7 +123,30 @@ export function HalamanMejaKoreksi() {
       }
     }
     return peta;
-  }, [daftarDraf, itemAktif, sumberAktifId]);
+  }, [daftarDraf, drafSorotId, sumberAktifId]);
+
+  const gulirKeSegmenBukti = useCallback(
+    (draf: ItemDto) => {
+      const targetMention = (draf.mentions ?? []).find(
+        (m) => m.source_id === sumberAktifId && m.segment_idx !== null,
+      );
+      if (!targetMention || targetMention.segment_idx === null) return;
+      const el = wadahSegmenRef.current?.querySelector(
+        `[data-segment-idx="${targetMention.segment_idx}"]`,
+      );
+      if (!el) return;
+      const hematGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: hematGerak ? 'auto' : 'smooth', block: 'nearest' });
+    },
+    [sumberAktifId],
+  );
+
+  const gulirKeKartuDraf = useCallback((drafId: string) => {
+    const el = wadahDrafRef.current?.querySelector(`[data-draf-id="${drafId}"]`);
+    if (!el) return;
+    const hematGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: hematGerak ? 'auto' : 'smooth', block: 'nearest' });
+  }, []);
 
   const mulaiSunting = useCallback((item: ItemDto) => {
     setSedangSuntingId(item.id);
@@ -118,34 +156,59 @@ export function HalamanMejaKoreksi() {
     setDrafTenggat(item.due_at ? item.due_at.slice(0, 10) : '');
   }, []);
 
+  const jalankanKeputusanDraf = useCallback(
+    async (item: ItemDto, statusTujuan: 'confirmed' | 'rejected', pesanSukses: string) => {
+      if (drafProsesIds[item.id]) return;
+      setDrafProsesIds((prev) => ({ ...prev, [item.id]: true }));
+      setDrafKeluarIds((prev) => ({ ...prev, [item.id]: true }));
+
+      const hematGerak =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!hematGerak) {
+        await new Promise((r) => window.setTimeout(r, 180));
+      }
+
+      try {
+        await suntingItem.mutateAsync({
+          id: item.id,
+          data: { review_state: statusTujuan },
+        });
+        tampilkanToast(pesanSukses, {
+          aksiUrungkan: () => {
+            void suntingItem.mutateAsync({ id: item.id, data: { review_state: 'draft' } });
+          },
+        });
+      } catch {
+        setDrafKeluarIds((prev) => {
+          const salinan = { ...prev };
+          delete salinan[item.id];
+          return salinan;
+        });
+        tampilkanToast('Gagal memperbarui status draf. Silakan coba lagi.', { jenis: 'galat' });
+      } finally {
+        setDrafProsesIds((prev) => {
+          const salinan = { ...prev };
+          delete salinan[item.id];
+          return salinan;
+        });
+      }
+    },
+    [drafProsesIds, suntingItem, tampilkanToast],
+  );
+
   const tanganiTerima = useCallback(
     async (item: ItemDto) => {
-      await suntingItem.mutateAsync({
-        id: item.id,
-        data: { review_state: 'confirmed' },
-      });
-      tampilkanToast(TEKS_UI.koreksi.toastDiterima, {
-        aksiUrungkan: () => {
-          void suntingItem.mutateAsync({ id: item.id, data: { review_state: 'draft' } });
-        },
-      });
+      await jalankanKeputusanDraf(item, 'confirmed', TEKS_UI.koreksi.toastDiterima);
     },
-    [suntingItem, tampilkanToast],
+    [jalankanKeputusanDraf],
   );
 
   const tanganiTolak = useCallback(
     async (item: ItemDto) => {
-      await suntingItem.mutateAsync({
-        id: item.id,
-        data: { review_state: 'rejected' },
-      });
-      tampilkanToast(TEKS_UI.koreksi.toastDitolak, {
-        aksiUrungkan: () => {
-          void suntingItem.mutateAsync({ id: item.id, data: { review_state: 'draft' } });
-        },
-      });
+      await jalankanKeputusanDraf(item, 'rejected', TEKS_UI.koreksi.toastDitolak);
     },
-    [suntingItem, tampilkanToast],
+    [jalankanKeputusanDraf],
   );
 
   const tanganiSimpanSunting = async (e: React.FormEvent, item: ItemDto) => {
@@ -277,8 +340,13 @@ export function HalamanMejaKoreksi() {
                 <div ref={wadahSegmenRef} className="mt-3 max-h-[620px] space-y-1.5 overflow-y-auto pr-1">
                   {detailSumber.segments.map((seg) => {
                     const sorot = segmenDisorot.get(seg.idx);
+                    const adaDrafTerkait = daftarDraf.some((d) =>
+                      (d.mentions ?? []).some(
+                        (m) => m.source_id === sumberAktifId && m.segment_idx === seg.idx,
+                      ),
+                    );
                     const kelasSorot =
-                      sorot === 'aktif'
+                      sorot === 'aktif' || sorotSegmenIdx === seg.idx
                         ? 'border-[var(--border-strong)] bg-[var(--highlight-active)] text-[var(--highlight-ink)]'
                         : sorot === 'lain'
                           ? 'border-transparent bg-[var(--highlight)] text-[var(--highlight-ink)]'
@@ -287,7 +355,20 @@ export function HalamanMejaKoreksi() {
                     return (
                       <div
                         key={seg.id}
-                        className={`flex items-start gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-colors duration-150 ${kelasSorot}`}
+                        onClick={() => {
+                          setSorotSegmenIdx(seg.idx);
+                          const idxCocok = daftarDraf.findIndex((d) =>
+                            (d.mentions ?? []).some(
+                              (m) => m.source_id === sumberAktifId && m.segment_idx === seg.idx,
+                            ),
+                          );
+                          if (idxCocok >= 0) {
+                            setIndeksAktif(idxCocok);
+                            const targetDraf = daftarDraf[idxCocok];
+                            if (targetDraf) gulirKeKartuDraf(targetDraf.id);
+                          }
+                        }}
+                        className={`flex items-start gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-[background-color,border-color] duration-150 ${adaDrafTerkait ? 'cursor-pointer' : ''} ${kelasSorot}`}
                       >
                         <span className="font-mono-notula shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
                           #{String(seg.idx).padStart(3, '0')}
@@ -305,15 +386,16 @@ export function HalamanMejaKoreksi() {
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={(e) => {
+                            e.stopPropagation();
                             setKandidatSegmen({
                               sourceId: detailSumber.source.id,
                               segmentId: seg.id,
                               segmentIdx: seg.idx,
                               quote: seg.text.slice(0, 200),
-                            })
-                          }
-                          className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                            });
+                          }}
+                          className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] transition-[transform,background-color,color] duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--text)] active:scale-[0.98]"
                         >
                           {TEKS_UI.koreksi.jadikanItemBaris}
                         </button>
@@ -367,7 +449,7 @@ export function HalamanMejaKoreksi() {
               ) : null}
 
               {daftarDraf.length === 0 ? (
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                <div className="notula-konten-masuk rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                   <ResponStatus
                     status="selesai_koreksi"
                     ukuran="ringkas"
@@ -377,16 +459,18 @@ export function HalamanMejaKoreksi() {
                   >
                     <Link
                       to={`/projects/${projectId}/board`}
-                      className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+                      className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] transition-[transform,background-color] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98]"
                     >
                       {TEKS_UI.koreksi.lihatPapan}
                     </Link>
                   </ResponStatus>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div ref={wadahDrafRef} className="space-y-3">
                   {daftarDraf.map((draf, idx) => {
                     const isAktif = idx === indeksAktif;
+                    const isKeluar = Boolean(drafKeluarIds[draf.id]);
+                    const isProses = Boolean(drafProsesIds[draf.id]);
                     const isSunting = sedangSuntingId === draf.id;
                     const yakin = draf.confidence >= 0.75 && !draf.needs_check;
                     const usulanGabung = usulanPending.find(
@@ -396,11 +480,34 @@ export function HalamanMejaKoreksi() {
                     return (
                       <article
                         key={draf.id}
-                        onClick={() => setIndeksAktif(idx)}
-                        className={`rounded-xl border bg-[var(--surface)] p-4 transition-colors duration-150 ${
-                          isAktif
-                            ? 'border-[var(--border-strong)] shadow-sm'
-                            : 'border-[var(--border)] hover:border-[var(--text-muted)]'
+                        data-draf-id={draf.id}
+                        onClick={() => {
+                          setIndeksAktif(idx);
+                          setSorotSegmenIdx(null);
+                          gulirKeSegmenBukti(draf);
+                        }}
+                        onMouseEnter={() => {
+                          setHoverDrafId(draf.id);
+                          if (hoverTimerRef.current !== null) {
+                            window.clearTimeout(hoverTimerRef.current);
+                          }
+                          hoverTimerRef.current = window.setTimeout(() => {
+                            gulirKeSegmenBukti(draf);
+                          }, 220);
+                        }}
+                        onMouseLeave={() => {
+                          setHoverDrafId((prev) => (prev === draf.id ? null : prev));
+                          if (hoverTimerRef.current !== null) {
+                            window.clearTimeout(hoverTimerRef.current);
+                            hoverTimerRef.current = null;
+                          }
+                        }}
+                        className={`rounded-xl border bg-[var(--surface)] p-4 transition-[transform,background-color,border-color,box-shadow,opacity] duration-180 ${
+                          isKeluar
+                            ? 'pointer-events-none translate-x-3 opacity-0'
+                            : isAktif
+                              ? 'border-[var(--border-strong)] shadow-sm'
+                              : 'border-[var(--border)] hover:border-[var(--text-muted)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -430,36 +537,39 @@ export function HalamanMejaKoreksi() {
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
+                              disabled={isProses}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 mulaiSunting(draf);
                               }}
                               aria-label={`${TEKS_UI.koreksi.sunting} ${draf.display_code}`}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--text)] transition-[transform,background-color,opacity] duration-150 hover:bg-[var(--surface-hover)] active:scale-[0.98] disabled:opacity-50"
                             >
                               <PencilSimple size={14} />
                               <span>{TEKS_UI.koreksi.sunting}</span>
                             </button>
                             <button
                               type="button"
+                              disabled={isProses}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 void tanganiTolak(draf);
                               }}
                               aria-label={`${TEKS_UI.koreksi.tolak} ${draf.display_code}`}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 text-xs font-medium text-[var(--danger)] transition-[transform,background-color,opacity] duration-150 hover:bg-[var(--danger-soft)] active:scale-[0.98] disabled:opacity-50"
                             >
                               <X size={14} />
                               <span>{TEKS_UI.koreksi.tolak}</span>
                             </button>
                             <button
                               type="button"
+                              disabled={isProses}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 void tanganiTerima(draf);
                               }}
                               aria-label={`${TEKS_UI.koreksi.terima} ${draf.display_code}`}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--action)] px-3 text-xs font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[var(--action)] px-3 text-xs font-medium text-[var(--action-contrast)] transition-[transform,background-color,opacity] duration-150 hover:bg-[var(--action-hover)] active:scale-[0.98] disabled:opacity-50"
                             >
                               <Check size={14} />
                               <span>{TEKS_UI.koreksi.terima}</span>
