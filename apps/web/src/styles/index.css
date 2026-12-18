@@ -154,6 +154,29 @@
   animation: notula-putar 0.9s linear infinite;
 }
 
+.notula-ikon-tema,
+.notula-ikon-tema-mask,
+.notula-ikon-tema-inti,
+.notula-ikon-tema-sinar {
+  transition-property: transform, opacity, cx, cy, r;
+  transition-duration: 340ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.tema-transisi-tinta::view-transition-old(root),
+html.tema-transisi-tinta::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.tema-transisi-tinta::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.tema-transisi-tinta::view-transition-new(root) {
+  z-index: 9999;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notula-konten-masuk,
   .notula-backdrop-masuk,
@@ -166,5 +189,11 @@
   }
   .notula-toast-progres {
     animation: none !important;
+  }
+  .notula-ikon-tema,
+  .notula-ikon-tema-mask,
+  .notula-ikon-tema-inti,
+  .notula-ikon-tema-sinar {
+    transition: none !important;
   }
 }

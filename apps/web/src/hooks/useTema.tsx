@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { jalankanTransisiTemaTinta } from '../lib/transisi-tema.js';
 
 type TemaNotula = 'light' | 'dark';
 
 interface KonteksTemaNilai {
   tema: TemaNotula;
-  gantiTema: () => void;
+  gantiTema: (asalEl?: HTMLElement | null) => void;
   setelTema: (temaBaru: TemaNotula) => void;
 }
 
@@ -25,7 +26,17 @@ export function PenyediaTema({ children }: { children: ReactNode }) {
     window.localStorage.setItem(KUNCI_PENYIMPANAN_TEMA, tema);
   }, [tema]);
 
-  const gantiTema = () => setTema((lama) => (lama === 'light' ? 'dark' : 'light'));
+  const gantiTema = (asalEl?: HTMLElement | null) => {
+    const temaBaru: TemaNotula = tema === 'light' ? 'dark' : 'light';
+    jalankanTransisiTemaTinta({
+      asalEl,
+      ubahTema: () => {
+        document.documentElement.setAttribute('data-theme', temaBaru);
+        window.localStorage.setItem(KUNCI_PENYIMPANAN_TEMA, temaBaru);
+        setTema(temaBaru);
+      },
+    });
+  };
 
   return (
     <KonteksTema.Provider value={{ tema, gantiTema, setelTema: setTema }}>

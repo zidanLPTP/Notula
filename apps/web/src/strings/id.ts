@@ -3,6 +3,8 @@ export const TEKS_UI = {
   merekPolos: 'Notula',
   temaTerang: 'Terang',
   temaGelap: 'Gelap',
+  ubahKeGelap: 'Ubah ke mode gelap',
+  ubahKeTerang: 'Ubah ke mode terang',
   gantiTemaAria: 'Ganti tampilan terang atau gelap',
   sedangMemuat: 'Memuat…',
   offlineBanner: 'Koneksi sedang terputus. Perubahan menunggu tersambung kembali.',
@@ -93,7 +95,7 @@ export const TEKS_UI = {
       },
     ],
     footerPrivasi: 'Privasi',
-    footerDocs: 'Referensi API',
+    footerDocs: 'Dokumentasi Integrasi',
     footerHak: 'Notula · Ruang Kerja Proyek',
   },
   auth: {
@@ -461,8 +463,6 @@ export const TEKS_UI = {
     subjudul: 'Periksa temuan otomatis di samping naskah sumber sebelum masuk ke papan proyek.',
     semuaSumber: 'Semua sumber',
     terimaSemuaYakin: 'Terima semua yang yakin',
-    tambahCatatanManual: '+ Tambah Catatan Manual',
-    judulCatatanManual: 'Tambah item atau catatan manual',
     simpanManual: 'Simpan ke proyek',
     jadikanItemTombol: '+ Jadikan Tugas / Catatan',
     jadikanItemBaris: '+ Jadikan item',
@@ -530,7 +530,8 @@ export const TEKS_UI = {
     pindahKe: 'Pindah ke:',
     kosongKolom: 'Belum ada item di kolom ini.',
     kosongPapanJudul: 'Belum ada item terverifikasi',
-    kosongPapanIsi: 'Terima draf di Meja Koreksi atau tambahkan catatan manual terlebih dahulu.',
+    kosongPapanIsi:
+      'Terima draf di Meja Koreksi atau gunakan + Jadikan item dari naskah sumber terlebih dahulu.',
     jenisItem: {
       task: 'Tugas',
       decision: 'Keputusan',
