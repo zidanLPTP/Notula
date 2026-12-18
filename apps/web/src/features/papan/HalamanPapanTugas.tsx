@@ -3,6 +3,7 @@ import { MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
+import { IkonJenisItem } from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   PilFilterCepatItem,
@@ -233,8 +234,9 @@ export function HalamanPapanTugas() {
                                     {TEKS_UI.papan.chipTerlambat}
                                   </span>
                                 ) : null}
-                                <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-[var(--text-muted)]">
-                                  {TEKS_UI.papan.jenisItem[item.kind]}
+                                <span className="inline-flex items-center gap-1 rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-[var(--text-muted)]">
+                                  <IkonJenisItem jenis={item.kind} size={14} />
+                                  <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
                                 </span>
                               </div>
                             </div>

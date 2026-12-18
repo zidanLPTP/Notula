@@ -3,6 +3,12 @@ import { Check, PencilSimple, X } from '@phosphor-icons/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type ProposalItemDto } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
+import {
+  IkonJenisItem,
+  IkonMesinBawaan,
+  IkonModeHemat,
+  IkonPemeriksaanLanjutan,
+} from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   ModalItemDariSegmen,
@@ -246,19 +252,22 @@ export function HalamanMejaKoreksi() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-semibold text-[var(--text)]">{TEKS_UI.koreksi.judul}</h1>
               {jalurHasilSumber === 'lanjutan' ? (
-                <span className="rounded-full bg-[var(--surface-active)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)]">
-                  {TEKS_UI.pemeriksaan.lencanaLanjutan}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-active)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)]">
+                  <IkonPemeriksaanLanjutan size={14} />
+                  <span>{TEKS_UI.pemeriksaan.lencanaLanjutan}</span>
                 </span>
               ) : jalurHasilSumber === 'bawaan' ? (
-                <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
-                  {TEKS_UI.pemeriksaan.lencanaBawaan}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+                  <IkonMesinBawaan size={14} />
+                  <span>{TEKS_UI.pemeriksaan.lencanaBawaan}</span>
                 </span>
               ) : jalurHasilSumber === 'fallback_lokal' ? (
                 <span
                   title={penjelasanFallback}
-                  className="rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]"
                 >
-                  {TEKS_UI.pemeriksaan.lencanaCadanganLokal}
+                  <IkonModeHemat size={14} />
+                  <span>{TEKS_UI.pemeriksaan.lencanaCadanganLokal}</span>
                 </span>
               ) : null}
             </div>
@@ -515,8 +524,9 @@ export function HalamanMejaKoreksi() {
                             <span className="font-mono-notula text-xs font-semibold text-[var(--text-muted)]">
                               {draf.display_code}
                             </span>
-                            <span className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium">
-                              {TEKS_UI.papan.jenisItem[draf.kind]}
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium">
+                              <IkonJenisItem jenis={draf.kind} size={14} />
+                              <span>{TEKS_UI.papan.jenisItem[draf.kind]}</span>
                             </span>
                             <span
                               className={`rounded-md px-2 py-0.5 text-xs font-medium ${

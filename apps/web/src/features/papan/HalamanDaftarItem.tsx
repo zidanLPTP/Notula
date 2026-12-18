@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowsDownUp, MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import type { ItemDto } from '@notula/shared';
+import { IkonJenisItem } from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   PilFilterCepatItem,
@@ -205,7 +206,10 @@ export function HalamanDaftarItem() {
                       </td>
                       <td className="px-4 py-3 font-medium text-[var(--text)]">{item.title}</td>
                       <td className="px-4 py-3 text-xs text-[var(--text-muted)]">
-                        {TEKS_UI.papan.jenisItem[item.kind]}
+                        <span className="inline-flex items-center gap-1.5">
+                          <IkonJenisItem jenis={item.kind} size={14} />
+                          <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-xs text-[var(--text)]">
                         {item.assignee_name ?? '-'}
