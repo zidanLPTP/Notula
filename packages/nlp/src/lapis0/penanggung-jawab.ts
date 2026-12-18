@@ -91,7 +91,11 @@ function cocokanDenganDaftarOrang(token: string, people: OrangKonteks[]): OrangK
     const kandidat = [orang.displayName, ...(orang.aliases ?? [])];
     for (const k of kandidat) {
       const bersih = k.toLowerCase().replace(/^@/, '').trim();
-      if (bersih === target || bersih.split(/\s+/).includes(target)) {
+      if (
+        bersih === target ||
+        (!apakahKataTerlarangSebagaiNama(target, ATURAN_ID) &&
+          bersih.split(/\s+/).includes(target))
+      ) {
         return orang;
       }
     }
