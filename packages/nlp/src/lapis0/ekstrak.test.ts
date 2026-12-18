@@ -261,4 +261,36 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
     expect(tugasArsip?.title.toLowerCase()).not.toMatch(/^(?:nih|lanjut)/);
     expect(tugasArsip?.title.toLowerCase()).not.toMatch(/\btgl\s*$/);
   });
+
+  it('menolak sapaan kehormatan tunggal sebagai PJ tanpa memblokir nama lengkap bergelar', () => {
+    const teks = [
+      '18/12/26 09.00 - Pak Nanda: Nanti saya cek jadwalnya minggu depan.',
+      '18/12/26 09.02 - Rina: Siap Pak, nanti saya kirim revisinya besok.',
+      '18/12/26 09.05 - Andi: Kalau sempat saya cek lampirannya ya Bu, tapi belum janji.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-18T09:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [{ id: 'p-nanda', displayName: 'Pak Nanda', aliases: [] }],
+      occurredAt: '2026-12-18T09:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const tugasNanda = hasil.items.find((it) => it.title.toLowerCase().includes('jadwalnya'));
+    expect(tugasNanda).toBeDefined();
+    expect(tugasNanda?.assignee?.name).toBe('Pak Nanda');
+    expect(tugasNanda?.assignee?.personId).toBe('p-nanda');
+
+    const tugasRina = hasil.items.find((it) => it.title.toLowerCase().includes('revisinya'));
+    expect(tugasRina).toBeDefined();
+    expect(tugasRina?.assignee?.name).toBe('Rina');
+
+    const tugasAndi = hasil.items.find((it) => it.title.toLowerCase().includes('lampirannya'));
+    expect(tugasAndi).toBeDefined();
+    expect(tugasAndi?.assignee?.name).toBe('Andi');
+  });
 });
