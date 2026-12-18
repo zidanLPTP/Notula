@@ -41,8 +41,9 @@ describe('Antarmuka Web Notula', () => {
     );
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    fireEvent.click(screen.getByRole('button', { name: 'Ganti tampilan terang atau gelap' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ubah ke mode gelap' }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(screen.getByRole('button', { name: 'Ubah ke mode terang' })).toBeInTheDocument();
   });
 
   it('menampilkan tepat 2 tab (Teks dan Audio) serta peringatan UU PDP di Tambah Sumber', () => {

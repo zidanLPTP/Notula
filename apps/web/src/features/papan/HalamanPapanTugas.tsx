@@ -42,6 +42,7 @@ export function HalamanPapanTugas() {
 
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverKolom, setDragOverKolom] = useState<WorkState | null>(null);
   const [toast, setToast] = useState<DataToast | null>(null);
 
   useEffect(() => {
@@ -190,14 +191,29 @@ export function HalamanPapanTugas() {
                 <section
                   key={kolom.key}
                   aria-label={kolom.label}
-                  onDragOver={(e) => e.preventDefault()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (draggedId && dragOverKolom !== kolom.key) {
+                      setDragOverKolom(kolom.key);
+                    }
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setDragOverKolom((prev) => (prev === kolom.key ? null : prev));
+                    }
+                  }}
                   onDrop={() => {
+                    setDragOverKolom(null);
                     if (!draggedId) return;
                     const item = itemTersaring.find((x) => x.id === draggedId);
                     if (item) void pindahStatus(item, kolom.key);
                     setDraggedId(null);
                   }}
-                  className="flex min-h-[320px] flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3"
+                  className={`flex min-h-[320px] flex-col gap-3 rounded-xl border p-3 transition-[background-color,border-color,box-shadow] duration-150 ${
+                    dragOverKolom === kolom.key
+                      ? 'border-[var(--border-strong)] bg-[var(--surface-hover)] ring-1 ring-[var(--border-strong)]'
+                      : 'border-[var(--border)] bg-[var(--surface-2)]'
+                  }`}
                 >
                   <div className="flex items-center justify-between px-1">
                     <h2 className="text-sm font-semibold text-[var(--text)]">{kolom.label}</h2>
@@ -222,7 +238,13 @@ export function HalamanPapanTugas() {
                             key={item.id}
                             draggable
                             onDragStart={() => setDraggedId(item.id)}
-                            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm"
+                            onDragEnd={() => {
+                              setDraggedId(null);
+                              setDragOverKolom(null);
+                            }}
+                            className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm ${
+                              draggedId === item.id ? 'opacity-60' : ''
+                            }`}
                           >
                             <div className="flex items-center justify-between gap-2 text-[11px]">
                               <span className="font-mono-notula font-semibold text-[var(--text-muted)]">
