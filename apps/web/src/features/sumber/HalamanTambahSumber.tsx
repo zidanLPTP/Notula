@@ -18,7 +18,10 @@ import {
 } from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
-import { usePengaturanPemeriksaan } from '../../hooks/usePemeriksaanLanjutan.js';
+import {
+  useDaftarPenyedia,
+  usePengaturanPemeriksaan,
+} from '../../hooks/usePemeriksaanLanjutan.js';
 import { useBuatSumber } from '../../hooks/useSumber.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { adapterSttEksternal } from '../../lib/stt-eksternal.js';
@@ -40,9 +43,13 @@ export function HalamanTambahSumber() {
   const { data: daftarProyek = [] } = useDaftarProyek();
   const { data: proyek } = useDetailProyek(projectId);
   const { data: pengaturanPemeriksaan } = usePengaturanPemeriksaan();
+  const { data: daftarPenyedia = [] } = useDaftarPenyedia();
   const buatSumber = useBuatSumber(projectId);
   const [pilihanMesin, setPilihanMesin] = useState<'lanjutan' | 'lokal'>('lanjutan');
-  const bisaPilihMesin = Boolean(pengaturanPemeriksaan && pengaturanPemeriksaan.mode !== 'off');
+  const penyediaSiap = daftarPenyedia.filter((p) => p.is_enabled && p.status !== 'disabled');
+  const bisaPilihMesin =
+    penyediaSiap.length > 0 ||
+    Boolean(pengaturanPemeriksaan && pengaturanPemeriksaan.mode !== 'off');
 
   const [tabAktif, setTabAktif] = useState<TabModalitas>('text');
   const [judul, setJudul] = useState('');
@@ -408,6 +415,14 @@ export function HalamanTambahSumber() {
                   <span>{TEKS_UI.sumber.opsiMesinLokal}</span>
                 </button>
               </div>
+              {pilihanMesin === 'lanjutan' && penyediaSiap.length > 0 ? (
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                  Urutan model aktif:{' '}
+                  <span className="font-medium text-[var(--text)]">
+                    {penyediaSiap.map((p) => p.label || p.model).join(' -> ')}
+                  </span>
+                </p>
+              ) : null}
             </div>
           ) : null}
 

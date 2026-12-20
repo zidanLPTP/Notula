@@ -18,18 +18,13 @@ test.describe('Pengaturan Pemeriksaan Lanjutan & Pemakaian Kuota', () => {
     await page.getByRole('button', { name: 'Buat Proyek' }).click();
 
     await page.goto('/settings/processing');
-    await expect(
-      page.getByRole('heading', { name: 'Pemeriksaan lanjutan (opsional)' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Model aktif/ })).toBeVisible();
 
-    await page.getByLabel('Mode pemrosesan').selectOption('cloud');
+    await page.getByRole('button', { name: '+ Tambah model' }).click();
     await page.getByLabel('Alamat server').fill('https://api.openai.com/v1');
     await page.getByLabel('Nama model').fill('gpt-4o-mini');
-    await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
-
-    await expect(
-      page.getByText('Pengaturan pemeriksaan lanjutan berhasil diperbarui.'),
-    ).toBeVisible();
+    await page.getByRole('button', { name: 'Simpan model' }).click();
+    await expect(page.getByText('gpt-4o-mini')).toBeVisible();
 
     await page.getByRole('link', { name: 'Pemakaian Kuota' }).click();
     await expect(page).toHaveURL(/\/settings\/usage$/);

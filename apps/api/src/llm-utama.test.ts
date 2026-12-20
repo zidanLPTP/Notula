@@ -233,11 +233,12 @@ describe('Mode LLM Utama dengan Fallback Otomatis ke NLP Lokal V2', () => {
     expect(resHabis.alasanFallback).toBe('budget_exhausted');
   });
 
-  it('melakukan chunking dengan overlap dan deduplikasi item tanpa duplikat pada sumber > 30 segmen', async () => {
+  it('melakukan chunking dengan overlap dan deduplikasi item tanpa duplikat pada sumber > 120 segmen', async () => {
     const { workspaceId } = await siapkanWorkspace('utama-chunk@contoh.id');
     const baris = Array.from(
-      { length: 35 },
-      (_, idx) => `17/12/26 09.${String(idx).padStart(2, '0')} - Bowo: Catatan segmen ke-${idx + 1}.`,
+      { length: 130 },
+      (_, idx) =>
+        `17/12/26 09.${String(idx % 60).padStart(2, '0')} - Bowo: Catatan segmen ke-${idx + 1}.`,
     ).join('\n');
     const parsed = parseSource({
       rawText: baris,
@@ -247,9 +248,9 @@ describe('Mode LLM Utama dengan Fallback Otomatis ke NLP Lokal V2', () => {
 
     const chunks = pecahChunkSegmen(parsed.segments);
     expect(chunks.length).toBe(2);
-    expect(chunks[0]!.length).toBe(30);
-    // Overlap 3 segmen: seg #28, #29, #30 muncul di kedua chunk
-    expect(chunks[1]![0]!.idx).toBe(28);
+    expect(chunks[0]!.length).toBe(120);
+    // Overlap 5 segmen: seg #116..#120 muncul di kedua chunk
+    expect(chunks[1]![0]!.idx).toBe(116);
 
     let callIdx = 0;
     const hasil = await jalankanEkstraksiLlmUtama({
@@ -273,12 +274,12 @@ describe('Mode LLM Utama dengan Fallback Otomatis ke NLP Lokal V2', () => {
                     items: [
                       {
                         kind: 'task',
-                        title: 'Periksa catatan segmen ke-29',
+                        title: 'Periksa catatan segmen ke-118',
                         assignee_name: null,
                         due_text: null,
                         confidence: callIdx === 1 ? 0.8 : 0.88,
-                        evidenceSegmentIds: [29],
-                        evidenceQuote: 'Catatan segmen ke-29',
+                        evidenceSegmentIds: [118],
+                        evidenceQuote: 'Catatan segmen ke-118',
                       },
                     ],
                   }),
@@ -293,7 +294,7 @@ describe('Mode LLM Utama dengan Fallback Otomatis ke NLP Lokal V2', () => {
 
     expect(hasil.berhasil).toBe(true);
     expect(hasil.llmCalls).toBe(2);
-    // Item overlap pada segmen #29 terdeduplikasi menjadi 1
+    // Item overlap pada segmen #118 terdeduplikasi menjadi 1
     expect(hasil.items).toHaveLength(1);
     expect(hasil.items[0]?.confidence).toBe(0.88);
   });
