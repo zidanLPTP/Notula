@@ -1,6 +1,8 @@
 import type { ItemDto } from '@notula/shared';
 import { TEKS_UI } from '../strings/id.js';
 
+export const NILAI_FILTER_TANPA_PJ = '__tanpa_pj__';
+
 export interface StateFilterCepat {
   tanpaPj: boolean;
   terlambat: boolean;
@@ -64,19 +66,6 @@ export function PilFilterCepatItem({
         }`}
       >
         {TEKS_UI.papan.chipMingguIni}
-      </button>
-
-      <button
-        type="button"
-        aria-pressed={filter.tanpaPj}
-        onClick={() => onUbah({ ...filter, tanpaPj: !filter.tanpaPj })}
-        className={`min-h-[36px] rounded-full border px-3 text-xs font-medium ${
-          filter.tanpaPj
-            ? 'border-[var(--border-strong)] bg-[var(--action)] text-[var(--action-contrast)]'
-            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-hover)]'
-        }`}
-      >
-        {TEKS_UI.papan.chipTanpaPj}
       </button>
     </div>
   );

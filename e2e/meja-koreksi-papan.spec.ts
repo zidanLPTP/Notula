@@ -75,6 +75,11 @@ test.describe('Alur Meja Koreksi, Papan Tugas, Daftar, & Side Peek', () => {
     await expect(page.getByText('#NTL-001')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Lewat Tenggat' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Minggu Ini' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Belum Ada PJ' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Belum Ada PJ' })).toHaveCount(0);
+
+    const dropdownPj = page.getByLabel('Filter penanggung jawab');
+    await dropdownPj.selectOption({ label: 'Tanpa PJ' });
+    await dropdownPj.selectOption({ label: 'Semua PJ' });
+    await expect(page.getByText('#NTL-001')).toBeVisible();
   });
 });
