@@ -47,14 +47,27 @@ test.describe('Alur Meja Koreksi, Papan Tugas, Daftar, & Side Peek', () => {
     await expect(tombolTerimaPertama).toBeVisible();
     await tombolTerimaPertama.click();
 
-    // Pindah ke Papan Tugas dan pastikan item terkonfirmasi muncul di kolom Perlu dikerjakan.
+    // Pindah ke Papan Tugas dan pastikan item terkonfirmasi muncul di tab Perlu dikerjakan.
     await page.getByRole('link', { name: 'Papan Tugas' }).first().click();
     await expect(page).toHaveURL(/\/projects\/.+\/board/);
     await expect(page.getByText('#NTL-001')).toBeVisible();
+    await expect(page.getByRole('tab', { name: /Perlu dikerjakan\s*1/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /Dikerjakan\s*0/ })).toBeVisible();
 
-    // Pindahkan status ke Dikerjakan lewat tombol kartu.
-    await page.getByRole('button', { name: '-> Dikerjakan' }).first().click();
-    await expect(page.getByRole('button', { name: '-> Selesai' }).first()).toBeVisible();
+    // Pindahkan status ke Dikerjakan lewat tombol kartu tanpa membuka Side Peek.
+    await page.locator('article').getByRole('button', { name: 'Dikerjakan' }).first().click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('tab', { name: /Perlu dikerjakan\s*0/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /Dikerjakan\s*1/ })).toBeVisible();
+
+    // Buka tab Selesai (kosong) lalu tab Dikerjakan untuk memastikan panel sesuai.
+    await page.getByRole('tab', { name: /Selesai/ }).click();
+    await expect(page.getByRole('tabpanel')).toBeVisible();
+    await page.getByRole('tab', { name: /Dikerjakan/ }).click();
+    await expect(page.getByText('#NTL-001')).toBeVisible();
+    await expect(
+      page.locator('article').getByRole('button', { name: 'Selesai' }).first(),
+    ).toBeVisible();
 
     // Buka Side Peek dari judul kartu, sunting catatan, lalu tutup dengan Esc.
     await page
