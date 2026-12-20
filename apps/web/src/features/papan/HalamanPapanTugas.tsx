@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlass } from '@phosphor-icons/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowCounterClockwise,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  MagnifyingGlass,
+} from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
@@ -25,6 +31,35 @@ const KOLOM_PAPAN: Array<{ key: WorkState; label: string }> = [
   { key: 'done', label: TEKS_UI.papan.kolomDone },
 ];
 
+function ambilInfoTombolStatus(asal: WorkState, tujuan: WorkState) {
+  if (tujuan === 'done') {
+    return {
+      ikon: <Check size={14} weight="bold" aria-hidden="true" />,
+      kelasHover: 'hover:bg-[var(--success-soft)] hover:text-[var(--success)]',
+    };
+  }
+  if (tujuan === 'doing') {
+    return {
+      ikon:
+        asal === 'done' ? (
+          <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+        ) : (
+          <ArrowRight size={14} weight="bold" aria-hidden="true" />
+        ),
+      kelasHover: 'hover:bg-[var(--info-soft)] hover:text-[var(--info)]',
+    };
+  }
+  return {
+    ikon:
+      asal === 'done' ? (
+        <ArrowCounterClockwise size={14} weight="bold" aria-hidden="true" />
+      ) : (
+        <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+      ),
+    kelasHover: 'hover:bg-[var(--surface-hover)] hover:text-[var(--text)]',
+  };
+}
+
 export function HalamanPapanTugas() {
   const { id: projectId } = useParams();
   const { data: daftarProyek = [] } = useDaftarProyek();
@@ -41,12 +76,15 @@ export function HalamanPapanTugas() {
     mingguIni: false,
   });
 
+  const [statusAktif, setStatusAktif] = useState<WorkState>('todo');
   const [itemTerbukaId, setItemTerbukaId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverKolom, setDragOverKolom] = useState<WorkState | null>(null);
   const [toast, setToast] = useState<DataToast | null>(null);
+  const tabRefs = useRef<Partial<Record<WorkState, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
+    setStatusAktif('todo');
     setFilterPj('');
     setFilterCepat({ tanpaPj: false, terlambat: false, mingguIni: false });
   }, [projectId]);
@@ -181,130 +219,202 @@ export function HalamanPapanTugas() {
 
         {isLoading ? (
           <SkeletonPapanTugas />
-        ) : itemTersaring.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <ResponStatus
-              status="kosong_tugas"
-              ukuran="ringkas"
-              tampilkanKode={false}
-              judul={TEKS_UI.papan.kosongPapanJudul}
-              deskripsi={TEKS_UI.papan.kosongPapanIsi}
-            >
-              <Link
-                to={`/projects/${projectId}/review`}
-                className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
-              >
-                {TEKS_UI.ruangProyek.menuMejaKoreksi}
-              </Link>
-            </ResponStatus>
-          </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-3">
-            {KOLOM_PAPAN.map((kolom) => {
-              const isiKolom = itemTersaring.filter((i) => i.work_state === kolom.key);
+          <div className="space-y-4">
+            <div
+              role="tablist"
+              aria-label="Status pengerjaan item"
+              className="flex items-center gap-2 overflow-x-auto pb-1"
+            >
+              {KOLOM_PAPAN.map((kolom, idxKol) => {
+                const isAktif = statusAktif === kolom.key;
+                const isDropTarget = dragOverKolom === kolom.key && draggedId !== null;
+                const jumlah = itemTersaring.filter((i) => i.work_state === kolom.key).length;
+
+                return (
+                  <button
+                    key={kolom.key}
+                    ref={(el) => {
+                      tabRefs.current[kolom.key] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`tab-status-${kolom.key}`}
+                    aria-selected={isAktif}
+                    aria-controls={`panel-status-${kolom.key}`}
+                    tabIndex={isAktif ? 0 : -1}
+                    onClick={() => setStatusAktif(kolom.key)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        const arah = e.key === 'ArrowRight' ? 1 : -1;
+                        const berikut =
+                          KOLOM_PAPAN[(idxKol + arah + KOLOM_PAPAN.length) % KOLOM_PAPAN.length]!;
+                        setStatusAktif(berikut.key);
+                        tabRefs.current[berikut.key]?.focus();
+                      }
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (draggedId && dragOverKolom !== kolom.key) {
+                        setDragOverKolom(kolom.key);
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setDragOverKolom((prev) => (prev === kolom.key ? null : prev));
+                      }
+                    }}
+                    onDrop={() => {
+                      setDragOverKolom(null);
+                      if (!draggedId) return;
+                      const item = itemTersaring.find((x) => x.id === draggedId);
+                      if (item && item.work_state !== kolom.key) {
+                        void pindahStatus(item, kolom.key);
+                      }
+                      setDraggedId(null);
+                    }}
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 ${
+                      isDropTarget
+                        ? 'border-[var(--border-strong)] bg-[var(--surface-hover)] text-[var(--text)] ring-1 ring-[var(--border-strong)]'
+                        : isAktif
+                          ? 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                          : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    <span>{kolom.label}</span>
+                    <span
+                      className={`font-mono-notula rounded-full px-2 py-0.5 text-xs ${
+                        isAktif
+                          ? 'bg-[var(--action)] text-[var(--action-contrast)]'
+                          : 'bg-[var(--surface)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {jumlah}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {itemTersaring.length === 0 ? (
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                <ResponStatus
+                  status="kosong_tugas"
+                  ukuran="ringkas"
+                  tampilkanKode={false}
+                  judul={TEKS_UI.papan.kosongPapanJudul}
+                  deskripsi={TEKS_UI.papan.kosongPapanIsi}
+                >
+                  <Link
+                    to={`/projects/${projectId}/review`}
+                    className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)]"
+                  >
+                    {TEKS_UI.ruangProyek.menuMejaKoreksi}
+                  </Link>
+                </ResponStatus>
+              </div>
+            ) : (() => {
+              const isiTabAktif = itemTersaring.filter((i) => i.work_state === statusAktif);
+              const sekarangIso = new Date().toISOString();
+
               return (
                 <section
-                  key={kolom.key}
-                  aria-label={kolom.label}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    if (draggedId && dragOverKolom !== kolom.key) {
-                      setDragOverKolom(kolom.key);
-                    }
-                  }}
-                  onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                      setDragOverKolom((prev) => (prev === kolom.key ? null : prev));
-                    }
-                  }}
-                  onDrop={() => {
-                    setDragOverKolom(null);
-                    if (!draggedId) return;
-                    const item = itemTersaring.find((x) => x.id === draggedId);
-                    if (item) void pindahStatus(item, kolom.key);
-                    setDraggedId(null);
-                  }}
-                  className={`flex min-h-[320px] flex-col gap-3 rounded-xl border p-3 transition-[background-color,border-color,box-shadow] duration-150 ${
-                    dragOverKolom === kolom.key
-                      ? 'border-[var(--border-strong)] bg-[var(--surface-hover)] ring-1 ring-[var(--border-strong)]'
-                      : 'border-[var(--border)] bg-[var(--surface-2)]'
-                  }`}
+                  key={statusAktif}
+                  role="tabpanel"
+                  id={`panel-status-${statusAktif}`}
+                  aria-labelledby={`tab-status-${statusAktif}`}
+                  className="notula-konten-masuk"
                 >
-                  <div className="flex items-center justify-between px-1">
-                    <h2 className="text-sm font-semibold text-[var(--text)]">{kolom.label}</h2>
-                    <span className="font-mono-notula rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
-                      {isiKolom.length}
-                    </span>
-                  </div>
-
-                  {isiKolom.length === 0 ? (
-                    <p className="py-6 text-center text-xs text-[var(--text-muted)]">
-                      {TEKS_UI.papan.kosongKolom}
-                    </p>
+                  {isiTabAktif.length === 0 ? (
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
+                      <p className="text-sm text-[var(--text-muted)]">
+                        {TEKS_UI.papan.kosongKolom}
+                      </p>
+                    </div>
                   ) : (
-                    <div className="space-y-2.5">
-                      {isiKolom.map((item) => {
-                        const sekarangIso = new Date().toISOString();
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      {isiTabAktif.map((item) => {
                         const terlambat = Boolean(
                           item.due_at && item.due_at < sekarangIso && item.work_state !== 'done',
                         );
+
                         return (
                           <article
                             key={item.id}
                             draggable
+                            onClick={() => setItemTerbukaId(item.id)}
                             onDragStart={() => setDraggedId(item.id)}
                             onDragEnd={() => {
                               setDraggedId(null);
                               setDragOverKolom(null);
                             }}
-                            className={`rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm ${
+                            className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,opacity] duration-150 hover:border-[var(--border-strong)] ${
                               draggedId === item.id ? 'opacity-60' : ''
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-mono-notula font-semibold text-[var(--text-muted)]">
-                                {item.display_code}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                {terlambat ? (
-                                  <span className="rounded bg-[var(--danger-soft)] px-1.5 py-0.5 font-medium text-[var(--danger)]">
-                                    {TEKS_UI.papan.chipTerlambat}
+                            <div className="flex flex-1 flex-col p-4 pb-3.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono-notula text-xs text-[var(--text-muted)]">
+                                  {item.display_code}
+                                </span>
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                  {terlambat ? (
+                                    <span className="rounded bg-[var(--danger-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--danger)]">
+                                      {TEKS_UI.papan.chipTerlambat}
+                                    </span>
+                                  ) : null}
+                                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                                    <IkonJenisItem
+                                      jenis={item.kind}
+                                      size={14}
+                                      className="text-[var(--text-muted)]"
+                                    />
+                                    <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
+                                  </span>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setItemTerbukaId(item.id);
+                                }}
+                                className="mt-2.5 block w-full text-left text-sm leading-relaxed font-medium text-[var(--text)] hover:underline"
+                              >
+                                {item.title}
+                              </button>
+
+                              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-[var(--text-muted)]">
+                                <span>{item.assignee_name ?? TEKS_UI.papan.chipTanpaPj}</span>
+                                {item.due_at ? (
+                                  <span className="font-mono-notula">
+                                    {item.due_at.slice(0, 10)}
                                   </span>
                                 ) : null}
-                                <span className="inline-flex items-center gap-1 rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-[var(--text-muted)]">
-                                  <IkonJenisItem jenis={item.kind} size={14} />
-                                  <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
-                                </span>
                               </div>
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={() => setItemTerbukaId(item.id)}
-                              className="mt-2 block w-full text-left text-sm font-semibold text-[var(--text)] hover:underline"
-                            >
-                              {item.title}
-                            </button>
-
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                              <span>{item.assignee_name ?? TEKS_UI.papan.chipTanpaPj}</span>
-                              {item.due_at ? (
-                                <span className="font-mono-notula">{item.due_at.slice(0, 10)}</span>
-                              ) : null}
-                            </div>
-
-                            <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-2.5">
+                            <div className="mt-auto grid grid-cols-2 divide-x divide-[var(--border)] border-t border-[var(--border)]">
                               {KOLOM_PAPAN.filter((k) => k.key !== item.work_state).map(
-                                (tujuan) => (
-                                  <button
-                                    key={tujuan.key}
-                                    type="button"
-                                    onClick={() => void pindahStatus(item, tujuan.key)}
-                                    className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11px] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                                  >
-                                    {'->'} {tujuan.label}
-                                  </button>
-                                ),
+                                (tujuan) => {
+                                  const info = ambilInfoTombolStatus(item.work_state, tujuan.key);
+                                  return (
+                                    <button
+                                      key={tujuan.key}
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        void pindahStatus(item, tujuan.key);
+                                      }}
+                                      className={`inline-flex h-10 items-center justify-center gap-1.5 bg-transparent px-3 text-xs font-medium text-[var(--text-muted)] transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--border-strong)] sm:h-9 ${info.kelasHover}`}
+                                    >
+                                      {info.ikon}
+                                      <span className="truncate">{tujuan.label}</span>
+                                    </button>
+                                  );
+                                },
                               )}
                             </div>
                           </article>
@@ -314,7 +424,7 @@ export function HalamanPapanTugas() {
                   )}
                 </section>
               );
-            })}
+            })()}
           </div>
         )}
       </div>
