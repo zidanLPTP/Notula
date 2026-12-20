@@ -9,9 +9,9 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
 ## Ringkasan Fitur
 
 - **Ekstraksi Terstruktur Lapis 0 (Luring & Deterministik):** Pengurai teks otomatis (chat bertimestamp, transkrip subtitel, dialog polos, teks bebas), penyelesai tanggal relatif Bahasa Indonesia, pelacak penanggung jawab, dan klasifier lokal 5 kelas tanpa ketergantungan jaringan.
-- **Pemeriksaan Lanjutan Opsional (Lapis 1):** Dukungan opsional ke layanan kompatibel OpenAI (lokal seperti Ollama maupun eksternal dengan kunci API terenkripsi AES-256-GCM dan penyensoran PII). Aplikasi tetap 100% berfungsi saat mode ini dimatikan.
+- **Pemeriksaan Lanjutan Opsional (Lapis 1):** Dukungan pengelolaan hingga 3 model penyedia kompatibel OpenAI (lokal seperti Ollama maupun eksternal dengan kunci terenkripsi AES-256-GCM dan penyensoran PII) di halaman Pengaturan > Pemeriksaan Lanjutan, lengkap dengan failover berurutan dan *circuit breaker* otomatis ke mesin bawaan. Aplikasi tetap 100% berfungsi saat mode ini tidak diaktifkan.
 - **Meja Koreksi & Side Peek:** Tinjau draf hasil ekstraksi, lihat bukti kutipan bernomor segmen, kelola usulan gabung lintas sumber, dan ubah menjadi item papan.
-- **Multi-View Proyek & Kalender Universal:** Tampilan Daftar, Papan Kanban, dan Kalender per proyek maupun Kalender Universal lintas proyek.
+- **Multi-View Proyek & Kalender Universal:** Tampilan Daftar, Papan Tugas (Tab Status Penuh), dan Kalender per proyek maupun Kalender Universal lintas proyek.
 - **Berbagi Tautan Tamu Tanpa Akun:** Bagikan proyek atau sumber tertentu dalam mode lihat atau ubah dengan nama samaran tamu acak, pembatasan izin ketat, dan penyensoran nomor telepon.
 - **Privasi & Kendali Data:** Kebijakan retensi per sumber (`hapus setelah diproses`, `7 hari`, `30 hari`, `simpan`), ekspor data akun JSON, dan hapus akun permanen.
 
@@ -44,9 +44,9 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
    - `TEST_DATABASE_URL` *(khusus pengujian)*: basis data terpisah untuk `npm test` / `npm run test:e2e`.
    - `SESSION_SECRET` dan `ENCRYPTION_KEY`: minimal 32 karakter acak.
 3. **Migrasi skema dari nol & data contoh awal:**
-   Skema PostgreSQL 16 (kolom `search_tsv` + indeks `GIN`, `TIMESTAMPTZ`, `JSONB`, dan antrean `FOR UPDATE SKIP LOCKED`) dimigrasi otomatis saat API/seed berjalan. Untuk mengisi 1 data contoh awal (opsional):
+   Skema PostgreSQL 16 berisi **20 tabel** (termasuk `llm_providers`, kolom `search_tsv` + indeks `GIN`, `TIMESTAMPTZ`, `JSONB`, dan antrean `FOR UPDATE SKIP LOCKED`) dimigrasi otomatis saat API/seed berjalan. Untuk mengisi 1 data contoh awal (opsional):
    ```bash
-   npm run seed --workspace=@notula/api
+   npm run seed:basic
    ```
 4. **Jalankan mode pengembangan (API + Web):**
    ```bash
