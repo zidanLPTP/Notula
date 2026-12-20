@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
-import { TombolTema } from '../../components/TombolTema.js';
 import { useDaftarProyek } from '../../hooks/useProyek.js';
 import { useSesi, useSuntingProfil } from '../../hooks/useSesi.js';
 import { TEKS_UI } from '../../strings/id.js';
@@ -112,11 +111,6 @@ export function HalamanPengaturan() {
               {TEKS_UI.pengaturan.tombolSimpanProfil}
             </button>
           </form>
-
-          <section className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-            <span className="text-sm font-medium">{TEKS_UI.pengaturan.labelTemaAktif}</span>
-            <TombolTema />
-          </section>
         </div>
       </div>
     </KerangkaSidebar>

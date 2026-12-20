@@ -79,3 +79,61 @@ export const skemaKeluaranLlmUtama = z
 
 export type ItemLlmUtama = z.infer<typeof skemaItemLlmUtama>;
 export type KeluaranLlmUtama = z.infer<typeof skemaKeluaranLlmUtama>;
+
+export const MAKS_PENYEDIA_PEMERIKSAAN = 3;
+
+export const STATUS_PENYEDIA_PEMERIKSAAN = ['active', 'cooldown', 'disabled'] as const;
+export type StatusPenyediaPemeriksaan = (typeof STATUS_PENYEDIA_PEMERIKSAAN)[number];
+
+export const skemaPenyediaPemeriksaan = z.object({
+  id: z.string(),
+  slot: z.number().int().min(1).max(MAKS_PENYEDIA_PEMERIKSAAN),
+  label: z.string(),
+  base_url: z.string(),
+  model: z.string(),
+  has_api_key: z.boolean(),
+  is_enabled: z.boolean(),
+  status: z.enum(STATUS_PENYEDIA_PEMERIKSAAN),
+  consecutive_failures: z.number().int().nonnegative(),
+  cooldown_until: z.string().nullable(),
+  last_error_code: z.string().nullable(),
+  last_error_message: z.string().nullable(),
+  last_checked_at: z.string().nullable(),
+});
+
+export type PenyediaPemeriksaanDto = z.infer<typeof skemaPenyediaPemeriksaan>;
+
+export const skemaTambahPenyediaPemeriksaan = z
+  .object({
+    label: z.string().trim().min(1).max(60).optional(),
+    base_url: z.string().trim().min(1).max(300),
+    model: z.string().trim().min(1).max(120),
+    api_key: z.string().trim().max(300).nullable().optional(),
+    is_enabled: z.boolean().optional().default(true),
+  })
+  .strict();
+
+export type MasukanTambahPenyediaPemeriksaan = z.infer<typeof skemaTambahPenyediaPemeriksaan>;
+
+export const skemaUbahPenyediaPemeriksaan = z
+  .object({
+    label: z.string().trim().min(1).max(60).optional(),
+    base_url: z.string().trim().min(1).max(300).optional(),
+    model: z.string().trim().min(1).max(120).optional(),
+    api_key: z.string().trim().max(300).nullable().optional(),
+    slot: z.number().int().min(1).max(MAKS_PENYEDIA_PEMERIKSAAN).optional(),
+    is_enabled: z.boolean().optional(),
+  })
+  .strict();
+
+export type MasukanUbahPenyediaPemeriksaan = z.infer<typeof skemaUbahPenyediaPemeriksaan>;
+
+export const skemaHasilTesPenyedia = z.object({
+  ok: z.boolean(),
+  latency_ms: z.number().nonnegative(),
+  status: z.enum(STATUS_PENYEDIA_PEMERIKSAAN),
+  message: z.string(),
+  provider: skemaPenyediaPemeriksaan,
+});
+
+export type HasilTesPenyediaDto = z.infer<typeof skemaHasilTesPenyedia>;

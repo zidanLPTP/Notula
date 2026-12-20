@@ -360,6 +360,31 @@ export const aiSettings = pgTable('ai_settings', {
   updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
 
+export const llmProviders = pgTable(
+  'llm_providers',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    slot: integer('slot').notNull(),
+    label: text('label').notNull(),
+    base_url: text('base_url').notNull(),
+    model: text('model').notNull(),
+    api_key_enc: text('api_key_enc'),
+    is_enabled: boolean('is_enabled').notNull().default(true),
+    status: text('status').notNull().default('active'),
+    consecutive_failures: integer('consecutive_failures').notNull().default(0),
+    cooldown_until: timestamptzIso('cooldown_until', { withTimezone: true, mode: 'string' }),
+    last_error_code: text('last_error_code'),
+    last_error_message: text('last_error_message'),
+    last_checked_at: timestamptzIso('last_checked_at', { withTimezone: true, mode: 'string' }),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (tabel) => [uniqueIndex('uq_llm_providers_workspace_slot').on(tabel.workspace_id, tabel.slot)],
+);
+
 export const llmUsage = pgTable(
   'llm_usage',
   {

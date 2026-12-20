@@ -12,11 +12,13 @@ import {
   skemaEventKalender,
   skemaFilterItem,
   skemaGabungItem,
+  skemaHasilTesPenyedia,
   skemaItem,
   skemaMasuk,
   skemaMutasiTamu,
   skemaOrang,
   skemaPengaturanPemeriksaan,
+  skemaPenyediaPemeriksaan,
   skemaProfilSaya,
   skemaProposalItem,
   skemaProyek,
@@ -34,9 +36,11 @@ import {
   skemaSuntingProfil,
   skemaSuntingProyek,
   skemaSuntingShareLink,
+  skemaTambahPenyediaPemeriksaan,
   skemaTanyaProyekInput,
   skemaTanyaProyekRespon,
   skemaTerimaProposal,
+  skemaUbahPenyediaPemeriksaan,
 } from '@notula/shared';
 import { z } from 'zod';
 
@@ -68,6 +72,10 @@ export function buatSpesifikasiOpenApi() {
     },
     403: {
       description: 'Token CSRF tidak valid',
+      content: { 'application/json': { schema: skemaGalatStandar } },
+    },
+    404: {
+      description: 'Data tidak ditemukan',
       content: { 'application/json': { schema: skemaGalatStandar } },
     },
   };
@@ -871,6 +879,132 @@ export function buatSpesifikasiOpenApi() {
       400: responGalat[400],
       401: responGalat[401],
       403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/settings/processing/providers',
+    tags: ['Pengaturan'],
+    summary: 'Daftar model penyedia pemeriksaan lanjutan (maks. 3 slot, tanpa kunci API)',
+    security: [{ cookieSesi: [] }],
+    responses: {
+      200: {
+        description: 'Daftar model penyedia',
+        content: {
+          'application/json': {
+            schema: z.object({ providers: z.array(skemaPenyediaPemeriksaan) }),
+          },
+        },
+      },
+      401: responGalat[401],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/settings/processing/providers',
+    tags: ['Pengaturan'],
+    summary: 'Tambah model penyedia pemeriksaan lanjutan (maks. 3 slot)',
+    security: [{ cookieSesi: [] }],
+    request: {
+      body: { content: { 'application/json': { schema: skemaTambahPenyediaPemeriksaan } } },
+    },
+    responses: {
+      201: {
+        description: 'Model penyedia ditambahkan',
+        content: {
+          'application/json': { schema: z.object({ provider: skemaPenyediaPemeriksaan }) },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'put',
+    path: '/api/v1/settings/processing/providers/{id}',
+    tags: ['Pengaturan'],
+    summary: 'Ubah model penyedia, slot urutan, atau status jeda',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+      body: { content: { 'application/json': { schema: skemaUbahPenyediaPemeriksaan } } },
+    },
+    responses: {
+      200: {
+        description: 'Model penyedia diperbarui',
+        content: {
+          'application/json': { schema: z.object({ provider: skemaPenyediaPemeriksaan }) },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
+    },
+  });
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/settings/processing/providers/{id}',
+    tags: ['Pengaturan'],
+    summary: 'Hapus model penyedia pemeriksaan lanjutan',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+    },
+    responses: {
+      204: { description: 'Model penyedia dihapus' },
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/settings/processing/providers/{id}/reset',
+    tags: ['Pengaturan'],
+    summary: 'Aktifkan kembali model penyedia yang cooldown atau nonaktif otomatis',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+    },
+    responses: {
+      200: {
+        description: 'Model penyedia diaktifkan kembali',
+        content: {
+          'application/json': { schema: z.object({ provider: skemaPenyediaPemeriksaan }) },
+        },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/settings/processing/providers/{id}/test',
+    tags: ['Pengaturan'],
+    summary: 'Uji koneksi model penyedia pemeriksaan lanjutan',
+    security: [{ cookieSesi: [] }],
+    request: {
+      params: z.object({ id: z.string() }),
+    },
+    responses: {
+      200: {
+        description: 'Hasil uji koneksi model penyedia',
+        content: {
+          'application/json': { schema: z.object({ result: skemaHasilTesPenyedia }) },
+        },
+      },
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
     },
   });
 

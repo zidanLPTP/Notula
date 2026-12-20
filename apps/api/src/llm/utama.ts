@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import {
   ATURAN_ID,
   resolveDates,
@@ -14,7 +14,7 @@ import {
   type KeluaranLlmUtama,
 } from '@notula/shared';
 import type { BasisDataNotula } from '../db/client.js';
-import { aiSettings } from '../db/schema.js';
+import { aiSettings, llmProviders } from '../db/schema.js';
 import { dekripsiKunciApi } from '../infra/enkripsi-kunci.js';
 import { validasiBaseUrlLlm } from '../infra/validasi-ssrf.js';
 import type { FetchLlmFn } from './adapter.js';
@@ -45,10 +45,14 @@ export interface HasilLlmUtama {
   alasanFallback?: AlasanFallbackLlm;
 }
 
-const MAKS_SEGMEN_PER_CHUNK = 30;
-const MAKS_KARAKTER_PER_CHUNK = 6000;
-const OVERLAP_SEGMEN_CHUNK = 3;
-const TIMEOUT_LLM_UTAMA_MS = 25_000;
+const MAKS_SEGMEN_PER_CHUNK = 120;
+const MAKS_KARAKTER_PER_CHUNK = 24_000;
+const OVERLAP_SEGMEN_CHUNK = 5;
+const TIMEOUT_LLM_UTAMA_MS = 60_000;
+const BATAS_GAGAL_NONAKTIF = 3;
+const COOLDOWN_RATE_LIMIT_MS = 60 * 60 * 1000;
+const COOLDOWN_QUOTA_MS = 6 * 60 * 60 * 1000;
+const COOLDOWN_TIMEOUT_MS = 15 * 60 * 1000;
 
 const STOPLIST_PJ_SET = new Set([
   ...ATURAN_ID.bukan_nama,
@@ -151,8 +155,11 @@ async function panggilChunkLlmUtama(
   const sistem = [
     'Kamu asisten ekstraksi catatan kerja dan notulen Bahasa Indonesia.',
     `Waktu acuan pesan: ${formatWaktuAcuan(params.anchorIso, params.tz)}.`,
-    'Ekstrak HANYA item nyata (task, decision, question, note) dari segmen [seg #N] yang diberikan.',
-    'Jangan mengarang item atau ID segmen yang tidak ada. Abaikan basa-basi, candaan, dan kabar lampau.',
+    'Ekstrak HANYA item aktif dan nyata (task, decision, question, note) dari segmen [seg #N] yang diberikan.',
+    'Abaikan basa-basi, candaan, dan kabar progres yang sudah tuntas (sudah selesai, sudah di-push, merged, sudah diarsipkan).',
+    'Jika sebuah keputusan atau tenggat diralat pada segmen yang lebih akhir, keluarkan HANYA versi terakhirnya.',
+    'Jika sebuah pertanyaan sudah terjawab di dalam obrolan yang sama, JANGAN keluarkan lagi sebagai question.',
+    'Jangan mengarang item atau ID segmen yang tidak ada.',
     'Jawab HANYA JSON valid berbentuk:',
     '{"items":[{"kind":"task|decision|question|note","title":"ringkas <=80 kar","assignee_name":string|null,"due_text":string|null,"confidence":0.0-1.0,"evidenceSegmentIds":[number],"evidenceQuote":"kutipan singkat <=180 kar"}]}',
   ].join(' ');
@@ -198,6 +205,9 @@ async function panggilChunkLlmUtama(
 
     if (res.status === 429) {
       throw new GalatPanggilanLlm('rate_limit', false, 'Batas laju layanan tercapai.');
+    }
+    if (res.status === 402) {
+      throw new GalatPanggilanLlm('budget_exhausted', false, 'Kuota model habis atau berbayar.');
     }
     if (res.status === 401 || res.status === 403) {
       throw new GalatPanggilanLlm('auth_error', false, 'Autentikasi layanan ditolak.');
@@ -319,9 +329,274 @@ function deduplikasiOverlap(items: ItemEkstraksi[]): ItemEkstraksi[] {
   return hasil;
 }
 
+interface KandidatPenyedia {
+  id: string | null;
+  baseUrl: string;
+  model: string;
+  apiKey: string | null;
+  consecutiveFailures: number;
+}
+
+async function catatSuksesPenyedia(db: BasisDataNotula, id: string | null) {
+  if (!id) return;
+  const sekarang = new Date().toISOString();
+  await db
+    .update(llmProviders)
+    .set({
+      status: 'active',
+      consecutive_failures: 0,
+      cooldown_until: null,
+      last_error_code: null,
+      last_error_message: null,
+      last_checked_at: sekarang,
+      updated_at: sekarang,
+    })
+    .where(eq(llmProviders.id, id));
+}
+
+async function catatGagalPenyedia(
+  db: BasisDataNotula,
+  kandidat: KandidatPenyedia,
+  alasan: AlasanFallbackLlm,
+) {
+  if (!kandidat.id) return;
+  const gagalBaru = kandidat.consecutiveFailures + 1;
+  const sekarangMs = Date.now();
+  const sekarang = new Date(sekarangMs).toISOString();
+
+  let statusBaru: 'active' | 'cooldown' | 'disabled' = 'active';
+  let cooldownUntil: string | null = null;
+  let pesan = 'Model belum dapat merespons dengan benar.';
+
+  if (alasan === 'auth_error') {
+    statusBaru = 'disabled';
+    pesan = 'Kunci akses ditolak. Dinonaktifkan otomatis sampai diperbarui.';
+  } else if (alasan === 'rate_limit') {
+    statusBaru = 'cooldown';
+    cooldownUntil = new Date(sekarangMs + COOLDOWN_RATE_LIMIT_MS).toISOString();
+    pesan = 'Batas pemakaian sementara tercapai. Diistirahatkan 1 jam.';
+  } else if (alasan === 'budget_exhausted') {
+    statusBaru = 'cooldown';
+    cooldownUntil = new Date(sekarangMs + COOLDOWN_QUOTA_MS).toISOString();
+    pesan = 'Kuota harian habis atau model berbayar. Diistirahatkan 6 jam.';
+  } else if (alasan === 'timeout') {
+    if (gagalBaru >= BATAS_GAGAL_NONAKTIF) {
+      statusBaru = 'cooldown';
+      cooldownUntil = new Date(sekarangMs + COOLDOWN_TIMEOUT_MS).toISOString();
+      pesan = 'Terlalu sering melewati batas waktu. Diistirahatkan 15 menit.';
+    } else {
+      pesan = 'Waktu tunggu habis saat memproses catatan.';
+    }
+  } else if (alasan === 'invalid_response') {
+    if (gagalBaru >= BATAS_GAGAL_NONAKTIF) {
+      statusBaru = 'disabled';
+      pesan = 'Format respons tidak kompatibel 3 kali berturut-turut. Dinonaktifkan otomatis.';
+    } else {
+      pesan = 'Format respons tidak kompatibel.';
+    }
+  }
+
+  await db
+    .update(llmProviders)
+    .set({
+      status: statusBaru,
+      consecutive_failures: gagalBaru,
+      cooldown_until: cooldownUntil,
+      last_error_code: alasan,
+      last_error_message: pesan,
+      last_checked_at: sekarang,
+      updated_at: sekarang,
+    })
+    .where(and(eq(llmProviders.id, kandidat.id)));
+}
+
+async function muatKandidatPenyedia(
+  params: {
+    db: BasisDataNotula;
+    workspaceId: string;
+    encryptionKey: string;
+    setting: typeof aiSettings.$inferSelect;
+    envLlm?: OpsiEnvLlmServer;
+  },
+): Promise<KandidatPenyedia[]> {
+  const rows = await params.db
+    .select()
+    .from(llmProviders)
+    .where(eq(llmProviders.workspace_id, params.workspaceId))
+    .orderBy(asc(llmProviders.slot));
+
+  const kandidat: KandidatPenyedia[] = [];
+  const sekarangMs = Date.now();
+
+  if (rows.length > 0) {
+    for (const row of rows) {
+      if (!row.is_enabled) continue;
+      if (row.status === 'disabled') continue;
+      if (
+        row.status === 'cooldown' &&
+        row.cooldown_until &&
+        new Date(row.cooldown_until).getTime() > sekarangMs
+      ) {
+        continue;
+      }
+
+      let apiKey: string | null = null;
+      if (row.api_key_enc) {
+        try {
+          apiKey = dekripsiKunciApi(row.api_key_enc, params.encryptionKey);
+        } catch {
+          await catatGagalPenyedia(
+            params.db,
+            {
+              id: row.id,
+              baseUrl: row.base_url,
+              model: row.model,
+              apiKey: null,
+              consecutiveFailures: row.consecutive_failures,
+            },
+            'auth_error',
+          );
+          continue;
+        }
+      }
+
+      if (row.base_url.trim() && row.model.trim()) {
+        kandidat.push({
+          id: row.id,
+          baseUrl: row.base_url.trim(),
+          model: row.model.trim(),
+          apiKey,
+          consecutiveFailures: row.consecutive_failures,
+        });
+      }
+    }
+    return kandidat;
+  }
+
+  // Fallback kompatibilitas mundur untuk workspace lama / pengujian yang memakai ai_settings atau env.
+  const baseUrl = params.setting.base_url?.trim() || params.envLlm?.baseUrl?.trim() || '';
+  const model = params.setting.model?.trim() || params.envLlm?.model?.trim() || '';
+  let apiKey: string | null = null;
+  if (params.setting.api_key_enc) {
+    try {
+      apiKey = dekripsiKunciApi(params.setting.api_key_enc, params.encryptionKey);
+    } catch {
+      return [];
+    }
+  } else if (params.envLlm?.apiKey?.trim()) {
+    apiKey = params.envLlm.apiKey.trim();
+  }
+
+  if (baseUrl && model) {
+    kandidat.push({
+      id: null,
+      baseUrl,
+      model,
+      apiKey,
+      consecutiveFailures: 0,
+    });
+  }
+  return kandidat;
+}
+
+function bangunItemsDariKeluaran(
+  keluaran: KeluaranLlmUtama,
+  petaSegmen: Map<number, SegmenTerurai>,
+  people: OrangKonteks[],
+  anchorIso: string,
+  tz: string,
+  projectContext?: KonteksProyekNlp,
+): ItemEkstraksi[] {
+  const hasil: ItemEkstraksi[] = [];
+  for (const rawItem of keluaran.items) {
+    const segIdsValid = rawItem.evidenceSegmentIds.filter((id) => petaSegmen.has(id));
+    if (segIdsValid.length === 0) continue;
+
+    const bukti = segIdsValid.map((segIdx) => {
+      const seg = petaSegmen.get(segIdx)!;
+      const teksSegKecil = seg.text.toLowerCase();
+      const quoteBersih = rawItem.evidenceQuote.trim().slice(0, 200);
+      const kutipanCocok =
+        quoteBersih.length >= 4 &&
+        teksSegKecil.includes(quoteBersih.slice(0, Math.min(20, quoteBersih.length)).toLowerCase());
+      return {
+        segmentIdx: segIdx,
+        start: seg.offset_start,
+        end: seg.offset_start + seg.text.length,
+        quote: kutipanCocok ? quoteBersih : seg.text.slice(0, 200),
+        kutipanCocok,
+      };
+    });
+
+    const semuaKutipanCocok = bukti.some((b) => b.kutipanCocok);
+    const pj = rawItem.kind === 'task' ? cocokkanPjProyek(rawItem.assignee_name, people) : null;
+
+    let dueObj: ItemEkstraksi['due'] | undefined;
+    let dueNeedsCheck = false;
+    if (rawItem.due_text && rawItem.due_text.trim().length > 0) {
+      const tidakLampau = !RE_MASA_LALU_TUGAS.test(rawItem.due_text);
+      const hasilTgl = tidakLampau
+        ? resolveDates(rawItem.due_text, {
+            anchorIso,
+            tz,
+            projectStartDate: projectContext?.startDate ?? null,
+            projectEndDate: projectContext?.endDate ?? null,
+          })
+        : null;
+      if (hasilTgl && hasilTgl.resolved && hasilTgl.iso) {
+        dueObj = {
+          iso: hasilTgl.iso,
+          approx: hasilTgl.approx,
+          raw: rawItem.due_text.trim(),
+          resolved: true,
+        };
+        dueNeedsCheck = hasilTgl.needsCheck;
+      } else if (tidakLampau) {
+        dueObj = {
+          iso: '',
+          approx: true,
+          raw: rawItem.due_text.trim(),
+          resolved: false,
+        };
+        dueNeedsCheck = true;
+      }
+    }
+
+    const conf = Number(Math.min(0.98, Math.max(0.35, rawItem.confidence)).toFixed(2));
+    const needsCheck =
+      !semuaKutipanCocok || Boolean(pj?.needsCheck) || dueNeedsCheck || conf < 0.75;
+
+    hasil.push({
+      kind: rawItem.kind,
+      title: rawItem.title.slice(0, 80),
+      ...(pj
+        ? {
+            assignee: {
+              ...(pj.personId ? { personId: pj.personId } : {}),
+              name: pj.name,
+              reason: pj.personId ? 'name' : 'candidate_name',
+            },
+          }
+        : {}),
+      ...(dueObj ? { due: dueObj } : {}),
+      confidence: conf,
+      needsCheck,
+      tier: 'classifier',
+      evidence: bukti.map(({ segmentIdx, start, end, quote }) => ({
+        segmentIdx,
+        start,
+        end,
+        quote,
+      })),
+      triggers: ['llm_first'],
+    });
+  }
+  return hasil;
+}
+
 /**
- * Menjalankan ekstraksi penuh menggunakan layanan eksternal/lokal (mode LLM Utama)
- * dengan verifikasi ketat anti-halusinasi dan alasan fallback terstruktur bila gagal.
+ * Menjalankan ekstraksi penuh menggunakan daftar model penyedia (maks. 3 slot berurutan)
+ * dengan circuit breaker otomatis dan verifikasi ketat anti-halusinasi.
  */
 export async function jalankanEkstraksiLlmUtama(params: {
   db: BasisDataNotula;
@@ -353,27 +628,15 @@ export async function jalankanEkstraksiLlmUtama(params: {
     };
   }
 
-  const baseUrl = setting.base_url?.trim() || params.envLlm?.baseUrl?.trim() || '';
-  const model = setting.model?.trim() || params.envLlm?.model?.trim() || '';
+  const kandidatList = await muatKandidatPenyedia({
+    db: params.db,
+    workspaceId: params.workspaceId,
+    encryptionKey: params.encryptionKey,
+    setting,
+    envLlm: params.envLlm,
+  });
 
-  let apiKey: string | null = null;
-  if (setting.api_key_enc) {
-    try {
-      apiKey = dekripsiKunciApi(setting.api_key_enc, params.encryptionKey);
-    } catch {
-      return {
-        berhasil: false,
-        items: [],
-        llmCalls: 0,
-        llmMs: 0,
-        alasanFallback: 'auth_error',
-      };
-    }
-  } else if (params.envLlm?.apiKey?.trim()) {
-    apiKey = params.envLlm.apiKey.trim();
-  }
-
-  if (!baseUrl || !model) {
+  if (kandidatList.length === 0) {
     return {
       berhasil: false,
       items: [],
@@ -417,159 +680,101 @@ export async function jalankanEkstraksiLlmUtama(params: {
   );
   const petaSegmen = new Map(params.segmenList.map((s) => [s.idx, s]));
 
-  let llmCalls = 0;
-  const itemsKandidat: ItemEkstraksi[] = [];
+  let totalLlmCalls = 0;
+  let alasanTerakhir: AlasanFallbackLlm = 'unconfigured';
 
-  for (const chunk of chunks) {
-    const teksChunk = chunk
-      .map((s) => {
-        const isi = siapkanTeksAmanLlm(s.text, redactPii);
-        return s.speaker_label ? `[seg #${s.idx}] ${s.speaker_label}: ${isi}` : `[seg #${s.idx}] ${isi}`;
-      })
-      .join('\n');
+  for (const kandidat of kandidatList) {
+    const itemsKandidat: ItemEkstraksi[] = [];
+    let gagalPenyediaIni = false;
+    let adaPanggilanLive = false;
 
-    const kunciCache = buatKunciCacheLlm(
-      `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}\n${teksChunk}`,
-      model,
-      'llm_first:v2.0',
-    );
+    for (const chunk of chunks) {
+      const teksChunk = chunk
+        .map((s) => {
+          const isi = siapkanTeksAmanLlm(s.text, redactPii);
+          return s.speaker_label
+            ? `[seg #${s.idx}] ${s.speaker_label}: ${isi}`
+            : `[seg #${s.idx}] ${isi}`;
+        })
+        .join('\n');
 
-    let keluaran = await cacheRepo.ambilJson<KeluaranLlmUtama>(kunciCache);
-    if (keluaran) {
-      await budgetRepo.catatCacheHit(params.workspaceId);
-    } else {
-      if (!(await budgetRepo.masihAdaKuota(params.workspaceId))) {
-        return {
-          berhasil: false,
-          items: [],
-          llmCalls,
-          llmMs: Number((performance.now() - mulai).toFixed(2)),
-          alasanFallback: 'budget_exhausted',
-        };
-      }
-      try {
-        const resp = await panggilDenganSatuRetry(
-          {
-            baseUrl,
-            model,
-            apiKey,
-            allowLocalLlmUrl: params.allowLocalLlmUrl,
-            teksChunk,
-            anchorIso: params.anchorIso,
-            tz: params.tz,
-            daftarAnggota,
-            konteksProyek,
-          },
-          fetchFn,
-        );
-        keluaran = resp.keluaran;
-        llmCalls += 1;
-        await budgetRepo.catatPanggilan(params.workspaceId, resp.tokensIn, resp.tokensOut);
-        await cacheRepo.simpanJson(kunciCache, keluaran);
-      } catch (err) {
-        const alasan: AlasanFallbackLlm =
-          err instanceof GalatPanggilanLlm ? err.alasan : 'invalid_response';
-        return {
-          berhasil: false,
-          items: [],
-          llmCalls,
-          llmMs: Number((performance.now() - mulai).toFixed(2)),
-          alasanFallback: alasan,
-        };
-      }
-    }
+      const kunciCache = buatKunciCacheLlm(
+        `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}\n${teksChunk}`,
+        kandidat.model,
+        'llm_first:v2.1',
+      );
 
-    for (const rawItem of keluaran.items) {
-      const segIdsValid = rawItem.evidenceSegmentIds.filter((id) => petaSegmen.has(id));
-      if (segIdsValid.length === 0) {
-        continue;
-      }
-
-      const bukti = segIdsValid.map((segIdx) => {
-        const seg = petaSegmen.get(segIdx)!;
-        const teksSegKecil = seg.text.toLowerCase();
-        const quoteBersih = rawItem.evidenceQuote.trim().slice(0, 200);
-        const kutipanCocok =
-          quoteBersih.length >= 4 &&
-          teksSegKecil.includes(quoteBersih.slice(0, Math.min(20, quoteBersih.length)).toLowerCase());
-        return {
-          segmentIdx: segIdx,
-          start: seg.offset_start,
-          end: seg.offset_start + seg.text.length,
-          quote: kutipanCocok ? quoteBersih : seg.text.slice(0, 200),
-          kutipanCocok,
-        };
-      });
-
-      const semuaKutipanCocok = bukti.some((b) => b.kutipanCocok);
-      const pj = rawItem.kind === 'task' ? cocokkanPjProyek(rawItem.assignee_name, params.people) : null;
-
-      let dueObj: ItemEkstraksi['due'] | undefined;
-      let dueNeedsCheck = false;
-      if (rawItem.due_text && rawItem.due_text.trim().length > 0) {
-        const tidakLampau = !RE_MASA_LALU_TUGAS.test(rawItem.due_text);
-        const hasilTgl = tidakLampau
-          ? resolveDates(rawItem.due_text, {
+      let keluaran = await cacheRepo.ambilJson<KeluaranLlmUtama>(kunciCache);
+      if (keluaran) {
+        await budgetRepo.catatCacheHit(params.workspaceId);
+      } else {
+        if (!(await budgetRepo.masihAdaKuota(params.workspaceId))) {
+          return {
+            berhasil: false,
+            items: [],
+            llmCalls: totalLlmCalls,
+            llmMs: Number((performance.now() - mulai).toFixed(2)),
+            alasanFallback: 'budget_exhausted',
+          };
+        }
+        try {
+          const resp = await panggilDenganSatuRetry(
+            {
+              baseUrl: kandidat.baseUrl,
+              model: kandidat.model,
+              apiKey: kandidat.apiKey,
+              allowLocalLlmUrl: params.allowLocalLlmUrl,
+              teksChunk,
               anchorIso: params.anchorIso,
               tz: params.tz,
-              projectStartDate: params.projectContext?.startDate ?? null,
-              projectEndDate: params.projectContext?.endDate ?? null,
-            })
-          : null;
-        if (hasilTgl && hasilTgl.resolved && hasilTgl.iso) {
-          dueObj = {
-            iso: hasilTgl.iso,
-            approx: hasilTgl.approx,
-            raw: rawItem.due_text.trim(),
-            resolved: true,
-          };
-          dueNeedsCheck = hasilTgl.needsCheck;
-        } else if (tidakLampau) {
-          dueObj = {
-            iso: '',
-            approx: true,
-            raw: rawItem.due_text.trim(),
-            resolved: false,
-          };
-          dueNeedsCheck = true;
+              daftarAnggota,
+              konteksProyek,
+            },
+            fetchFn,
+          );
+          keluaran = resp.keluaran;
+          totalLlmCalls += 1;
+          adaPanggilanLive = true;
+          await budgetRepo.catatPanggilan(params.workspaceId, resp.tokensIn, resp.tokensOut);
+          await cacheRepo.simpanJson(kunciCache, keluaran);
+        } catch (err) {
+          alasanTerakhir = err instanceof GalatPanggilanLlm ? err.alasan : 'invalid_response';
+          await catatGagalPenyedia(params.db, kandidat, alasanTerakhir);
+          gagalPenyediaIni = true;
+          break;
         }
       }
 
-      const conf = Number(Math.min(0.98, Math.max(0.35, rawItem.confidence)).toFixed(2));
-      const needsCheck =
-        !semuaKutipanCocok || Boolean(pj?.needsCheck) || dueNeedsCheck || conf < 0.75;
+      itemsKandidat.push(
+        ...bangunItemsDariKeluaran(
+          keluaran,
+          petaSegmen,
+          params.people,
+          params.anchorIso,
+          params.tz,
+          params.projectContext,
+        ),
+      );
+    }
 
-      itemsKandidat.push({
-        kind: rawItem.kind,
-        title: rawItem.title.slice(0, 80),
-        ...(pj
-          ? {
-              assignee: {
-                ...(pj.personId ? { personId: pj.personId } : {}),
-                name: pj.name,
-                reason: pj.personId ? 'name' : 'candidate_name',
-              },
-            }
-          : {}),
-        ...(dueObj ? { due: dueObj } : {}),
-        confidence: conf,
-        needsCheck,
-        tier: 'classifier',
-        evidence: bukti.map(({ segmentIdx, start, end, quote }) => ({
-          segmentIdx,
-          start,
-          end,
-          quote,
-        })),
-        triggers: ['llm_first'],
-      });
+    if (!gagalPenyediaIni) {
+      if (adaPanggilanLive) {
+        await catatSuksesPenyedia(params.db, kandidat.id);
+      }
+      return {
+        berhasil: true,
+        items: deduplikasiOverlap(itemsKandidat),
+        llmCalls: totalLlmCalls,
+        llmMs: Number((performance.now() - mulai).toFixed(2)),
+      };
     }
   }
 
   return {
-    berhasil: true,
-    items: deduplikasiOverlap(itemsKandidat),
-    llmCalls,
+    berhasil: false,
+    items: [],
+    llmCalls: totalLlmCalls,
     llmMs: Number((performance.now() - mulai).toFixed(2)),
+    alasanFallback: alasanTerakhir,
   };
 }
