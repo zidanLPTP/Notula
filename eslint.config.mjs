@@ -40,6 +40,15 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/web/public/**/*.js'],
+    languageOptions: {
+      globals: {
+        document: 'readonly',
+        localStorage: 'readonly',
+      },
+    },
+  },
+  {
     // Jaga kemurnian dan determinisme paket NLP: tanpa jam sistem di seluruh paket.
     files: ['packages/nlp/**/*.ts'],
     rules: {

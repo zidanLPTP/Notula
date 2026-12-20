@@ -520,6 +520,7 @@ export const TEKS_UI = {
     cariPlaceholder: 'Cari judul atau deskripsi...',
     semuaJenis: 'Semua jenis',
     semuaPj: 'Semua PJ',
+    opsiTanpaPj: 'Tanpa PJ',
     chipTanpaPj: 'Belum Ada PJ',
     chipTerlambat: 'Lewat Tenggat',
     chipMingguIni: 'Minggu Ini',

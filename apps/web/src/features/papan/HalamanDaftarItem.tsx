@@ -5,6 +5,7 @@ import type { ItemDto } from '@notula/shared';
 import { IkonJenisItem } from '../../components/ikon/IkonNotula.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
+  NILAI_FILTER_TANPA_PJ,
   PilFilterCepatItem,
   saringItemCepat,
   type StateFilterCepat,
@@ -29,6 +30,7 @@ export function HalamanDaftarItem() {
   const [cariDebounced, setCariDebounced] = useState('');
   const [urutOleh, setUrutOleh] = useState<KunciUrut>('display_number');
   const [arahNaik, setArahNaik] = useState(true);
+  const [filterPj, setFilterPj] = useState('');
   const [filterCepat, setFilterCepat] = useState<StateFilterCepat>({
     tanpaPj: false,
     terlambat: false,
@@ -38,6 +40,11 @@ export function HalamanDaftarItem() {
   const [toast, setToast] = useState<DataToast | null>(null);
 
   useEffect(() => {
+    setFilterPj('');
+    setFilterCepat({ tanpaPj: false, terlambat: false, mingguIni: false });
+  }, [projectId]);
+
+  useEffect(() => {
     const t = setTimeout(() => setCariDebounced(cariMentah.trim()), 250);
     return () => clearTimeout(t);
   }, [cariMentah]);
@@ -45,6 +52,11 @@ export function HalamanDaftarItem() {
   const { data: daftarItem = [], isLoading } = useDaftarItem({
     project_id: projectId,
     review_state: 'confirmed',
+    ...(filterCepat.tanpaPj
+      ? { assignee: 'unassigned' }
+      : filterPj
+        ? { assignee: filterPj }
+        : {}),
     ...(cariDebounced ? { q: cariDebounced } : {}),
   });
 
@@ -119,6 +131,30 @@ export function HalamanDaftarItem() {
                 className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] py-1.5 pr-3 pl-8 text-sm text-[var(--text)]"
               />
             </div>
+
+            <select
+              aria-label="Filter penanggung jawab"
+              value={filterCepat.tanpaPj ? NILAI_FILTER_TANPA_PJ : filterPj}
+              onChange={(e) => {
+                const nilai = e.target.value;
+                if (nilai === NILAI_FILTER_TANPA_PJ) {
+                  setFilterPj('');
+                  setFilterCepat((prev) => ({ ...prev, tanpaPj: true }));
+                } else {
+                  setFilterPj(nilai);
+                  setFilterCepat((prev) => ({ ...prev, tanpaPj: false }));
+                }
+              }}
+              className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-sm text-[var(--text)]"
+            >
+              <option value="">{TEKS_UI.papan.semuaPj}</option>
+              <option value={NILAI_FILTER_TANPA_PJ}>{TEKS_UI.papan.opsiTanpaPj}</option>
+              {daftarOrang.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.display_name}
+                </option>
+              ))}
+            </select>
 
             <PilFilterCepatItem filter={filterCepat} onUbah={setFilterCepat} />
           </div>
