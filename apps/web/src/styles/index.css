@@ -135,6 +135,10 @@
   animation: notula-scale-masuk 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+.notula-tooltip-masuk {
+  animation: notula-fade 140ms ease-out backwards;
+}
+
 .notula-toast-masuk {
   animation: notula-toast-naik 180ms ease-out backwards;
 }
@@ -182,6 +186,7 @@ html.tema-transisi-tinta::view-transition-new(root) {
   .notula-backdrop-masuk,
   .notula-panel-kanan-masuk,
   .notula-modal-masuk,
+  .notula-tooltip-masuk,
   .notula-toast-masuk,
   .notula-skeleton-kilau,
   .notula-spinner {
