@@ -72,8 +72,9 @@ test.describe('Alur Kalender, Pencarian Ctrl K, dan Berbagi Tamu', () => {
     await expect(halamanTamu.getByText('#NTL-001')).toBeVisible();
 
     // Tamu Editor memindahkan status ke Dikerjakan.
-    await halamanTamu.getByRole('button', { name: '-> Dikerjakan' }).first().click();
-    await expect(halamanTamu.getByRole('button', { name: '-> Selesai' }).first()).toBeVisible();
+    await halamanTamu.getByRole('button', { name: 'Dikerjakan', exact: true }).first().click();
+    await halamanTamu.getByRole('tab', { name: /Dikerjakan/ }).click();
+    await expect(halamanTamu.getByRole('button', { name: 'Selesai', exact: true }).first()).toBeVisible();
 
     // Pemilik mencabut tautan, lalu tamu memuat ulang -> tertolak.
     await page.getByRole('button', { name: 'Cabut' }).first().click();

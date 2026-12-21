@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowCounterClockwise,
   ArrowLeft,
-  ArrowRight,
   Check,
   MagnifyingGlass,
+  Play,
 } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
@@ -40,12 +40,7 @@ function ambilInfoTombolStatus(asal: WorkState, tujuan: WorkState) {
   }
   if (tujuan === 'doing') {
     return {
-      ikon:
-        asal === 'done' ? (
-          <ArrowLeft size={14} weight="bold" aria-hidden="true" />
-        ) : (
-          <ArrowRight size={14} weight="bold" aria-hidden="true" />
-        ),
+      ikon: <Play size={14} weight="bold" aria-hidden="true" />,
       kelasHover: 'hover:bg-[var(--info-soft)] hover:text-[var(--info)]',
     };
   }
