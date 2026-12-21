@@ -37,7 +37,13 @@ const RE_PENANDA_TANGGAL_TEGAS_SEBELUM =
   /\b(?:tgl\.?|tanggal|deadline|jatuh\s+tempo|paling\s+(?:lambat|telat)|batas(?:\s+waktu)?|maksimal)\s*$/i;
 
 const RE_PENANDA_MASA_LALU =
-  /\b(?:kemarin|tadi\s+(?:pagi|siang|sore|malam|malem)|semalam|(?:minggu|pekan|bulan)\s+lalu)\b/i;
+  /\b(?:kemarin|tadi\s+(?:pagi|siang|sore|malam|malem)|semalam|(?:minggu|pekan|bulan|tahun)\s+lalu|(?:\d+|se|dua|tiga|empat)\s*(?:hari|minggu|pekan|bulan)\s+terakhir)\b/i;
+
+const RE_MINGGU_KE_BULAN =
+  /\b(?:minggu|pekan)\s+(?:ke-?[1-5]|pertama|kedua|ketiga|keempat)\s+(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|january|february|march|may|june|july|august|october|december)\b/i;
+
+const RE_RENTANG_TANGGAL_BULAN =
+  /\b(\d{1,2})\s*(?:-|s\.?d\.?|sampai(?:\s+dengan)?|hingga)\s*(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des|january|february|march|may|june|july|august|october|december)(?:\s+(\d{4}))?\b/i;
 
 const CACHE_PEMFORMAT_LOKAL = new Map<string, Intl.DateTimeFormat>();
 const CACHE_RE_BULAN = new WeakMap<AturanBahasaId, RegExp>();
@@ -262,7 +268,31 @@ function ekstrakJam(teks: string, aturan: AturanBahasaId): EkstrakJam | null {
     }
   }
 
-  // 2. Bagian hari ("nanti malam", "pagi ini", "besok pagi", atau berdiri bersama konteks tanggal)
+  // 2. Bagian hari ("nanti malam", "pagi ini", "besok pagi", atau berdiri bersama konteks tanggal) + idiom EN ("EOD", "after lunch")
+  const mEod = /\b(?:eod|end\s+of\s+day)\b/i.exec(teks);
+  if (mEod && mEod.index !== undefined) {
+    return {
+      jam: 17,
+      menit: 0,
+      approx: true,
+      ambiguJam12Malam: false,
+      rawJam: mEod[0],
+      start: mEod.index,
+      end: mEod.index + mEod[0].length,
+    };
+  }
+  const mLunch = /\b(?:after|abis|habis|setelah)\s+(?:lunch|makan\s+siang)\b/i.exec(teks);
+  if (mLunch && mLunch.index !== undefined) {
+    return {
+      jam: 13,
+      menit: 0,
+      approx: true,
+      ambiguJam12Malam: false,
+      rawJam: mLunch[0],
+      start: mLunch.index,
+      end: mLunch.index + mLunch[0].length,
+    };
+  }
   const mBagian = /\b(?:nanti\s+)?(pagi|siang|sore|malam|malem)(?:\s+ini)?\b/i.exec(teks);
   if (mBagian && mBagian.index !== undefined) {
     const kunci = mBagian[1]!.toLowerCase();
@@ -339,11 +369,52 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
     }
   };
 
+  // 0. Guard durasi lampau ("dua minggu terakhir", "tahun lalu") & "minggu kedua Januari" yang ambigu
+  const mMingguBulan = RE_MINGGU_KE_BULAN.exec(teksAsli);
+  if (mMingguBulan && mMingguBulan.index !== undefined) {
+    return {
+      resolved: false,
+      approx: true,
+      confidence: 0.45,
+      needsCheck: true,
+      raw: mMingguBulan[0],
+      span: { start: mMingguBulan.index, end: mMingguBulan.index + mMingguBulan[0].length },
+    };
+  }
+  if (
+    /\b(?:\d+|se|dua|tiga|empat)\s*(?:hari|minggu|pekan|bulan)\s+terakhir\b/i.test(teksAsli) &&
+    !/\b(?:sebelum|paling\s+lambat|deadline|besok|lusa|tanggal|tgl)\b/i.test(teksAsli)
+  ) {
+    return null;
+  }
+
+  // 0b. Rentang tanggal "4-15 Jan 2027" atau "4 sampai 15 Januari 2027" -> simpan tanggal tutup (Y) dengan needsCheck
+  const mRentang = RE_RENTANG_TANGGAL_BULAN.exec(teksAsli);
+  if (mRentang && mRentang.index !== undefined) {
+    const d1 = Number(mRentang[1]);
+    const d2 = Number(mRentang[2]);
+    const kunciBulan = mRentang[3]!.toLowerCase();
+    const m = aturan.bulan_id[kunciBulan] ?? BULAN_INGGRIS_MAP[kunciBulan];
+    let y = mRentang[4] ? Number(mRentang[4]) : acuan.tahun;
+    if (m && d2 >= d1 && d2 <= jumlahHariDalamBulan(y, m)) {
+      if (!mRentang[4] && formatYmd(y, m, d2) < formatYmd(acuan.tahun, acuan.bulan, acuan.hari)) {
+        y += 1;
+      }
+      setHasilTanggal(
+        { tahun: y, bulan: m, hari: d2 },
+        mRentang[0],
+        mRentang.index,
+        mRentang.index + mRentang[0].length,
+        { approx: d2 !== d1, confidence: d2 !== d1 ? 0.72 : 0.94, needsCheck: d2 !== d1 },
+      );
+    }
+  }
+
   // 1. Tanggal mutlak numerik penuh: 20-12-2026 atau 20/12/2026 atau 20/12
   // Untuk pola X-Y bertanda hubung tanpa tahun, hanya terima bila didahului penanda tanggal tegas (tgl, tanggal, deadline, dll.)
   // agar rentang angka seperti "Bab 1-3", "lomba 1-4", "RT 02-03" tidak pernah terbaca sebagai tanggal.
   const reNumerik = /\b(\d{1,2})([/-])(\d{1,2})(?:[/-](\d{2,4}))?\b/g;
-  for (const mNumerik of teksAsli.matchAll(reNumerik)) {
+  if (!targetTanggal) for (const mNumerik of teksAsli.matchAll(reNumerik)) {
     if (mNumerik.index === undefined) continue;
     const pemisah = mNumerik[2]!;
     if (!mNumerik[4] && pemisah === '-') {
