@@ -116,6 +116,27 @@ export function ekstrakFiturJarang(
   tambahBiner('tanda_tanya', teksAsli.includes('?'), 2.4);
   tambahBiner('emoji_konfirmasi', norm.konfirmasiEmojiTerdeteksi, 1.5);
   tambahBiner('orang_pertama', norm.orangPertamaTerdeteksi, 1.6);
+  tambahBiner(
+    'ralat_revisi',
+    /\b(?:ralat|koreksi\s+(?:jumlah|jadwal|tanggal|data|target|angka)|revisi\s+(?:jadwal|keputusan|target|jumlah)|digeser\s+(?:ke|jadi)|dipindah\s+(?:ke|jadi)|ganti\s+jadi|ubah\s+jadi|bukan\s+[^,.!?]{1,25}\s+tapi|kita\s+kunci|kita\s+putuskan|wajib\s+pakai)\b/i.test(
+      norm.ternormalisasi,
+    ),
+    2.2,
+  );
+  tambahBiner(
+    'pengambilalihan',
+    /\b(?:biar\s+(?:aku|saya|gw|gue)|(?:aku|saya|gw|gue)\s+(?:yang|yg)\s+(?:pegang|urus|kerjakan|kerjain|ambil|gantiin|rekam|bikin|buat))\b/i.test(
+      norm.ternormalisasi,
+    ),
+    2.0,
+  );
+  tambahBiner(
+    'candaan_imbauan',
+    /\b(?:giveaway|ngimpi|wkwk|haha|jangan\s+pernah|selalu\s+(?:simpan|backup|cadangkan))\b/i.test(
+      norm.ternormalisasi,
+    ),
+    1.8,
+  );
 
   // 4. Panjang kalimat terkuantisasi
   const jumlahKata = daftarKata.length;
