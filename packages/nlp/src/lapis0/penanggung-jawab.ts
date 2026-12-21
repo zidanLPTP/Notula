@@ -1,7 +1,67 @@
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import type { HasilUraiSumber, SegmenTerurai } from '../pengurai/tipe-pengurai.js';
+import type { ModeDokumen } from './mode-dokumen.js';
 import type { HasilNormalisasi } from './normalisasi.js';
 import type { HasilResolusiPj, KonteksEkstraksi, OrangKonteks } from './tipe-ekstraksi.js';
+
+const KATA_TERLARANG_PJ_MONOLOG = new Set([
+  'bintang',
+  'bagus',
+  'pergantian',
+  'next',
+  'kak',
+  'mas',
+  'mba',
+  'mbak',
+  'guys',
+  'ges',
+  'teman',
+  'temen',
+  'peserta',
+  'tim',
+  'panitia',
+  'cohort',
+  'fasilitator',
+  'fasil',
+  'advisor',
+  'mentor',
+  'leader',
+  'anggota',
+  'admin',
+  'moderator',
+  'host',
+  'speaker',
+  'narasumber',
+  'pembicara',
+  'slide',
+  'materi',
+  'sesi',
+  'link',
+  'form',
+  'zoom',
+  'discord',
+  'youtube',
+  'email',
+  'sheet',
+  'tracker',
+  'dashboard',
+  'absen',
+  'presensi',
+  'feedback',
+  'challenge',
+  'pemenang',
+  'juara',
+  'karya',
+  'selamat',
+  'terima',
+  'kasih',
+  'aman',
+  'mantap',
+  'keren',
+]);
+
+const RE_PERKENALAN_ATAU_PEMENANG =
+  /\b(?:nama\s+(?:aku|saya)|perkenalkan|panggil\s+(?:aku|saya)|selamat\s+(?:kepada|buat|untuk)|pemenang|juara|dimulai\s+dari|ditemani\s+oleh|disampaikan\s+oleh)\b/i;
 
 function jarakLevenshtein(a: string, b: string): number {
   if (a === b) return 0;
@@ -301,11 +361,13 @@ export function resolveAssignee(params: {
   parsed: HasilUraiSumber;
   konteks: KonteksEkstraksi;
   pembicaraPercakapan?: Set<string>;
+  modeDokumen?: ModeDokumen;
 }): HasilResolusiPj {
-  const { hasilNorm, segmenSaatIni, indeksSegmen, parsed, konteks } = params;
+  const { hasilNorm, segmenSaatIni, indeksSegmen, parsed, konteks, modeDokumen } = params;
   const aturan = konteks.aturan ?? ATURAN_ID;
   const teksNorm = samarkanKontakUntukPj(hasilNorm.ternormalisasi);
   const people = konteks.people ?? [];
+  const isMonolog = modeDokumen === 'monolog_webinar';
 
   // 1. @mention (hindari mencocokkan domain alamat email seperti panitia17an@contoh.id)
   const reMention = /(?<![a-z0-9._%+-])@([a-z0-9._-]{2,32})/g;
@@ -382,20 +444,23 @@ export function resolveAssignee(params: {
   // 2b. Cold-start nama pada teks polos (selalu abaikan kata setelah preposisi objek ke/untuk/buat/dari)
   const pembicaraPercakapan =
     params.pembicaraPercakapan ?? ekstrakDaftarPembicaraPercakapan(parsed);
-  const kandidatColdStart = cariKandidatColdStartDalamKalimat(
-    teksNorm,
-    pembicaraPercakapan,
-    aturan,
-    true,
-  );
+  const lewatiColdStartMonolog = isMonolog && RE_PERKENALAN_ATAU_PEMENANG.test(teksNorm);
+  const kandidatColdStart = lewatiColdStartMonolog
+    ? null
+    : cariKandidatColdStartDalamKalimat(teksNorm, pembicaraPercakapan, aturan, true);
   if (kandidatColdStart) {
-    return {
-      assignee: {
-        name: kandidatColdStart.nama,
-        reason: 'candidate_name',
-      },
-      needsCheck: true,
-    };
+    const tokenKandidat = kandidatColdStart.nama.toLowerCase().split(/\s+/);
+    const terlarangDiMonolog =
+      isMonolog && tokenKandidat.some((t) => KATA_TERLARANG_PJ_MONOLOG.has(t));
+    if (!terlarangDiMonolog) {
+      return {
+        assignee: {
+          name: kandidatColdStart.nama,
+          reason: 'candidate_name',
+        },
+        needsCheck: true,
+      };
+    }
   }
 
   // 3. Komitmen orang pertama ("aku yang", "biar aku", "saya akan", "aku kerjain")
