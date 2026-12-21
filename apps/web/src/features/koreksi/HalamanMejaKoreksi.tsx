@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, PencilSimple, X } from '@phosphor-icons/react';
+import { ArrowClockwise, Check, PencilSimple, X } from '@phosphor-icons/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type ProposalItemDto } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
@@ -30,7 +31,7 @@ import {
   useTerimaProposal,
 } from '../../hooks/useProposal.js';
 import { useDaftarProyek, useDetailProyek } from '../../hooks/useProyek.js';
-import { useDaftarSumber, useDetailSumber } from '../../hooks/useSumber.js';
+import { useDaftarSumber, useDetailSumber, useProsesUlangSumber } from '../../hooks/useSumber.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanMejaKoreksi() {
@@ -84,6 +85,25 @@ export function HalamanMejaKoreksi() {
   const suntingItem = useSuntingItem({
     onGalatRollback: (msg) => tampilkanToast(msg, { jenis: 'galat' }),
   });
+  const queryClient = useQueryClient();
+  const prosesUlangSumber = useProsesUlangSumber(projectId ?? '', sumberAktifId ?? '');
+  const prevStatusSumberRef = useRef<string | undefined>(undefined);
+
+  const statusSumberAktif = detailSumber?.source.status;
+  const sedangProsesUlang =
+    prosesUlangSumber.isPending ||
+    statusSumberAktif === 'pending' ||
+    statusSumberAktif === 'processing';
+
+  useEffect(() => {
+    const prev = prevStatusSumberRef.current;
+    prevStatusSumberRef.current = statusSumberAktif;
+    if ((prev === 'pending' || prev === 'processing') && statusSumberAktif === 'done') {
+      void queryClient.invalidateQueries({ queryKey: ['item'] });
+      void queryClient.invalidateQueries({ queryKey: ['proposal'] });
+      tampilkanToast('Pemrosesan ulang selesai.');
+    }
+  }, [queryClient, statusSumberAktif, tampilkanToast]);
   const aksiMassal = useAksiMassalItem();
   const terimaProposal = useTerimaProposal();
   const abaikanProposal = useAbaikanProposal();
@@ -262,13 +282,45 @@ export function HalamanMejaKoreksi() {
                   <span>{TEKS_UI.pemeriksaan.lencanaBawaan}</span>
                 </span>
               ) : jalurHasilSumber === 'fallback_lokal' ? (
-                <span
-                  title={penjelasanFallback}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]"
-                >
-                  <IkonModeHemat size={14} />
-                  <span>{TEKS_UI.pemeriksaan.lencanaCadanganLokal}</span>
-                </span>
+                <>
+                  <span
+                    title={penjelasanFallback}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]"
+                  >
+                    <IkonModeHemat size={14} />
+                    <span>{TEKS_UI.pemeriksaan.lencanaCadanganLokal}</span>
+                  </span>
+                  {sumberAktifId && projectId ? (
+                    <button
+                      type="button"
+                      disabled={sedangProsesUlang}
+                      onClick={() => {
+                        void prosesUlangSumber
+                          .mutateAsync()
+                          .then(() => {
+                            tampilkanToast('Sumber dimasukkan ulang ke antrean pemrosesan.');
+                          })
+                          .catch(() => {
+                            tampilkanToast('Gagal memulai proses ulang sumber.', {
+                              jenis: 'galat',
+                            });
+                          });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-50"
+                    >
+                      <ArrowClockwise
+                        size={13}
+                        className={sedangProsesUlang ? 'animate-spin' : ''}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {sedangProsesUlang
+                          ? TEKS_UI.pemeriksaan.sedangMemprosesUlang
+                          : TEKS_UI.pemeriksaan.tombolCobaProsesUlang}
+                      </span>
+                    </button>
+                  ) : null}
+                </>
               ) : null}
             </div>
             <p className="mt-1 text-sm text-[var(--text-muted)]">{TEKS_UI.koreksi.subjudul}</p>

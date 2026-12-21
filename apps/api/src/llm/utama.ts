@@ -37,9 +37,13 @@ export interface OpsiEnvLlmServer {
   apiKey?: string;
 }
 
+export type ItemEkstraksiDenganDeskripsi = ItemEkstraksi & {
+  description?: string;
+};
+
 export interface HasilLlmUtama {
   berhasil: boolean;
-  items: ItemEkstraksi[];
+  items: ItemEkstraksiDenganDeskripsi[];
   llmCalls: number;
   llmMs: number;
   alasanFallback?: AlasanFallbackLlm;
@@ -48,7 +52,7 @@ export interface HasilLlmUtama {
 const MAKS_SEGMEN_PER_CHUNK = 120;
 const MAKS_KARAKTER_PER_CHUNK = 24_000;
 const OVERLAP_SEGMEN_CHUNK = 5;
-const TIMEOUT_LLM_UTAMA_MS = 60_000;
+const TIMEOUT_LLM_UTAMA_MS = 90_000;
 const BATAS_GAGAL_NONAKTIF = 3;
 const COOLDOWN_RATE_LIMIT_MS = 60 * 60 * 1000;
 const COOLDOWN_QUOTA_MS = 6 * 60 * 60 * 1000;
@@ -153,16 +157,24 @@ async function panggilChunkLlmUtama(
 
   const endpoint = `${urlValid.toString().replace(/\/+$/, '')}/chat/completions`;
   const sistem = [
-    'Kamu asisten ekstraksi catatan kerja dan notulen Bahasa Indonesia.',
+    'Kamu asisten ekstraksi catatan kerja dan notulen Bahasa Indonesia yang sangat teliti.',
     `Waktu acuan pesan: ${formatWaktuAcuan(params.anchorIso, params.tz)}.`,
-    'Ekstrak HANYA item aktif dan nyata (task, decision, question, note) dari segmen [seg #N] yang diberikan.',
-    'Abaikan basa-basi, candaan, dan kabar progres yang sudah tuntas (sudah selesai, sudah di-push, merged, sudah diarsipkan).',
-    'Jika sebuah keputusan atau tenggat diralat pada segmen yang lebih akhir, keluarkan HANYA versi terakhirnya.',
-    'Jika sebuah pertanyaan sudah terjawab di dalam obrolan yang sama, JANGAN keluarkan lagi sebagai question.',
-    'Jangan mengarang item atau ID segmen yang tidak ada.',
+    'Ekstrak HANYA item aktif yang masih perlu ditindaklanjuti atau diingat dari segmen [seg #N].',
+    'ATURAN PENYARINGAN KETAT:',
+    '1) ABAIKAN basa-basi, candaan, sapaan, dan SEMUA kabar/tugas yang SUDAH SELESAI atau lampau (mis. "sudah selesai", "udh aku kirim", "udah di-push", "merged", "udah dibayar", "sudah diarsipkan", "done", "beres"). Jangan masukkan ke task, decision, maupun note.',
+    '2) Jika sebuah keputusan, nominal, angka, atau tenggat diralat pada segmen lebih akhir, keluarkan HANYA versi akhirnya.',
+    '3) Jika sebuah pertanyaan sudah terjawab atau diputuskan di dalam obrolan yang sama, JANGAN keluarkan lagi sebagai question.',
+    '4) Gabungkan poin yang maknanya duplikat menjadi 1 item terkuat (jangan buat 2 item serupa).',
+    '5) Klasifikasi tepat: task = aksi mendatang yang jelas; decision = kesepakatan final; question = pertanyaan yang benar-benar belum terjawab; note = aturan/batasan penting yang masih berlaku (bukan laporan progres lampau).',
+    'ATURAN KUALITAS JUDUL & DESKRIPSI:',
+    '- title: ringkas, tegas, jelas (3-12 kata, <=80 karakter). Untuk task, awali kata kerja aksi (Kirim, Buat, Perbaiki, Urus, Cek, Rapikan, Siapkan). Jangan tulis ulang nama PJ di awal judul bila sudah diisi di assignee_name. Hindari kata ganti samar seperti "ini/itu/tadi".',
+    '- description: maksimal 1-2 kalimat singkat (<=240 karakter) berisi detail, syarat, format, lokasi, atau konteks penting yang tidak muat di judul. Isi null bila judul sudah cukup jelas.',
+    '- assignee_name: ambil dari daftar anggota proyek jika jelas siapa penanggung jawabnya; null bila belum jelas.',
+    '- due_text: tulis frasa tenggat apa adanya jika ada; null bila tidak ada.',
+    '- Jangan mengarang item atau ID segmen yang tidak ada.',
     'Jawab HANYA JSON valid berbentuk:',
-    '{"items":[{"kind":"task|decision|question|note","title":"ringkas <=80 kar","assignee_name":string|null,"due_text":string|null,"confidence":0.0-1.0,"evidenceSegmentIds":[number],"evidenceQuote":"kutipan singkat <=180 kar"}]}',
-  ].join(' ');
+    '{"items":[{"kind":"task|decision|question|note","title":"ringkas <=80 kar","description":"detail singkat <=240 kar atau null","assignee_name":string|null,"due_text":string|null,"confidence":0.0-1.0,"evidenceSegmentIds":[number],"evidenceQuote":"kutipan singkat <=180 kar"}]}',
+  ].join('\n');
 
   const pengguna = JSON.stringify({
     konteks_proyek: params.konteksProyek,
@@ -506,8 +518,8 @@ function bangunItemsDariKeluaran(
   anchorIso: string,
   tz: string,
   projectContext?: KonteksProyekNlp,
-): ItemEkstraksi[] {
-  const hasil: ItemEkstraksi[] = [];
+): ItemEkstraksiDenganDeskripsi[] {
+  const hasil: ItemEkstraksiDenganDeskripsi[] = [];
   for (const rawItem of keluaran.items) {
     const segIdsValid = rawItem.evidenceSegmentIds.filter((id) => petaSegmen.has(id));
     if (segIdsValid.length === 0) continue;
@@ -566,9 +578,11 @@ function bangunItemsDariKeluaran(
     const needsCheck =
       !semuaKutipanCocok || Boolean(pj?.needsCheck) || dueNeedsCheck || conf < 0.75;
 
+    const deskripsiBersih = rawItem.description?.trim().slice(0, 300) || '';
     hasil.push({
       kind: rawItem.kind,
       title: rawItem.title.slice(0, 80),
+      ...(deskripsiBersih ? { description: deskripsiBersih } : {}),
       ...(pj
         ? {
             assignee: {
@@ -701,7 +715,7 @@ export async function jalankanEkstraksiLlmUtama(params: {
       const kunciCache = buatKunciCacheLlm(
         `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}\n${teksChunk}`,
         kandidat.model,
-        'llm_first:v2.1',
+        'llm_first:v2.2',
       );
 
       let keluaran = await cacheRepo.ambilJson<KeluaranLlmUtama>(kunciCache);

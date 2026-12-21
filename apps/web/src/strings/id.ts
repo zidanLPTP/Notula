@@ -638,6 +638,8 @@ export const TEKS_UI = {
     lencanaLanjutan: 'Pemeriksaan lanjutan',
     lencanaBawaan: 'Mesin bawaan',
     lencanaCadanganLokal: 'Mode hemat (cadangan lokal)',
+    tombolCobaProsesUlang: 'Coba proses ulang',
+    sedangMemprosesUlang: 'Sedang memproses ulang...',
     alasanKuota:
       'Batas pemakaian bulanan sudah tercapai, jadi catatan diperiksa otomatis dengan mode bawaan.',
     alasanSibuk:

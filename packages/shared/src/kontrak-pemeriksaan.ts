@@ -63,6 +63,7 @@ export const skemaItemLlmUtama = z
   .object({
     kind: z.enum(['task', 'decision', 'question', 'note']),
     title: z.string().trim().min(1).max(120),
+    description: z.string().trim().max(300).nullable().optional().default(null),
     assignee_name: z.string().trim().max(80).nullable().optional().default(null),
     due_text: z.string().trim().max(100).nullable().optional().default(null),
     confidence: z.number().min(0).max(1).default(0.8),

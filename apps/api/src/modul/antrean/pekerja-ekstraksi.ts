@@ -352,6 +352,11 @@ export async function jalankanEkstraksiSumber(
         const assigneePersonId = item.assignee?.personId ?? null;
         const candidateName = !assigneePersonId && item.assignee?.name ? item.assignee.name : null;
 
+        const deskripsiItem =
+          'description' in item && typeof item.description === 'string'
+            ? item.description.trim()
+            : '';
+
         await tx.insert(items).values({
           id: itemId,
           workspace_id: sourceRow.workspace_id,
@@ -359,7 +364,7 @@ export async function jalankanEkstraksiSumber(
           display_number: displayNumber,
           kind: item.kind,
           title: item.title,
-          description: '',
+          description: deskripsiItem,
           assignee_person_id: assigneePersonId,
           assignee_reason: item.assignee?.reason ?? null,
           candidate_assignee_name: candidateName,
