@@ -1,7 +1,7 @@
 import type { ItemKind } from '@notula/shared';
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import { classify } from '../klasifier/inferensi.js';
-import type { HasilUraiSumber } from '../pengurai/tipe-pengurai.js';
+import type { HasilUraiSumber, SegmenTerurai } from '../pengurai/tipe-pengurai.js';
 import { buildTitle } from './judul.js';
 import { normalize, type HasilNormalisasi } from './normalisasi.js';
 import { ekstrakDaftarPembicaraPercakapan, resolveAssignee } from './penanggung-jawab.js';
@@ -50,6 +50,172 @@ function potongKutipanAman(teks: string): string {
   return rapi.length <= 200 ? rapi : `${rapi.slice(0, 197).trim()}...`;
 }
 
+const RE_SALAM_PENUTUP_GABUNG =
+  /\b(?:selamat\s+(?:pagi|siang|sore|malam)|terima\s+kasih|makasih|sama-?sama|sampai\s+jumpa|dadah|bye)\b/i;
+
+const RE_ARTEFAK_WA_GABUNG =
+  /(?:<media\s+tidak\s+disertakan>|media\s+omitted|pesan\s+ini\s+telah\s+dihapus|this\s+message\s+was\s+deleted)/i;
+
+const RE_PEMBUKA_LANJUTAN =
+  /^(?:jangan\s+lupa|oh\s+iya|btw|lanjut|terus|sekalian|besok|lusa|nanti|malam\s+ini|siang\s+ini|sore\s+ini)\b/i;
+
+interface GrupSegmenGabung {
+  segmenUtama: SegmenTerurai;
+  indeksUtama: number;
+  teksGabung: string;
+  daftarSegmen: Array<{ seg: SegmenTerurai; start: number; end: number }>;
+}
+
+function selisihWaktuMs(a: SegmenTerurai, b: SegmenTerurai): number | null {
+  if (!a.ts || !b.ts) return null;
+  const ta = Date.parse(a.ts);
+  const tb = Date.parse(b.ts);
+  if (Number.isNaN(ta) || Number.isNaN(tb)) return null;
+  return Math.abs(tb - ta);
+}
+
+function bisaGabungBubble(sebelum: SegmenTerurai, sesudah: SegmenTerurai): boolean {
+  if (!sebelum.speaker_label || !sesudah.speaker_label) return false;
+  if (sebelum.speaker_label.trim().toLowerCase() !== sesudah.speaker_label.trim().toLowerCase()) {
+    return false;
+  }
+  const dt = selisihWaktuMs(sebelum, sesudah);
+  if (dt === null || dt > 120_000) return false;
+
+  const tA = sebelum.text.trim();
+  const tB = sesudah.text.trim();
+  if (!tA || !tB) return false;
+  if (RE_ARTEFAK_WA_GABUNG.test(tA) || RE_ARTEFAK_WA_GABUNG.test(tB)) return false;
+  if (RE_SALAM_PENUTUP_GABUNG.test(tA) || RE_SALAM_PENUTUP_GABUNG.test(tB)) return false;
+  if (tB.includes('?')) return false;
+  if (/^(?:catatan|info|nb|fyi|penting)\s*:/i.test(tB)) return false;
+
+  const sudahTutupTandaBaca = /[.!?]$/.test(tA);
+  if (sudahTutupTandaBaca) return false;
+
+  const jumlahKataA = tA.split(/\s+/).length;
+  return jumlahKataA <= 10 || RE_PEMBUKA_LANJUTAN.test(tA);
+}
+
+function bangunGrupBubble(parsed: HasilUraiSumber): GrupSegmenGabung[] {
+  const hasil: GrupSegmenGabung[] = [];
+  let i = 0;
+  while (i < parsed.segments.length) {
+    const awal = parsed.segments[i]!;
+    const grup: GrupSegmenGabung = {
+      segmenUtama: awal,
+      indeksUtama: i,
+      teksGabung: awal.text,
+      daftarSegmen: [{ seg: awal, start: 0, end: awal.text.length }],
+    };
+
+    let j = i;
+    while (j + 1 < parsed.segments.length && j - i < 2) {
+      const prev = parsed.segments[j]!;
+      const next = parsed.segments[j + 1]!;
+      if (!parsed.has_speakers || !bisaGabungBubble(prev, next)) break;
+      const offsetBaru = grup.teksGabung.length + 1;
+      grup.teksGabung = `${grup.teksGabung} ${next.text}`;
+      grup.daftarSegmen.push({
+        seg: next,
+        start: offsetBaru,
+        end: offsetBaru + next.text.length,
+      });
+      j += 1;
+    }
+
+    hasil.push(grup);
+    i = j + 1;
+  }
+  return hasil;
+}
+
+const RE_CANDAAN_HIPOTETIS =
+  /\b(?:giveaway|ngimpi|mimpi\s+dulu)\b|\bkalau\b[^.!?]{0,50}\b(?:menang|dapat|traktir)\b/i;
+
+const RE_SAPAAN_PEMBUKA_RAPAT =
+  /^(?:(?:halo|hai|pagi|siang|sore|malam)\s+(?:guys|ges|semua|semuanya|teman-teman|temen-temen|tim)[,.!\s]*)+(?:sudah|udah|dah)\s+pada\s+(?:kumpul|hadir|online|masuk)\b/i;
+
+const RE_SAPAAN_WAKTU_MURNI =
+  /^(?:selamat\s+(?:pagi|siang|sore|malam)|(?:pagi|siang|sore|malam)\s+(?:guys|ges|semua|semuanya|teman-teman|temen-temen|tim))\b/i;
+
+const RE_LARANGAN_IMBAUAN_UMUM =
+  /\b(?:jangan\s+pernah|selalu\s+(?:simpan|backup|cadangkan|pastikan)|ingat\s+ya\s*,?\s*(?:apapun|jangan|selalu|semua))\b/i;
+
+const RE_ALASAN_BERHALANGAN_PRIBADI =
+  /\b(?:sorry|maaf)\b[^.!?]{0,30}\b(?:aku|saya|gw|gue)\s+(?:ga\s*bisa|gak\s*bisa|tidak\s+bisa|berhalangan)\b/i;
+
+function apakahHanyaObjekKontak(teksKalimat: string): boolean {
+  return (
+    /\b(?:ini\s+)?kontak\s+(?:mitra|vendor|admin|dosen|pembimbing|lapangan|pic)\b/i.test(
+      teksKalimat,
+    ) && !/\b(?:tolong|minta|mohon|kirim|buat|cek|hubungi\s+untuk\s+konfirmasi)\b/i.test(teksKalimat)
+  );
+}
+
+function buatDaftarBuktiGrup(
+  grup: GrupSegmenGabung,
+  startKalimat: number,
+  endKalimat: number,
+  teksKalimat: string,
+): BuktiEkstraksi[] {
+  if (grup.daftarSegmen.length === 1) {
+    return [
+      buatBukti(
+        grup.segmenUtama.idx,
+        grup.segmenUtama.offset_start,
+        startKalimat,
+        endKalimat,
+        teksKalimat,
+      ),
+    ];
+  }
+  const hasil: BuktiEkstraksi[] = [];
+  for (const bagian of grup.daftarSegmen) {
+    if (bagian.end <= startKalimat || bagian.start >= endKalimat) continue;
+    const lokalStart = Math.max(0, startKalimat - bagian.start);
+    const lokalEnd = Math.min(bagian.seg.text.length, endKalimat - bagian.start);
+    hasil.push(
+      buatBukti(
+        bagian.seg.idx,
+        bagian.seg.offset_start,
+        lokalStart,
+        lokalEnd,
+        bagian.seg.text.slice(lokalStart, lokalEnd),
+      ),
+    );
+  }
+  return hasil.length > 0
+    ? hasil
+    : [
+        buatBukti(
+          grup.segmenUtama.idx,
+          grup.segmenUtama.offset_start,
+          0,
+          grup.segmenUtama.text.length,
+          teksKalimat,
+        ),
+      ];
+}
+
+function bangunDeskripsiOtomatis(params: {
+  teksKalimat: string;
+  judul: string;
+  teksGrup: string;
+  jumlahSegmenGabung: number;
+}): string | undefined {
+  const sumber = (
+    params.jumlahSegmenGabung > 1 ? params.teksGrup : params.teksKalimat
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+  const judulNorm = params.judul.toLowerCase().replace(/[.!?]+$/g, '').trim();
+  const sumberNorm = sumber.toLowerCase().replace(/[.!?]+$/g, '').trim();
+  if (!sumber || sumberNorm === judulNorm) return undefined;
+  if (sumber.length <= params.judul.length + 12) return undefined;
+  return sumber.length <= 240 ? sumber : `${sumber.slice(0, 237).trim()}...`;
+}
+
 function buatBukti(
   segmentIdx: number,
   offsetSegmen: number,
@@ -90,6 +256,12 @@ function deteksiJenisDanPenanda(
   const catatanCocok = cariPenandaCocok(teksNorm, kataSet, aturan.penanda.catatan_eksplisit);
   if (catatanCocok.length > 0) {
     triggers.push(...catatanCocok.map((t) => `catatan:${t}`));
+    return { kind: 'note', statusProposal: null, triggers, skorDasar: 0.84, isCandaanKondisional };
+  }
+
+  // Guard V3a: larangan atau imbauan umum kolektif diklasifikasikan sebagai note (tanpa PJ pribadi)
+  if (RE_LARANGAN_IMBAUAN_UMUM.test(teksNorm)) {
+    triggers.push('catatan:imbauan_umum');
     return { kind: 'note', statusProposal: null, triggers, skorDasar: 0.84, isCandaanKondisional };
   }
 
@@ -205,44 +377,6 @@ function deteksiJenisDanPenanda(
   return { kind: null, statusProposal, triggers, skorDasar: 0, isCandaanKondisional };
 }
 
-function gabungGelembungBeruntun(parsed: HasilUraiSumber): HasilUraiSumber['segments'] {
-  const hasil: HasilUraiSumber['segments'] = [];
-  for (const seg of parsed.segments) {
-    const prev = hasil[hasil.length - 1];
-    if (
-      prev &&
-      prev.speaker_label &&
-      seg.speaker_label &&
-      !prev.is_phone_label &&
-      !seg.is_phone_label &&
-      prev.speaker_label.trim().toLowerCase() === seg.speaker_label.trim().toLowerCase()
-    ) {
-      const tsPrev = prev.ts ? new Date(prev.ts).getTime() : NaN;
-      const tsCurr = seg.ts ? new Date(seg.ts).getTime() : NaN;
-      const dalam2Menit =
-        Number.isNaN(tsPrev) || Number.isNaN(tsCurr)
-          ? true
-          : tsCurr >= tsPrev && tsCurr - tsPrev <= 120_000;
-      const teksTrim = seg.text.trim();
-      const awalLanjutan = /^(?:bagian|sama|dan|terus|tp|tapi|plus|juga)\b/i.test(teksTrim);
-      const pendekTanpaTutup =
-        teksTrim.split(/\s+/).length <= 4 &&
-        !/[?!.]$/.test(prev.text.trim()) &&
-        !/^(?:tolong|mohon|fix|deal|sepakat|catatan:|info:|fyi)/i.test(teksTrim);
-
-      if (dalam2Menit && (awalLanjutan || pendekTanpaTutup)) {
-        hasil[hasil.length - 1] = {
-          ...prev,
-          text: `${prev.text.trim()} ${teksTrim}`,
-        };
-        continue;
-      }
-    }
-    hasil.push(seg);
-  }
-  return hasil;
-}
-
 /**
  * Mesin ekstraksi Lapis 0 (aturan deterministik Bahasa Indonesia) atas hasil `parseSource()`.
  * Tidak pernah membaca jam sistem secara langsung maupun mengakses jaringan/basis data.
@@ -262,25 +396,42 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   const mode = konteks.mode ?? (konteks.model ? 'hybrid' : 'rules_only');
   const modelAktif = mode === 'hybrid' ? (konteks.model ?? null) : null;
 
-  const segmenGabung = gabungGelembungBeruntun(parsed);
-  for (let i = 0; i < segmenGabung.length; i += 1) {
-    const seg = segmenGabung[i]!;
+  const daftarGrup = bangunGrupBubble(parsed);
+  for (const grup of daftarGrup) {
+    const seg = grup.segmenUtama;
+    const i = grup.indeksUtama;
     const anchorSegmen = seg.ts ?? anchorDefault;
-    const daftarKalimat = segmentasiKalimat(seg.text, aturan);
+    const daftarKalimat = segmentasiKalimat(grup.teksGabung, aturan);
 
     for (const kal of daftarKalimat) {
       totalKandidat += 1;
       const hasilNorm = normalize(kal.text, aturan);
-      const deteksi = deteksiJenisDanPenanda(kal.text, hasilNorm, aturan);
-      const bukti = buatBukti(seg.idx, seg.offset_start, kal.start, kal.end, kal.text);
 
-      const hasilTanggal = resolveDates(kal.text, {
-        anchorIso: anchorSegmen,
-        tz,
-        projectStartDate: konteks.projectContext?.startDate ?? null,
-        projectEndDate: konteks.projectContext?.endDate ?? null,
-        aturan,
-      });
+      // Guard V3a: saring sapaan pembuka rapat, gurauan hipotetis, dan alasan berhalangan pribadi
+      if (
+        RE_SAPAAN_PEMBUKA_RAPAT.test(kal.text.trim()) ||
+        RE_CANDAAN_HIPOTETIS.test(hasilNorm.ternormalisasi) ||
+        RE_ALASAN_BERHALANGAN_PRIBADI.test(hasilNorm.ternormalisasi) ||
+        apakahHanyaObjekKontak(hasilNorm.ternormalisasi)
+      ) {
+        continue;
+      }
+
+      const deteksi = deteksiJenisDanPenanda(kal.text, hasilNorm, aturan);
+      const buktiList = buatDaftarBuktiGrup(grup, kal.start, kal.end, kal.text);
+      const bukti = buktiList[0]!;
+
+      // Guard V3a: jangan parsing kata waktu dari sapaan murni ("Malam guys", "Selamat pagi")
+      const adalahSapaanWaktu = RE_SAPAAN_WAKTU_MURNI.test(kal.text.trim());
+      const hasilTanggal = adalahSapaanWaktu
+        ? null
+        : resolveDates(kal.text, {
+            anchorIso: anchorSegmen,
+            tz,
+            projectStartDate: konteks.projectContext?.startDate ?? null,
+            projectEndDate: konteks.projectContext?.endDate ?? null,
+            aturan,
+          });
 
       if (deteksi.statusProposal) {
         statusProposals.push({
@@ -294,7 +445,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
           ...(deteksi.statusProposal === 'postpone' && hasilTanggal?.iso
             ? { newDue: hasilTanggal.iso }
             : {}),
-          evidence: [bukti],
+          evidence: buktiList,
         });
       }
 
@@ -439,9 +590,17 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         keyakinanFinal < ambangYakin ||
         (!parsed.has_speakers && jenisTerpilih === 'task' && !pj.assignee);
 
+      const deskripsiOtomatis = bangunDeskripsiOtomatis({
+        teksKalimat: kal.text,
+        judul,
+        teksGrup: grup.teksGabung,
+        jumlahSegmenGabung: grup.daftarSegmen.length,
+      });
+
       items.push({
         kind: jenisTerpilih,
         title: judul,
+        ...(deskripsiOtomatis ? { description: deskripsiOtomatis } : {}),
         ...(pj.assignee ? { assignee: pj.assignee } : {}),
         ...(pj.reasonNote ? { assigneeNote: pj.reasonNote } : {}),
         ...(hasilTanggal
@@ -458,7 +617,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         needsCheck,
         ...(possiblyAnswered !== undefined ? { possiblyAnswered } : {}),
         tier: tierItem,
-        evidence: [bukti],
+        evidence: buktiList,
         triggers: Array.from(new Set(triggersFinal)),
       });
     }

@@ -139,8 +139,17 @@ function apakahHanyaObjekPreposisi(teksNorm: string, frasaNama: string): boolean
   for (const m of teksNorm.matchAll(reNama)) {
     adaCocok = true;
     const idx = m.index ?? 0;
-    const sebelum = teksNorm.slice(Math.max(0, idx - 24), idx);
-    if (!/\b(?:ke|sama|untuk|buat|dengan|dari|kepada)\s+(?:(?:pak|bu|ibu|bapak|mas|mba|mbak|kak|bang)\s+)?$/i.test(sebelum)) {
+    const sebelum = teksNorm.slice(Math.max(0, idx - 28), idx);
+    const sesudah = teksNorm.slice(idx + frasaNama.length, idx + frasaNama.length + 28);
+    const dariPreposisi =
+      /\b(?:ke|sama|untuk|buat|dengan|dari|kepada|hubungi|kontak|cc|email|wa|chat)\s+(?:(?:pak|bu|ibu|bapak|mas|mba|mbak|kak|bang)\s+)?$/i.test(
+        sebelum,
+      );
+    const nempelKontak =
+      /^\s*(?:di|via|ke)?\s*(?:\+?\d[\d\s-]{6,}|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/i.test(
+        sesudah,
+      );
+    if (!dariPreposisi && !nempelKontak) {
       return false;
     }
   }

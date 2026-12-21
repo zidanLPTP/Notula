@@ -40,12 +40,16 @@ export function buildTitle(params: {
   const { kalimatAsli, kind, dueRaw, aturan = ATURAN_ID } = params;
   let judul = kalimatAsli.replace(/\s+/g, ' ').trim();
 
-  // 1. Buang @mention pembuka atau sapaan/filler pembuka ("btw,", "nih,", "juga buat", "lanjut 2 hal sekalian:")
+  // 1. Buang @mention pembuka atau sapaan/filler pembuka ("btw,", "nih,", "juga buat", "lanjut 2 hal sekalian:", "aman <nama>", "tenang <nama>")
   judul = judul
     .replace(/^@[a-z0-9._-]+\s*,?\s*/i, '')
     .replace(/^(?:mantap|alhamdulillah|oke\s+siap)[^,.!?]{0,24}[,.]\s*(?:eh\s+tapi|tapi|nah|terus)?\s*/i, '')
+    .replace(/^(?:aman|tenang)\s+[a-z]{2,15}(?:\s+(?:tidak|ga|gk|gak)\s+apa-?apa)?\s*[,.:!]\s*/i, '')
+    .replace(/^(?:eh\s+)?(?:sorry|maaf)(?:\s+banget)?(?:\s+(?:guys|ges|ya|semua))?\s*[,.:!]\s*/i, '')
+    .replace(/^(?:ya|lagi|juga|satu\s+catatan(?:\s+[a-z]+)?\s+juga|mau\s+nanya(?:\s+(?:sebentar|dikit))?)\s*[,.:]\s*/i, '')
     .replace(/^(?:nih|juga\s+buat|btw|oh\s+iya(?:\s+(?:guys|ges|temen-temen))?|ada\s+nih|terakhir\s+nih|eh\s+tapi|nah|jadi|terus)\s*[,.:]?\s*/i, '')
-    .replace(/^(?:lanjut\s+\d+\s+hal(?:\s+sekalian)?|\d+\s+hal(?:\s+sekalian)?)\s*[,.:]?\s*/i, '');
+    .replace(/^(?:(?:lanjut|sekalian)\s+\d+\s+hal(?:\s+sekalian)?|\d+\s+hal(?:\s+sekalian)?)\s*[,.:]?\s*/i, '')
+    .replace(/^@[a-z0-9._-]+\s+(?:tolong|mohon|minta)\s+/i, '');
 
   // 2. Buang penanda sopan santun / catatan eksplisit di awal kalimat (berulang hingga bersih)
   const awalanUrut = [...aturan.penanda.awalan_sopan_santun].sort((a, b) => b.length - a.length);

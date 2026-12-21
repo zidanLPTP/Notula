@@ -53,6 +53,7 @@ export interface BuktiEkstraksi {
 export interface ItemEkstraksi {
   kind: ItemKind;
   title: string;
+  description?: string;
   assignee?: PenanggungJawabHasil;
   assigneeNote?: string;
   due?: {

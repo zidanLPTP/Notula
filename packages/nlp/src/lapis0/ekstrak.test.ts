@@ -293,4 +293,79 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
     expect(tugasAndi).toBeDefined();
     expect(tugasAndi?.assignee?.name).toBe('Andi');
   });
+
+  it('menggabungkan bubble pendek sejenis tanpa melewati penutup, beda pengirim, jeda lama, atau artefak WA', () => {
+    const teks = [
+      '20/12/26 19.00 - Dimas: Besok aku siapkan',
+      '20/12/26 19.00 - Dimas: draf modul pengujian skenario 1-4',
+      '20/12/26 19.01 - Dimas: terus kirim ke koordinator jam 16.00 WIB.',
+      '20/12/26 19.02 - Sari: Pesan ini telah dihapus.',
+      '20/12/26 19.02 - Sari: Pastikan urutan nama anggota di sampul konsisten.',
+      '20/12/26 19.03 - Sari: Selamat malam semuanya!',
+      '20/12/26 19.10 - Dimas: Besok aku cek lagi lampiran akhir.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const tugasGabung = hasil.items.find((it) => it.title.toLowerCase().includes('modul pengujian'));
+    expect(tugasGabung).toBeDefined();
+    expect(tugasGabung?.evidence.length).toBeGreaterThanOrEqual(2);
+    expect(tugasGabung?.description).toBeDefined();
+
+    // Pesan dengan salam penutup tidak boleh ikut menempel ke item sebelumnya
+    const itemSampul = hasil.items.find((it) => it.title.toLowerCase().includes('sampul'));
+    if (itemSampul) {
+      expect(itemSampul.title.toLowerCase()).not.toContain('selamat malam');
+      expect(itemSampul.evidence.every((e) => e.segmentIdx !== 6)).toBe(true);
+    }
+  });
+
+  it('menyaring sapaan rapat, candaan hipotetis, imbauan umum tanpa PJ, dan membersihkan judul serta deskripsi', () => {
+    const teks = [
+      '20/12/26 19.00 - Ardi: Malam guys, sudah pada kumpul semua?',
+      '20/12/26 19.01 - Bela: Kalau besok aku menang giveaway laptop aku traktir semua wkwk.',
+      '20/12/26 19.02 - Ardi: Jangan pernah bagikan kata sandi di grup ini.',
+      '20/12/26 19.03 - Bela: Ini kontak vendor cetak: Pak Doni di +62 812-3333-4444 atau vendor@contoh.id.',
+      '20/12/26 19.04 - Ardi: Aman Bela tidak apa-apa, biar aku yang kirim laporan besok jam setengah 2 siang.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    // Sapaan rapat & candaan hipotetis & kontak pasif tidak boleh lolos
+    expect(hasil.items.some((it) => it.title.toLowerCase().includes('kumpul'))).toBe(false);
+    expect(hasil.items.some((it) => it.title.toLowerCase().includes('giveaway'))).toBe(false);
+    expect(hasil.items.some((it) => (it.assignee?.name ?? '').toLowerCase().includes('doni'))).toBe(
+      false,
+    );
+
+    // Imbauan umum menjadi note tanpa PJ
+    const catatanSandi = hasil.items.find((it) => it.title.toLowerCase().includes('kata sandi'));
+    expect(catatanSandi).toBeDefined();
+    expect(catatanSandi?.kind).toBe('note');
+    expect(catatanSandi?.assignee).toBeUndefined();
+
+    // Judul dibersihkan dari prefiks basa-basi & setengah 2 siang = 13:30 WIB (06:30 UTC)
+    const tugasLaporan = hasil.items.find((it) => it.title.toLowerCase().includes('kirim laporan'));
+    expect(tugasLaporan).toBeDefined();
+    expect(tugasLaporan?.title.toLowerCase()).not.toMatch(/^aman\s+bela/);
+    expect(tugasLaporan?.due?.iso).toBe('2026-12-21T06:30:00.000Z');
+  });
 });
