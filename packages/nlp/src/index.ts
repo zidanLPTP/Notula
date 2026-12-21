@@ -24,6 +24,7 @@ export * from './aturan/muat-aturan.js';
 export * from './pengurai/tipe-pengurai.js';
 export * from './pengurai/deteksi-nomor.js';
 export * from './pengurai/urai-sumber.js';
+export * from './lapis0/adapter-sumber.js';
 export * from './lapis0/mode-dokumen.js';
 export * from './lapis0/deduplikasi.js';
 export * from './lapis0/normalisasi.js';

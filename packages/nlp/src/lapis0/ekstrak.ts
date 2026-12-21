@@ -2,6 +2,7 @@ import type { ItemKind } from '@notula/shared';
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import { classify } from '../klasifier/inferensi.js';
 import type { HasilUraiSumber, SegmenTerurai } from '../pengurai/tipe-pengurai.js';
+import { adaptasiSumberMultiFormat } from './adapter-sumber.js';
 import { deduplikasiItemLintasSegmen } from './deduplikasi.js';
 import { buildTitle, ekstrakKlausaFokus } from './judul.js';
 import { deteksiModeDokumen, type ModeDokumen } from './mode-dokumen.js';
@@ -149,6 +150,23 @@ const RE_LARANGAN_IMBAUAN_UMUM =
 
 const RE_ALASAN_BERHALANGAN_PRIBADI =
   /\b(?:sorry|maaf)\b[^.!?]{0,30}\b(?:aku|saya|gw|gue)\s+(?:ga\s*bisa|gak\s*bisa|tidak\s+bisa|berhalangan)\b/i;
+
+const RE_UCAPAN_SELAMAT_DOA =
+  /\b(?:barakallah|selamat\s+ulang\s+tahun|panjang\s+umur|semoga\s+sehat|sehat\s+selalu|pokoknya\s+yang\s+penting\s+kita\s+semua\s+sehat)\b/i;
+
+const RE_CERITA_MASA_LALU =
+  /\b(?:waktu\s+kecil|dulu\s+aku|dulu\s+rasanya|selalu\s+disuruh|pernah\s+bilang)\b/i;
+
+const RE_KONFLIK_JADWAL_PRIBADI =
+  /\b(?:ada\s+dokter|besok\s+aku\s+off|aku\s+off\s+besok)\b/i;
+
+const RE_AKSI_CODE_SWITCH =
+  /\b(?:di-?review|review\s+pr|push\s+figma|follow\s+up|ping\s+mereka|deploy|merge\s+pr|booking\s+lapangan|forward\s+notulen)\b|\b(?:asap|eod)\b/i;
+
+const RE_KEPUTUSAN_RAPAT_AWAL = /^keputusan(?:\s+rapat)?\s*[,:]/i;
+
+const RE_BARENG_REKAN =
+  /\b(?:aku|saya|gue|gw)\s+[a-z\s]{2,28}\s+bareng\s+([a-z]{2,18})\b/i;
 
 const RE_NARASI_MC_MONOLOG =
   /\b(?:aku\s+izin|aku\s+coba\s+share|aku\s+harap|kita\s+lanjut|boleh\s+di\s*next|next\s+slide|next\s+ya|nama\s+aku|nama\s+saya|selamat\s+datang|terima\s+kasih\s+banyak|kasih\s+emoji|tepuk\s+tangan|tumpuk\s+tangan|flexing|nggak\s+nyangka|gak\s+nyangka|coba\s+komen|ramaikan\s+di\s+kolom\s+chat|kopi\s+dulu|selamat\s+kepada|suara\s+(?:aku|saya)\s+(?:masuk|terdengar|tebengar)|di\s+sini\s+(?:lagi\s+)?(?:hujan|ujan|panas|mendung)|izin\s+turun\s+dulu|izin\s+update|sampai\s+jumpa|bisa\s+jadi\s+temen|bisa\s+jadi\s+teman)\b/i;
@@ -579,13 +597,23 @@ function deteksiJenisDanPenanda(
   }
 
   // Keputusan ("disepakati", "kita pakai", "fix", "deal", "sepakat", "ralat", "diundur jadi")
-  if (keputusanCocok.length > 0 || RE_PENANDA_RALAT_KEPUTUSAN.test(teksNorm)) {
+  if (
+    keputusanCocok.length > 0 ||
+    RE_PENANDA_RALAT_KEPUTUSAN.test(teksNorm) ||
+    RE_KEPUTUSAN_RAPAT_AWAL.test(teksNorm)
+  ) {
     triggers.push(...keputusanCocok.map((t) => `keputusan:${t}`));
     if (keputusanCocok.length === 0) {
       triggers.push('keputusan:ralat_eksplisit');
     }
     if (domainCocok.length > 0) triggers.push(...domainCocok.map((d) => `domain:${d}`));
     return { kind: 'decision', statusProposal, triggers, skorDasar: 0.84, isCandaanKondisional };
+  }
+
+  // Code-switching aksi kerja ID-EN (mis. "review PR ASAP", "follow up QA", "push Figma")
+  if (!isMonolog && RE_AKSI_CODE_SWITCH.test(teksNorm)) {
+    triggers.push('aksi:code_switch_en');
+    return { kind: 'task', statusProposal, triggers, skorDasar: 0.82, isCandaanKondisional };
   }
 
   // Pertanyaan eksplisit ('?' atau kata tanya tanpa perintah direktif kuat)
@@ -668,22 +696,28 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   const anchorDefault =
     konteks.occurredAt ?? konteks.anchorFallbackIso ?? '2026-12-14T09:00:00+07:00';
 
+  const adaptasi = adaptasiSumberMultiFormat(parsed);
+  const parsedAktif = adaptasi.parsed;
   const items: ItemEkstraksi[] = [];
   const statusProposals: UsulanStatusEkstraksi[] = [];
-  const pembicaraPercakapan = ekstrakDaftarPembicaraPercakapan(parsed);
+  const pembicaraPercakapan = ekstrakDaftarPembicaraPercakapan(parsedAktif);
   let totalKandidat = 0;
 
   const mode = konteks.mode ?? (konteks.model ? 'hybrid' : 'rules_only');
   const modelAktif = mode === 'hybrid' ? (konteks.model ?? null) : null;
-  const modeDokumen = deteksiModeDokumen(parsed);
+  const modeDokumen = deteksiModeDokumen(parsedAktif);
   const isMonolog = modeDokumen === 'monolog_webinar';
 
-  const daftarGrup = bangunGrupBubble(parsed);
+  const daftarGrup = bangunGrupBubble(parsedAktif);
   for (const grup of daftarGrup) {
     const seg = grup.segmenUtama;
+    if (adaptasi.diabaikan.has(seg.idx)) continue;
+    const metaBaris = adaptasi.metadataBaris.get(seg.idx);
     const i = grup.indeksUtama;
     const anchorSegmen = seg.ts ?? anchorDefault;
-    const daftarKalimat = segmentasiKalimat(grup.teksGabung, aturan);
+    const daftarKalimat = metaBaris?.judulBersih
+      ? [{ text: seg.text, start: 0, end: seg.text.length }]
+      : segmentasiKalimat(grup.teksGabung, aturan);
 
     for (let kIdx = 0; kIdx < daftarKalimat.length; kIdx += 1) {
       const kal = daftarKalimat[kIdx]!;
@@ -691,11 +725,14 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
       totalKandidat += 1;
       const hasilNorm = normalize(kal.text, aturan);
 
-      // Guard V3a: saring sapaan pembuka rapat, gurauan hipotetis, dan alasan berhalangan pribadi
+      // Guard V3a + V4b: saring sapaan pembuka rapat, gurauan hipotetis, alasan berhalangan, ucapan selamat/doa, cerita lampau, dan konflik jadwal pribadi
       if (
         RE_SAPAAN_PEMBUKA_RAPAT.test(kal.text.trim()) ||
         RE_CANDAAN_HIPOTETIS.test(hasilNorm.ternormalisasi) ||
         RE_ALASAN_BERHALANGAN_PRIBADI.test(hasilNorm.ternormalisasi) ||
+        RE_UCAPAN_SELAMAT_DOA.test(hasilNorm.ternormalisasi) ||
+        RE_CERITA_MASA_LALU.test(hasilNorm.ternormalisasi) ||
+        RE_KONFLIK_JADWAL_PRIBADI.test(hasilNorm.ternormalisasi) ||
         apakahHanyaObjekKontak(hasilNorm.ternormalisasi) ||
         (isMonolog &&
           RE_NARASI_MC_MONOLOG.test(hasilNorm.ternormalisasi) &&
@@ -742,13 +779,23 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
       const adalahSapaanWaktu = RE_SAPAAN_WAKTU_MURNI.test(kal.text.trim());
       let hasilTanggal = adalahSapaanWaktu
         ? null
-        : resolveTanggalDenganPrioritasRalat(kal.text, {
+        : resolveTanggalDenganPrioritasRalat(metaBaris?.dueRaw ?? kal.text, {
             anchorIso: anchorSegmen,
             tz,
             projectStartDate: konteks.projectContext?.startDate ?? null,
             projectEndDate: konteks.projectContext?.endDate ?? null,
             aturan,
           });
+
+      // Jangan tebak tanggal dari kata bagian hari berdiri sendiri ("pagi"/"siang"/"sore") tanpa "hari ini"/"besok"/"nanti"
+      if (
+        hasilTanggal &&
+        hasilTanggal.approx &&
+        /^(?:pagi|siang|sore|malam|malem)$/i.test(hasilTanggal.raw.trim()) &&
+        !/\b(?:pagi|siang|sore|malam|malem)\s+nanti\b/i.test(hasilNorm.ternormalisasi)
+      ) {
+        hasilTanggal = null;
+      }
 
       // Guard V4 (monolog_webinar): abaikan "hari ini" jika bukan konteks tenggat tegas
       if (
@@ -776,10 +823,12 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         });
       }
 
-      let jenisTerpilih: ItemKind | null = deteksi.kind;
-      let skorPenanda = deteksi.skorDasar;
+      let jenisTerpilih: ItemKind | null = metaBaris?.statusKind ?? deteksi.kind;
+      let skorPenanda = metaBaris?.statusKind ? 0.86 : deteksi.skorDasar;
       let tierItem: ItemEkstraksi['tier'] = 'rules';
-      const triggersFinal = [...deteksi.triggers];
+      const triggersFinal = metaBaris?.statusKind
+        ? ['adapter:terstruktur', ...deteksi.triggers]
+        : [...deteksi.triggers];
 
       const hasilKlas =
         modelAktif && deteksi.kind !== 'note' ? classify(modelAktif, kal.text, aturan) : null;
@@ -830,6 +879,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
           hasilTanggal &&
           itemSebelumnya &&
           itemSebelumnya.kind === 'task' &&
+          jenisTerpilih !== 'decision' &&
           !itemSebelumnya.due &&
           samaPengirim &&
           bukanPenutup &&
@@ -847,7 +897,11 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         continue;
       }
 
-      const teksUntukJudul = isMonolog ? ekstrakKlausaFokus(kal.text) : kal.text;
+      const teksUntukJudul = metaBaris?.judulBersih
+        ? metaBaris.judulBersih
+        : isMonolog
+          ? ekstrakKlausaFokus(kal.text)
+          : kal.text;
       const judul = buildTitle({
         kalimatAsli: teksUntukJudul,
         kind: jenisTerpilih,
@@ -866,18 +920,41 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         }
       }
 
+      const pjMeta =
+        jenisTerpilih === 'task' && metaBaris?.pj
+          ? {
+              assignee: { name: metaBaris.pj, reason: 'name' as const },
+              needsCheck: false,
+              reasonNote: undefined as string | undefined,
+            }
+          : null;
+      const pjBareng =
+        !pjMeta &&
+        jenisTerpilih === 'task' &&
+        parsedAktif.has_speakers &&
+        seg.speaker_label &&
+        !seg.is_phone_label &&
+        RE_BARENG_REKAN.test(hasilNorm.ternormalisasi)
+          ? {
+              assignee: { name: seg.speaker_label, reason: 'commit' as const },
+              needsCheck: false,
+              reasonNote: undefined as string | undefined,
+            }
+          : null;
       const pj =
-        jenisTerpilih === 'task'
+        pjMeta ??
+        pjBareng ??
+        (jenisTerpilih === 'task'
           ? resolveAssignee({
               hasilNorm,
               segmenSaatIni: seg,
               indeksSegmen: i,
-              parsed,
+              parsed: parsedAktif,
               konteks,
               pembicaraPercakapan,
               modeDokumen,
             })
-          : { needsCheck: false };
+          : { needsCheck: false });
 
       const possiblyAnswered =
         jenisTerpilih === 'question'

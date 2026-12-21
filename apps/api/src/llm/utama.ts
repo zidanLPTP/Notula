@@ -2,7 +2,9 @@ import crypto from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
 import {
   ATURAN_ID,
+  deduplikasiItemLintasSegmen,
   resolveDates,
+  validasiTanggalWajar,
   type ItemEkstraksi,
   type KonteksProyekNlp,
   type OrangKonteks,
@@ -166,6 +168,9 @@ async function panggilChunkLlmUtama(
     '3) Jika sebuah pertanyaan sudah terjawab atau diputuskan di dalam obrolan yang sama, JANGAN keluarkan lagi sebagai question.',
     '4) Gabungkan poin yang maknanya duplikat menjadi 1 item terkuat (jangan buat 2 item serupa).',
     '5) Klasifikasi tepat: task = aksi mendatang yang jelas; decision = kesepakatan final; question = pertanyaan yang benar-benar belum terjawab; note = aturan/batasan penting yang masih berlaku (bukan laporan progres lampau).',
+    '6) JANGAN membuat task dari artikel berita atau tindakan pihak ketiga (mis. pemerintah, dinas, instansi umum).',
+    '7) JANGAN jadikan penerima laporan ("kabari saya", "laporkan ke X"), pengirim email, atau alamat Cc sebagai assignee_name.',
+    '8) Perhatikan waktu sore/malam/EOD: "sore jam 4" = 16:00, "pukul 20.00" = 20:00, "EOD" = 17:00. Untuk rentang pendaftaran "A sampai B", catat tanggal tutup B. Jangan ubah "minggu kedua Januari" menjadi tanggal bulan sebelumnya.',
     'ATURAN KUALITAS JUDUL & DESKRIPSI:',
     '- title: ringkas, tegas, jelas (3-12 kata, <=80 karakter). Untuk task, awali kata kerja aksi (Kirim, Buat, Perbaiki, Urus, Cek, Rapikan, Siapkan). Jangan tulis ulang nama PJ di awal judul bila sudah diisi di assignee_name. Hindari kata ganti samar seperti "ini/itu/tadi".',
     '- description: maksimal 1-2 kalimat singkat (<=240 karakter) berisi detail, syarat, format, lokasi, atau konteks penting yang tidak muat di judul. Isi null bila judul sudah cukup jelas.',
@@ -608,6 +613,117 @@ function bangunItemsDariKeluaran(
   return hasil;
 }
 
+const RE_MINGGU_KE_BULAN_LLM =
+  /\b(?:minggu|pekan)\s+(?:ke-?[1-5]|pertama|kedua|ketiga|keempat)\s+(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|january|february|march|may|june|july|august|october|december)\b/i;
+
+const RE_WAKTU_SORE_MALAM_LLM =
+  /\b(?:(sore|malam|malem)\s+(?:jam|pukul)\s+(\d{1,2})(?:[.:](\d{2}))?|(?:jam|pukul)\s+(\d{1,2})(?:[.:](\d{2}))?\s*(sore|malam|malem))\b/i;
+
+const RE_RENTANG_A_SAMPAI_B_LLM =
+  /\b(\d{1,2})\s*(?:-|s\.?d\.?|sampai(?:\s+dengan)?|hingga)\s*(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des)/i;
+
+function offsetMenitZona(tz: string): number {
+  if (tz === 'Asia/Makassar' || tz === 'Asia/Ujung_Pandang') return 8 * 60;
+  if (tz === 'Asia/Jayapura') return 9 * 60;
+  if (tz === 'UTC' || tz === 'Etc/UTC') return 0;
+  return 7 * 60;
+}
+
+function setJamLokalPadaIso(isoUtc: string, jamLokal: number, menitLokal: number, tz: string): string {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return isoUtc;
+  const off = offsetMenitZona(tz);
+  const lokal = new Date(dt.getTime() + off * 60_000);
+  const utcBaru = Date.UTC(
+    lokal.getUTCFullYear(),
+    lokal.getUTCMonth(),
+    lokal.getUTCDate(),
+    jamLokal,
+    menitLokal,
+    0,
+  ) - off * 60_000;
+  return new Date(utcBaru).toISOString();
+}
+
+/**
+ * Pasca-proses deterministik pada keluaran LLM:
+ * - memvalidasi kewajaran tahun via `validasiTanggalWajar`,
+ * - memperbaiki jam sore/malam/EOD dan menjaga frasa "minggu kedua <bulan>",
+ * - menandai rentang tanggal "A sampai B" untuk dicek,
+ * - menggabungkan duplikat lintas chunk via `deduplikasiItemLintasSegmen`.
+ */
+export function rapikanPascaProsesLlm(
+  items: ItemEkstraksiDenganDeskripsi[],
+  anchorIso: string,
+  tz: string = 'Asia/Jakarta',
+): ItemEkstraksiDenganDeskripsi[] {
+  const dirapikan = items.map((item) => {
+    if (!item.due) return item;
+    const raw = item.due.raw ?? '';
+    let due = { ...item.due };
+    let needsCheck = item.needsCheck;
+    let description = item.description;
+
+    // 1. Guard "minggu kedua Januari" dsb. agar tidak jatuh ke bulan sebelumnya
+    if (RE_MINGGU_KE_BULAN_LLM.test(raw)) {
+      due = { ...due, iso: '', resolved: false, approx: true };
+      needsCheck = true;
+      return { ...item, due, needsCheck };
+    }
+
+    // 2. Pastikan waktu sore/malam/EOD tidak menjadi pagi/09:00
+    if (due.resolved && due.iso) {
+      const mWaktu = RE_WAKTU_SORE_MALAM_LLM.exec(raw);
+      if (mWaktu) {
+        const jamRaw = Number(mWaktu[2] ?? mWaktu[4]);
+        const menitRaw = Number(mWaktu[3] ?? mWaktu[5] ?? 0);
+        if (jamRaw >= 1 && jamRaw <= 11 && menitRaw >= 0 && menitRaw <= 59) {
+          due = { ...due, iso: setJamLokalPadaIso(due.iso, jamRaw + 12, menitRaw, tz) };
+        }
+      } else if (/\b(?:eod|end\s+of\s+day)\b/i.test(raw)) {
+        due = { ...due, iso: setJamLokalPadaIso(due.iso, 17, 0, tz), approx: true };
+      } else {
+        const mJam24 = /\b(?:pukul|jam)\s*(1[3-9]|2[0-3])[.:](\d{2})\b/i.exec(raw);
+        if (mJam24) {
+          due = {
+            ...due,
+            iso: setJamLokalPadaIso(due.iso, Number(mJam24[1]), Number(mJam24[2]), tz),
+          };
+        }
+      }
+
+      // 3. Validasi kewajaran tahun terhadap acuan
+      const cekWajar = validasiTanggalWajar(due.iso, anchorIso);
+      if (cekWajar.perluDicek) {
+        needsCheck = true;
+      }
+    }
+
+    // 4. Tandai rentang tanggal pendaftaran "A sampai B"
+    if (RE_RENTANG_A_SAMPAI_B_LLM.test(raw)) {
+      needsCheck = true;
+      const catatanRentang = `Rentang tanggal: ${raw} (periksa tanggal tutup).`;
+      if (!description) description = catatanRentang;
+      else if (!description.toLowerCase().includes('rentang tanggal')) {
+        description = `${description} ${catatanRentang}`.slice(0, 300);
+      }
+    }
+
+    return {
+      ...item,
+      due,
+      needsCheck,
+      ...(description ? { description } : {}),
+    };
+  });
+
+  return deduplikasiItemLintasSegmen(dirapikan, {
+    ambangJaccard: 0.58,
+    ambangCosine: 0.68,
+    aktifPaksa: dirapikan.length >= 2,
+  }) as ItemEkstraksiDenganDeskripsi[];
+}
+
 /**
  * Menjalankan ekstraksi penuh menggunakan daftar model penyedia (maks. 3 slot berurutan)
  * dengan circuit breaker otomatis dan verifikasi ketat anti-halusinasi.
@@ -715,7 +831,7 @@ export async function jalankanEkstraksiLlmUtama(params: {
       const kunciCache = buatKunciCacheLlm(
         `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}\n${teksChunk}`,
         kandidat.model,
-        'llm_first:v2.2',
+        'llm_first:v2.3',
       );
 
       let keluaran = await cacheRepo.ambilJson<KeluaranLlmUtama>(kunciCache);
@@ -777,7 +893,7 @@ export async function jalankanEkstraksiLlmUtama(params: {
       }
       return {
         berhasil: true,
-        items: deduplikasiOverlap(itemsKandidat),
+        items: rapikanPascaProsesLlm(deduplikasiOverlap(itemsKandidat), params.anchorIso, params.tz),
         llmCalls: totalLlmCalls,
         llmMs: Number((performance.now() - mulai).toFixed(2)),
       };
