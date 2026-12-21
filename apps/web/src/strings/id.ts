@@ -89,6 +89,30 @@ export const TEKS_UI = {
           'Pemrosesan bawaan berjalan lokal secara cepat tanpa biaya tambahan maupun kunci eksternal. Tersedia opsi Pemeriksaan lanjutan bila sesekali dibutuhkan, plus pilihan hapus naskah mentah otomatis.',
       },
     ],
+    faqJudul: 'Pertanyaan yang Sering Ditanyakan',
+    faqSubjudul: 'Jawaban singkat seputar cara kerja, format yang didukung, dan privasi di Notula.',
+    faqDaftar: [
+      {
+        tanya: 'Apa itu Notula dan cocok untuk siapa?',
+        jawab: 'Notula adalah ruang kerja komitmen berbasis proyek untuk mengubah obrolan rapat dan rekaman suara berbahasa Indonesia menjadi daftar tugas, keputusan, pertanyaan, dan catatan yang menaut ke bukti kutipannya. Cocok untuk mahasiswa, panitia acara, komunitas, maupun tim kerja kecil.',
+      },
+      {
+        tanya: 'Apakah Notula wajib memakai API berbayar?',
+        jawab: 'Tidak. Pemrosesan bawaan berjalan lokal di ruang kerjamu tanpa biaya tambahan dan tanpa memerlukan kunci layanan eksternal. Opsi Pemeriksaan lanjutan bersifat opsional bila kamu sesekali membutuhkannya pada kalimat yang sangat bebas.',
+      },
+      {
+        tanya: 'Format catatan atau percakapan apa saja yang bisa ditempel?',
+        jawab: 'Kamu dapat menempel ekspor chat WhatsApp, Discord multi-baris, Telegram, transkrip Zoom, subtitle .vtt dan .srt, notulen manual berheading, tabel Markdown, email formal maupun forward berantai, hingga transkrip monolog dan webinar panjang.',
+      },
+      {
+        tanya: 'Apa bedanya ekstraksi bawaan dan Pemeriksaan lanjutan?',
+        jawab: 'Ekstraksi bawaan memakai aturan bahasa Indonesia dan klasifikasi lokal sehingga cepat, stabil untuk tanggal relatif, dan bebas biaya. Pemeriksaan lanjutan dapat diaktifkan untuk merapikan atau meringkas kalimat yang sangat bebas atau transkrip lisan yang panjang dengan perlindungan penyamaran kontak.',
+      },
+      {
+        tanya: 'Bagaimana Notula menjaga privasi data dan tautan berbagi tamu?',
+        jawab: 'Naskah mentah dapat diatur terhapus otomatis setelah diproses atau dalam 7 sampai 30 hari, sementara daftar tugas dan kutipan singkat tetap terjaga. Saat tautan proyek dibagikan ke tamu, naskah obrolan mentah disembunyikan secara bawaan dan akses dapat dicabut kapan saja.',
+      },
+    ],
     footerPrivasi: 'Privasi',
     footerDocs: 'Dokumentasi Integrasi',
     footerHak: 'Notula · Ruang Kerja Proyek',
