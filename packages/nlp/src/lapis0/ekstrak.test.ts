@@ -368,4 +368,134 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
     expect(tugasLaporan?.title.toLowerCase()).not.toMatch(/^aman\s+bela/);
     expect(tugasLaporan?.due?.iso).toBe('2026-12-21T06:30:00.000Z');
   });
+
+  it('menyamarkan email sebagai PJ, memisahkan kontak pasif, membersihkan prefiks note, dan menolak tempelan salam penutup', () => {
+    const teks = [
+      '20/12/26 19.00 - Raka: Kirim berkas pendaftaran ke panitia.utama@contoh.ac.id serta cc bu.sari@contoh.id besok jam 10.',
+      '20/12/26 19.01 - Dewi: Ini kontak vendor cetak: Pak Hadi di +62 813-5555-6666 untuk kirim berkas.',
+      '20/12/26 19.02 - Raka: Catatan penting ya: selalu simpan cadangan berkas sebelum unggah.',
+      '20/12/26 19.03 - Dewi: Pastikan urutan nama panitia di sampul konsisten.',
+      '20/12/26 19.04 - Raka: Sama-sama, selamat malam semua!',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const tugasKirim = hasil.items.find((it) => it.title.toLowerCase().includes('berkas pendaftaran'));
+    expect(tugasKirim).toBeDefined();
+    expect((tugasKirim?.assignee?.name ?? '').toLowerCase()).not.toContain('sari');
+
+    const itemKontak = hasil.items.find((it) => it.title.toLowerCase().includes('vendor cetak'));
+    expect(itemKontak?.kind).toBe('note');
+    expect(itemKontak?.assignee).toBeUndefined();
+
+    const itemCatatan = hasil.items.find((it) => it.title.toLowerCase().includes('cadangan berkas'));
+    expect(itemCatatan?.kind).toBe('note');
+    expect(itemCatatan?.title.toLowerCase()).not.toMatch(/^(?:ya|lagi|juga)[:,\s]/);
+
+    const itemSampul = hasil.items.find((it) => it.title.toLowerCase().includes('sampul'));
+    expect(itemSampul?.due).toBeUndefined();
+    expect(itemSampul?.evidence.every((e) => e.segmentIdx !== 5)).toBe(true);
+  });
+
+  it('menandai possiblyAnswered pada pertanyaan terjawab dan membiarkan pertanyaan terbuka tanpa false positive', () => {
+    const teks = [
+      '20/12/26 19.00 - Nisa: Untuk halaman daftar nanti cukup 10 item atau 20 item per halaman?',
+      '20/12/26 19.01 - Bima: Kita kunci di 15 item per halaman saja supaya simetris.',
+      '20/12/26 19.02 - Nisa: Sesi tanya jawab seminar nanti digabung atau dipisah?',
+      '20/12/26 19.03 - Bima: Belum ada kepastian, tunggu info resmi dari panitia.',
+      '20/12/26 19.04 - Nisa: Siapa yang pegang formulir survei minggu ini?',
+      '20/12/26 19.05 - Bima: Oke nanti aku lihat dulu.',
+      '20/12/26 19.06 - Tari: Biar aku yang pegang formulir survei sampai Jumat.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const qDaftar = hasil.items.find((it) => it.kind === 'question' && it.title.toLowerCase().includes('halaman daftar'));
+    expect(qDaftar?.possiblyAnswered).toBe(true);
+
+    const qSeminar = hasil.items.find((it) => it.kind === 'question' && it.title.toLowerCase().includes('tanya jawab'));
+    expect(qSeminar?.possiblyAnswered).toBe(false);
+
+    const qSurvei = hasil.items.find((it) => it.kind === 'question' && it.title.toLowerCase().includes('formulir survei'));
+    expect(qSurvei?.possiblyAnswered).toBe(true);
+  });
+
+  it('menandai ralat lintas pesan secara non-destructive tanpa menimpa tugas berbeda', () => {
+    const teks = [
+      '20/12/26 19.00 - Andi: Kita sepakati jadwal rapat evaluasi hari Selasa 22 Des jam 10.',
+      '20/12/26 19.02 - Andi: Eh ralat, jadwal rapat evaluasi digeser jadi Rabu 23 Des jam setengah 2 siang.',
+      '20/12/26 19.05 - Dina: Aku kerjakan halaman beranda web besok pagi.',
+      '20/12/26 19.06 - Dina: Aku kerjakan halaman laporan keuangan akhir bulan.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const decLama = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 1);
+    const decBaru = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 2);
+    expect(decLama).toBeDefined();
+    expect(decBaru).toBeDefined();
+    expect(decLama?.supersededBySegmentIdx).toBe(2);
+    expect(decLama?.description).toContain('[Diralat oleh pesan berikutnya:');
+    expect(decBaru?.description).toContain('[Ralat dari sebelumnya]');
+    expect(decBaru?.due?.iso).toBe('2026-12-23T06:30:00.000Z');
+
+    const tugasBeranda = hasil.items.find((it) => it.title.toLowerCase().includes('beranda'));
+    const tugasKeuangan = hasil.items.find((it) => it.title.toLowerCase().includes('keuangan'));
+    expect(tugasBeranda?.supersededBySegmentIdx).toBeUndefined();
+    expect(tugasKeuangan?.supersededBySegmentIdx).toBeUndefined();
+  });
+
+  it('tidak menganggap kata benda revisi proposal atau kata keputusan umum sebagai ralat lintas item', () => {
+    const teks = [
+      '20/12/26 19.00 - Rini: Keputusan cakupan aplikasi kita kunci pada fitur inti dan dasbor.',
+      '20/12/26 19.01 - Bayu: Kirim surat izin observasi dan contoh berkas ke mitra besok pagi.',
+      '20/12/26 19.02 - Rini: Kirim revisi proposal dan contoh tautan progres paling lambat awal bulan depan.',
+      '20/12/26 19.03 - Bayu: Sepakat, ralat keputusan batas halaman dasbor kita ganti jadi 15 item.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const itemCakupan = hasil.items.find((it) => it.title.toLowerCase().includes('cakupan'));
+    const itemSurat = hasil.items.find((it) => it.title.toLowerCase().includes('surat izin'));
+    const itemProposal = hasil.items.find((it) => it.title.toLowerCase().includes('proposal'));
+    expect(itemCakupan?.supersededBySegmentIdx).toBeUndefined();
+    expect(itemSurat?.supersededBySegmentIdx).toBeUndefined();
+    expect(itemProposal?.supersededBySegmentIdx).toBeUndefined();
+  });
 });

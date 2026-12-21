@@ -51,8 +51,10 @@ export function buildTitle(params: {
     .replace(/^(?:(?:lanjut|sekalian)\s+\d+\s+hal(?:\s+sekalian)?|\d+\s+hal(?:\s+sekalian)?)\s*[,.:]?\s*/i, '')
     .replace(/^@[a-z0-9._-]+\s+(?:tolong|mohon|minta)\s+/i, '');
 
-  // 2. Buang penanda sopan santun / catatan eksplisit di awal kalimat (berulang hingga bersih)
+  // 2. Buang penanda sopan santun / catatan eksplisit & konektor sisa di awal kalimat (berulang hingga bersih)
   const awalanUrut = [...aturan.penanda.awalan_sopan_santun].sort((a, b) => b.length - a.length);
+  const rePrefiksNote =
+    /^(?:catatan(?:\s+(?:penting|lagi|tambahan|kecil|desain|logistik))?|sekadar\s+info(?:\s+juga)?|info(?:\s+juga)?|ya|lagi|juga|terus|nah|btw)\s*[,.:!]\s*/i;
   let berubah = true;
   while (berubah) {
     berubah = false;
@@ -65,6 +67,13 @@ export function buildTitle(params: {
           berubah = true;
           break;
         }
+      }
+    }
+    if (!berubah) {
+      const bersihNote = judul.replace(rePrefiksNote, '').trim();
+      if (bersihNote !== judul && bersihNote.length >= 4) {
+        judul = bersihNote;
+        berubah = true;
       }
     }
   }

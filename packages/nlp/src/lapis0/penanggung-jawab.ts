@@ -285,6 +285,15 @@ function cariPenanggungJawabKonfirmasi(params: {
  * (1) @mention -> (2) nama/alias & cold-start case-insensitive -> (3) komitmen orang pertama (hanya jika hasSpeakers=true atau singleSpeakerOwner=true)
  * -> (4) pola konfirmasi pesan berikutnya (hanya jika hasSpeakers=true) -> (5) kata kelompok ("kita/tim") -> (6) tanpa PJ.
  */
+function samarkanKontakUntukPj(teks: string): string {
+  return teks
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, ' ')
+    .replace(/(?:\+62|62|0)\d[\d\s-]{6,}\d/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function resolveAssignee(params: {
   hasilNorm: HasilNormalisasi;
   segmenSaatIni: SegmenTerurai;
@@ -295,7 +304,7 @@ export function resolveAssignee(params: {
 }): HasilResolusiPj {
   const { hasilNorm, segmenSaatIni, indeksSegmen, parsed, konteks } = params;
   const aturan = konteks.aturan ?? ATURAN_ID;
-  const teksNorm = hasilNorm.ternormalisasi;
+  const teksNorm = samarkanKontakUntukPj(hasilNorm.ternormalisasi);
   const people = konteks.people ?? [];
 
   // 1. @mention (hindari mencocokkan domain alamat email seperti panitia17an@contoh.id)

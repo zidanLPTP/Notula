@@ -65,6 +65,7 @@ export interface ItemEkstraksi {
   confidence: number;
   needsCheck: boolean;
   possiblyAnswered?: boolean;
+  supersededBySegmentIdx?: number;
   tier: 'rules' | 'classifier';
   evidence: BuktiEkstraksi[];
   triggers: string[];
