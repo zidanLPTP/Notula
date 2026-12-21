@@ -82,7 +82,7 @@ export function buildTitle(params: {
   if (dueRaw && dueRaw.trim().length > 0 && kind === 'task') {
     const escaped = dueRaw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const reTanggalDenganPengantar = new RegExp(
-      `\\b(?:(?:hari|tgl\\.?|tanggal|paling\\s+lambat|paling\\s+telat|selambatnya|selambat-lambatnya|maksimal|deadline|batas(?:\\s+waktu)?|sebelum|pada)\\s+)*${escaped}\\b`,
+      `\\b(?:(?:di|pada|sebelum|hari|tgl\\.?|tanggal|paling\\s+lambat|paling\\s+telat|selambatnya|selambat-lambatnya|maksimal|deadline|batas(?:\\s+waktu)?)\\s+)*${escaped}\\b`,
       'i',
     );
     const kandidatTanpaTanggal = judul
@@ -126,4 +126,57 @@ export function buildTitle(params: {
   }
 
   return kapitalAwal(potongMaks80(judul));
+}
+
+const RE_FILLER_AWAL_MONOLOG =
+  /^(?:(?:oke|ok|nah|jadi|terus|kemudian|lalu|nah\s+selanjutnya|selanjutnya|pertama|kedua|ketiga|terakhir|nah\s+ini|ini\s+dia|sekarang|makanya|so|intinya|pokoknya|nah\s+untuk|untuk|oh\s+iya|btw|ya)\b[\s,.:!-]*|(?:teman[\s-]+teman|temen[\s-]+temen|teman\s*[123]|temen\s*[123]|guys|ges)\b[\s,.:!-]*|(?:aku\s+(?:izin|coba\s+share|harap)[^,.]{0,40}[,.:]\s*)|(?:ada\s+pertanyaan[^:]{0,60}:\s*)|(?:bahwa\s+))/i;
+
+function buangFillerAwalMonolog(teks: string): string {
+  let hasil = teks;
+  for (let iter = 0; iter < 10; iter += 1) {
+    const bersih = hasil.replace(RE_FILLER_AWAL_MONOLOG, '');
+    if (bersih === hasil) break;
+    hasil = bersih;
+  }
+  return hasil;
+}
+
+const RE_FILLER_TENGAH_MONOLOG =
+  /\b(?:teman[\s-]+teman|temen[\s-]+temen|teman\s*[123]|temen\s*[123]|gitu\s+ya|gitu\s+kan|gitu|ya\s+kan|dong|nih)\b/gi;
+
+const RE_PENANDA_FOKUS_MONOLOG =
+  /\b(?:tolong|silakan|silahkan|segera|pastikan|wajib|jangan\s+lupa|harus|mohon|batas\s+akhir|deadline|cut\s*off|paling\s+(?:lambat|cepat)|syarat|ketentuan|formatnya|ukuran\s+maksimal|tidak\s+termasuk|bersifat\s+opsional|diberikan\s+bagi|dikirimkan|didistribusikan|merupakan|artinya|hanya\s+memuat|belum\s+ter-?update|secara\s+berkala|melalui\s+email|periode\s+pengisian|sampai\s+(?:tanggal|tgl)|sebelum\s+(?:tanggal|tgl))\b/i;
+
+/**
+ * Mengekstrak klausa fokus paling informatif dari kalimat panjang hasil transkrip
+ * lisan/webinar agar judul tidak dipotong dari kata filler pembuka paragraf.
+ */
+export function ekstrakKlausaFokus(teksKalimat: string): string {
+  const bersih = teksKalimat.replace(/\s+/g, ' ').trim();
+  if (bersih.length <= 95 && !RE_FILLER_AWAL_MONOLOG.test(bersih)) {
+    return bersih;
+  }
+
+  const pecahan = bersih
+    .split(/(?:[;!?]|\s*:\s*(?=[a-zA-Z])|\s+bahwa\s+|\s*,\s*(?=(?:tolong|silakan|silahkan|segera|pastikan|wajib|jangan\s+lupa|harus|mohon|batas|deadline|paling\s+|syarat|ketentuan|formatnya|ukuran\s+maksimal|tidak\s+termasuk|bersifat\s+|untuk\s+|sampai\s+))|\s+(?=(?:yang\s+mana|dimana|nah\s+|makanya\s+|so\s+)))/i)
+    .map((p) => p.trim())
+    .filter((p) => p.length >= 12);
+
+  let pilihan = pecahan.find((p) => RE_PENANDA_FOKUS_MONOLOG.test(p)) ?? pecahan[0] ?? bersih;
+
+  pilihan = buangFillerAwalMonolog(pilihan)
+    .replace(/\b(?:boleh\s+di\s*next(?:\s+slide)?|next\s+slide)\b/gi, ' ')
+    .replace(RE_FILLER_TENGAH_MONOLOG, ' ')
+    .replace(/,\s*,+/g, ',')
+    .replace(/\s+/g, ' ')
+    .replace(/^[,.:;\s]+|[,.:;\s]+$/g, '')
+    .trim();
+
+  if (hitungKata(pilihan) < 4) {
+    return buangFillerAwalMonolog(bersih)
+      .replace(RE_FILLER_TENGAH_MONOLOG, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  return pilihan;
 }

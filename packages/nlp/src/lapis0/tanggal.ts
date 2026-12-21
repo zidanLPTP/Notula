@@ -52,6 +52,26 @@ const OFFSET_TETAP_ZONA_MENIT: Record<string, number> = {
   'Etc/UTC': 0,
 };
 
+const BULAN_INGGRIS_MAP: Record<string, number> = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+};
+
+const RE_BULAN_INGGRIS = new RegExp(
+  `\\b(\\d{1,2})\\s+(${Object.keys(BULAN_INGGRIS_MAP).join('|')})(?:\\s+(\\d{4}))?\\b`,
+  'i',
+);
+
 function ambilRegexBulan(aturan: AturanBahasaId): RegExp {
   let re = CACHE_RE_BULAN.get(aturan);
   if (!re) {
@@ -363,13 +383,14 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
     }
   }
 
-  // 2. Tanggal dengan nama bulan Indonesia: "20 Desember 2026" atau "20 Des"
+  // 2. Tanggal dengan nama bulan Indonesia: "20 Desember 2026" atau "20 Des" (plus fallback ejaan Inggris dari ASR)
   if (!targetTanggal) {
     const reBulan = ambilRegexBulan(aturan);
-    const mBulan = reBulan.exec(teksAsli);
+    const mBulan = reBulan.exec(teksAsli) ?? RE_BULAN_INGGRIS.exec(teksAsli);
     if (mBulan && mBulan.index !== undefined) {
       const d = Number(mBulan[1]);
-      const m = aturan.bulan_id[mBulan[2]!.toLowerCase()];
+      const kunciBulan = mBulan[2]!.toLowerCase();
+      const m = aturan.bulan_id[kunciBulan] ?? BULAN_INGGRIS_MAP[kunciBulan];
       let y = mBulan[3] ? Number(mBulan[3]) : acuan.tahun;
       if (m) {
         if (!mBulan[3]) {
@@ -391,6 +412,21 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
           );
         }
       }
+    }
+  }
+
+  // 2b. Guard typo ASR tanggal desimal ("tanggal 2.1", "tgl 1.5") agar tidak terbaca sebagai tanggal 2 bulan acuan
+  if (!targetTanggal) {
+    const mDesimal = /\b(?:tgl\.?|tanggal)\s+(\d{1,2}\.\d{1,2})\b/i.exec(teksAsli);
+    if (mDesimal && mDesimal.index !== undefined) {
+      return {
+        resolved: false,
+        approx: true,
+        confidence: 0.4,
+        needsCheck: true,
+        raw: mDesimal[0],
+        span: { start: mDesimal.index, end: mDesimal.index + mDesimal[0].length },
+      };
     }
   }
 
@@ -711,6 +747,10 @@ export function resolveDates(teksAsli: string, opsi: OpsiTanggal): HasilTanggal 
   if (!isoUtc) return null;
 
   const ymd = formatYmd(targetTanggal.tahun, targetTanggal.bulan, targetTanggal.hari);
+  if (acuan.tahun - targetTanggal.tahun > 2) {
+    needsCheck = true;
+    confidence = Math.min(confidence, 0.5);
+  }
   const diluarProyek = cekDiluarRentangProyek(ymd, opsi.projectStartDate, opsi.projectEndDate);
   if (diluarProyek) {
     needsCheck = true;

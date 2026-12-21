@@ -2,7 +2,9 @@ import type { ItemKind } from '@notula/shared';
 import { ATURAN_ID, type AturanBahasaId } from '../aturan/muat-aturan.js';
 import { classify } from '../klasifier/inferensi.js';
 import type { HasilUraiSumber, SegmenTerurai } from '../pengurai/tipe-pengurai.js';
-import { buildTitle } from './judul.js';
+import { deduplikasiItemLintasSegmen } from './deduplikasi.js';
+import { buildTitle, ekstrakKlausaFokus } from './judul.js';
+import { deteksiModeDokumen, type ModeDokumen } from './mode-dokumen.js';
 import { normalize, type HasilNormalisasi } from './normalisasi.js';
 import { ekstrakDaftarPembicaraPercakapan, resolveAssignee } from './penanggung-jawab.js';
 import { cekPertanyaanTerjawab } from './pertanyaan-terjawab.js';
@@ -147,6 +149,62 @@ const RE_LARANGAN_IMBAUAN_UMUM =
 
 const RE_ALASAN_BERHALANGAN_PRIBADI =
   /\b(?:sorry|maaf)\b[^.!?]{0,30}\b(?:aku|saya|gw|gue)\s+(?:ga\s*bisa|gak\s*bisa|tidak\s+bisa|berhalangan)\b/i;
+
+const RE_NARASI_MC_MONOLOG =
+  /\b(?:aku\s+izin|aku\s+coba\s+share|aku\s+harap|kita\s+lanjut|boleh\s+di\s*next|next\s+slide|next\s+ya|nama\s+aku|nama\s+saya|selamat\s+datang|terima\s+kasih\s+banyak|kasih\s+emoji|tepuk\s+tangan|tumpuk\s+tangan|flexing|nggak\s+nyangka|gak\s+nyangka|coba\s+komen|ramaikan\s+di\s+kolom\s+chat|kopi\s+dulu|selamat\s+kepada|suara\s+(?:aku|saya)\s+(?:masuk|terdengar|tebengar)|di\s+sini\s+(?:lagi\s+)?(?:hujan|ujan|panas|mendung)|izin\s+turun\s+dulu|izin\s+update|sampai\s+jumpa|bisa\s+jadi\s+temen|bisa\s+jadi\s+teman)\b/i;
+
+const RE_PENGUMUMAN_KEBIJAKAN_MONOLOG =
+  /\b(?:merupakan|artinya|hanya\s+memuat|hanya\s+menerima|syarat|ketentuan|formatnya|ukuran\s+maksimal|paling\s+cepat|tidak\s+termasuk|bersifat\s+opsional|diberikan\s+bagi|diberikan\s+kepada|dikirimkan|didistribusikan|disiplusikan|belum\s+ter-?update|secara\s+berkala|melalui\s+email|periode\s+pengisian|batas\s+akhir|konsekuensinya|berpotensi|tidak\s+akan\s+diproses|otomatis\s+ditolak|waktu\s+pemrosesan|terdiri\s+dari|mencakup|hanya\s+berlaku|diperpanjang\s+sampai|bisa\s+menggunakan|dapat\s+menggunakan|tetap\s+dihitung|akan\s+mengurangi|kurangin\s+nilainya)\b/i;
+
+const RE_ARAHAN_TINDAKAN_MONOLOG =
+  /\b(?:tolong|silakan|silahkan|segera|pastikan|pastiin|wajib|jangan\s+lupa|harus|mohon|sebaiknya|harap\s+(?:di|segera|semua|untuk))\b/i;
+
+const RE_VERBA_AKSI_MONOLOG =
+  /\b(?:selesaikan|selesaiin|diselesaikan|tuntaskan|kejar|kumpulkan|kumpulin|dikumpulkan|isi|isikan|diisi|lengkapi|cek|recheck|dicek|periksa|jadwalkan|dijadwalkan|dijadualkan|laksanakan|dilaksanakan|lakukan|dilakukan|melakukan|ikuti|hadiri|lapor|laporkan|hubungi|kirim|kirimkan|ajukan|perbaiki|kerjakan|unggah|upload|daftar|daftarkan|scan|buka|pastikan|persiapkan|catat|screenshot|renew)\b/i;
+
+const RE_TANYA_INTI_SUBSTANTIF =
+  /\b(?:apa|apakah|bagaimana|gimana|kapan|berapa|siapa|dimana|di\s+mana|kemana|ke\s+mana|kenapa|mengapa)\b/i;
+
+const RE_TANYA_RETORIS_MC_MONOLOG =
+  /\b(?:suara\s+(?:aku|saya|nya)|apa\s+kabar|hujan|ujan|scan\s+belum|udah\s+scan|nyangka\s+(?:nggak|gak|ga)|tidak\s+sabar|ga\s+sabar|nyesel\s+(?:nggak|gak|ga)|ingat\s+(?:nggak|gak|ga|ngga)|kerasa\s+banget|siapa\s+(?:nih|yang\s+tidak\s+sabar|yang\s+kemarin)|boleh\s+share|next\s*\?|lanjut\s*\?|masuk\s+(?:nggak|gak|ga)|betul\s+(?:nggak|gak|ga)|benar\s+(?:nggak|gak|ga)|sudah\s+(?:buka|dibuka|paham|jelas)\s*\??)\b/i;
+
+const RE_TAG_QUESTION_LISAN =
+  /(?:,?\s*(?:gitu\s+ya|gitu\s+kan|ya\s+kan|kan\s+gitu\s+ya|tidak\s+ya|nggak\s+sih|gak\s+sih|ga\s+sih|kan|ya|dong|nih|ya\s+teman(?:-teman)?|ya\s+guys|ya\s+kak|kak)\s*\?+)$/i;
+
+const RE_PENANDA_TENGGAT_TEGAS_MONOLOG =
+  /\b(?:sebelum|paling\s+lambat|paling\s+telat|batas(?:\s+waktu|\s+akhir)?|deadline|maksimal|sampai(?:\s+dengan)?|per\s+(?:tanggal|tgl|\d))\b/i;
+
+const RE_JAWABAN_LANGSUNG_MONOLOG =
+  /\b(?:jawabannya|karena|itu\s+artinya|yaitu|maksudnya|kurang\s+lebih|sekitar\s+\d+)\b/i;
+
+function apakahPertanyaanRetorisMonolog(
+  teksAsli: string,
+  teksNorm: string,
+  kalimatBerikutnya?: string,
+): { saring: boolean; terjawabLangsung: boolean } {
+  const jumlahKata = teksAsli.trim().split(/\s+/).length;
+  if (jumlahKata <= 5) {
+    return { saring: true, terjawabLangsung: false };
+  }
+  if (RE_TANYA_RETORIS_MC_MONOLOG.test(teksNorm)) {
+    return { saring: true, terjawabLangsung: false };
+  }
+  const tanpaTag = teksAsli.replace(RE_TAG_QUESTION_LISAN, '').trim();
+  const hanyaTagQuestion =
+    RE_TAG_QUESTION_LISAN.test(teksAsli.trim()) &&
+    !RE_TANYA_INTI_SUBSTANTIF.test(tanpaTag.toLowerCase());
+  if (hanyaTagQuestion) {
+    return { saring: true, terjawabLangsung: false };
+  }
+  const terjawabLangsung = Boolean(
+    kalimatBerikutnya && RE_JAWABAN_LANGSUNG_MONOLOG.test(kalimatBerikutnya.toLowerCase()),
+  );
+  // Pertanyaan presentasi yang langsung dijawab sendiri (gaya FAQ monolog) disaring jika tidak cukup substantif
+  if (terjawabLangsung && jumlahKata <= 12) {
+    return { saring: true, terjawabLangsung: true };
+  }
+  return { saring: false, terjawabLangsung };
+}
 
 function apakahHanyaObjekKontak(teksKalimat: string): boolean {
   return (
@@ -349,16 +407,20 @@ function deteksiJenisDanPenanda(
   teksAsliKalimat: string,
   hasilNorm: HasilNormalisasi,
   aturan: AturanBahasaId,
+  modeDokumen: ModeDokumen,
+  kalimatBerikutnya?: string,
 ): {
   kind: ItemKind | null;
   statusProposal: 'done' | 'postpone' | 'drop' | null;
   triggers: string[];
   skorDasar: number;
   isCandaanKondisional: boolean;
+  terjawabLangsungMonolog?: boolean;
 } {
   const teksNorm = hasilNorm.ternormalisasi;
   const kataSet = new Set(teksNorm.match(/[a-z0-9_]+/g) ?? []);
   const triggers: string[] = [];
+  const isMonolog = modeDokumen === 'monolog_webinar';
 
   const candaanCocok = cariPenandaCocok(
     teksNorm,
@@ -411,8 +473,89 @@ function deteksiJenisDanPenanda(
 
   // Prioritaskan relawan ("siapa yang bisa...") sebagai task tanpa PJ
   if (relawanCocok.length > 0) {
+    if (isMonolog && !RE_ARAHAN_TINDAKAN_MONOLOG.test(teksNorm)) {
+      // Di webinar, kalimat "siapa yang mau..." sering berupa ajakan umum/retoris
+      const infoRetoris = apakahPertanyaanRetorisMonolog(
+        teksAsliKalimat,
+        teksNorm,
+        kalimatBerikutnya,
+      );
+      if (infoRetoris.saring) {
+        return { kind: null, statusProposal, triggers, skorDasar: 0, isCandaanKondisional };
+      }
+    }
     triggers.push(...relawanCocok.map((t) => `relawan:${t}`));
     return { kind: 'task', statusProposal, triggers, skorDasar: 0.76, isCandaanKondisional };
+  }
+
+  // Pada mode monolog_webinar, saring narasi MC, pertanyaan retoris/tag-question,
+  // dan prioritaskan pengumuman/kebijakan -> note serta perketat syarat task.
+  if (isMonolog) {
+    const adaArahanTindakan = RE_ARAHAN_TINDAKAN_MONOLOG.test(teksNorm);
+    const adaVerbaAksi = RE_VERBA_AKSI_MONOLOG.test(teksNorm);
+    const adaPengumuman = RE_PENGUMUMAN_KEBIJAKAN_MONOLOG.test(teksNorm);
+
+    if (teksAsliKalimat.includes('?')) {
+      const cekRetoris = apakahPertanyaanRetorisMonolog(
+        teksAsliKalimat,
+        teksNorm,
+        kalimatBerikutnya,
+      );
+      if (cekRetoris.saring) {
+        // Jangan langsung dibuang bila kalimat tersebut juga mengandung pengumuman kebijakan bernilai
+        if (adaPengumuman && teksAsliKalimat.trim().split(/\s+/).length >= 8) {
+          triggers.push('catatan:pengumuman_monolog');
+          return {
+            kind: 'note',
+            statusProposal,
+            triggers,
+            skorDasar: 0.82,
+            isCandaanKondisional,
+            terjawabLangsungMonolog: cekRetoris.terjawabLangsung,
+          };
+        }
+        return { kind: null, statusProposal, triggers, skorDasar: 0, isCandaanKondisional };
+      }
+      const adaPerintahTegas = /\b(?:tolong|silakan|silahkan|mohon|segera|jangan\s+lupa)\b/i.test(
+        teksNorm,
+      );
+      if (!adaPerintahTegas) {
+        triggers.push('tanda:?');
+        triggers.push(...tanyaCocok.map((t) => `tanya:${t}`));
+        return {
+          kind: 'question',
+          statusProposal,
+          triggers,
+          skorDasar: 0.78,
+          isCandaanKondisional,
+          terjawabLangsungMonolog: cekRetoris.terjawabLangsung,
+        };
+      }
+    }
+
+    if (adaArahanTindakan && adaVerbaAksi) {
+      triggers.push(...direktifCocok.map((t) => `direktif:${t}`));
+      triggers.push(...kerjaCocok.map((t) => `aksi:${t}`));
+      triggers.push(...kewajibanCocok.map((t) => `wajib:${t}`));
+      triggers.push(...tenggatCocok.map((t) => `tenggat:${t}`));
+      if (triggers.length === 0) triggers.push('direktif:arahan_monolog');
+      return { kind: 'task', statusProposal, triggers, skorDasar: 0.86, isCandaanKondisional };
+    }
+
+    if (adaPengumuman) {
+      triggers.push('catatan:pengumuman_monolog');
+      if (tenggatCocok.length > 0) triggers.push(...tenggatCocok.map((t) => `tenggat:${t}`));
+      return { kind: 'note', statusProposal, triggers, skorDasar: 0.84, isCandaanKondisional };
+    }
+
+    if (keputusanCocok.length > 0 || RE_PENANDA_RALAT_KEPUTUSAN.test(teksNorm)) {
+      triggers.push(...keputusanCocok.map((t) => `keputusan:${t}`));
+      if (keputusanCocok.length === 0) triggers.push('keputusan:ralat_eksplisit');
+      return { kind: 'decision', statusProposal, triggers, skorDasar: 0.82, isCandaanKondisional };
+    }
+
+    // Tolak kalimat narasi / filler MC tanpa arahan tindakan maupun kebijakan
+    return { kind: null, statusProposal, triggers, skorDasar: 0, isCandaanKondisional };
   }
 
   // Guard V3b: pertanyaan terbuka/pilihan dengan '?' tanpa penanda putusan eksplisit tetap menjadi question
@@ -532,6 +675,8 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
 
   const mode = konteks.mode ?? (konteks.model ? 'hybrid' : 'rules_only');
   const modelAktif = mode === 'hybrid' ? (konteks.model ?? null) : null;
+  const modeDokumen = deteksiModeDokumen(parsed);
+  const isMonolog = modeDokumen === 'monolog_webinar';
 
   const daftarGrup = bangunGrupBubble(parsed);
   for (const grup of daftarGrup) {
@@ -540,7 +685,9 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
     const anchorSegmen = seg.ts ?? anchorDefault;
     const daftarKalimat = segmentasiKalimat(grup.teksGabung, aturan);
 
-    for (const kal of daftarKalimat) {
+    for (let kIdx = 0; kIdx < daftarKalimat.length; kIdx += 1) {
+      const kal = daftarKalimat[kIdx]!;
+      const kalimatBerikutnya = daftarKalimat[kIdx + 1]?.text;
       totalKandidat += 1;
       const hasilNorm = normalize(kal.text, aturan);
 
@@ -549,7 +696,11 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         RE_SAPAAN_PEMBUKA_RAPAT.test(kal.text.trim()) ||
         RE_CANDAAN_HIPOTETIS.test(hasilNorm.ternormalisasi) ||
         RE_ALASAN_BERHALANGAN_PRIBADI.test(hasilNorm.ternormalisasi) ||
-        apakahHanyaObjekKontak(hasilNorm.ternormalisasi)
+        apakahHanyaObjekKontak(hasilNorm.ternormalisasi) ||
+        (isMonolog &&
+          RE_NARASI_MC_MONOLOG.test(hasilNorm.ternormalisasi) &&
+          !RE_ARAHAN_TINDAKAN_MONOLOG.test(hasilNorm.ternormalisasi) &&
+          !RE_PENGUMUMAN_KEBIJAKAN_MONOLOG.test(hasilNorm.ternormalisasi))
       ) {
         continue;
       }
@@ -579,11 +730,17 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         continue;
       }
 
-      const deteksi = deteksiJenisDanPenanda(kal.text, hasilNorm, aturan);
+      const deteksi = deteksiJenisDanPenanda(
+        kal.text,
+        hasilNorm,
+        aturan,
+        modeDokumen,
+        kalimatBerikutnya,
+      );
 
       // Guard V3a: jangan parsing kata waktu dari sapaan murni ("Malam guys", "Selamat pagi")
       const adalahSapaanWaktu = RE_SAPAAN_WAKTU_MURNI.test(kal.text.trim());
-      const hasilTanggal = adalahSapaanWaktu
+      let hasilTanggal = adalahSapaanWaktu
         ? null
         : resolveTanggalDenganPrioritasRalat(kal.text, {
             anchorIso: anchorSegmen,
@@ -592,6 +749,16 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
             projectEndDate: konteks.projectContext?.endDate ?? null,
             aturan,
           });
+
+      // Guard V4 (monolog_webinar): abaikan "hari ini" jika bukan konteks tenggat tegas
+      if (
+        isMonolog &&
+        hasilTanggal &&
+        /\bhari\s+ini\b/i.test(hasilTanggal.raw) &&
+        !RE_PENANDA_TENGGAT_TEGAS_MONOLOG.test(hasilNorm.ternormalisasi)
+      ) {
+        hasilTanggal = null;
+      }
 
       if (deteksi.statusProposal) {
         statusProposals.push({
@@ -618,7 +785,8 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         modelAktif && deteksi.kind !== 'note' ? classify(modelAktif, kal.text, aturan) : null;
 
       // Mode hybrid (Konfigurasi B): klasifier 5 kelas dapat menangkap komitmen implisit atau menyaring kalimat 'other'.
-      if (modelAktif && hasilKlas && deteksi.kind !== 'note') {
+      // Pada monolog_webinar, klasifier tidak memaksa kalimat narasi MC menjadi task/question.
+      if (!isMonolog && modelAktif && hasilKlas && deteksi.kind !== 'note') {
         if (
           jenisTerpilih === null &&
           !deteksi.statusProposal &&
@@ -679,12 +847,24 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         continue;
       }
 
+      const teksUntukJudul = isMonolog ? ekstrakKlausaFokus(kal.text) : kal.text;
       const judul = buildTitle({
-        kalimatAsli: kal.text,
+        kalimatAsli: teksUntukJudul,
         kind: jenisTerpilih,
         dueRaw: hasilTanggal?.raw,
         aturan,
       });
+
+      if (isMonolog && jenisTerpilih === 'question') {
+        const jumlahKataQ = judul.trim().split(/\s+/).length;
+        const awalDeklaratif = /^(?:semoga|karena|kalau\s+misalnya|makanya)\b/i.test(
+          hasilNorm.ternormalisasi,
+        );
+        const punyaKataTanyaInti = RE_TANYA_INTI_SUBSTANTIF.test(judul.toLowerCase());
+        if (jumlahKataQ <= 5 || (awalDeklaratif && !punyaKataTanyaInti)) {
+          continue;
+        }
+      }
 
       const pj =
         jenisTerpilih === 'task'
@@ -695,12 +875,14 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
               parsed,
               konteks,
               pembicaraPercakapan,
+              modeDokumen,
             })
           : { needsCheck: false };
 
       const possiblyAnswered =
         jenisTerpilih === 'question'
-          ? cekPertanyaanTerjawab({
+          ? deteksi.terjawabLangsungMonolog ||
+            cekPertanyaanTerjawab({
               teksPertanyaanNorm: hasilNorm.ternormalisasi,
               segmenAsal: seg,
               indeksSegmen: i,
@@ -712,7 +894,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
           : undefined;
 
       let keyakinan = skorPenanda;
-      if (modelAktif && hasilKlas && jenisTerpilih !== 'note') {
+      if (modelAktif && hasilKlas && jenisTerpilih !== 'note' && !isMonolog) {
         const pKlas = hasilKlas.probabilities[jenisTerpilih];
         const bonus = (hasilTanggal?.resolved ? 0.45 : 0) + (pj.assignee ? 0.55 : 0);
         const penaltiRetoris =
@@ -753,7 +935,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
         }
       }
 
-      if (!parsed.has_speakers) {
+      if (!parsed.has_speakers && !isMonolog) {
         // Ambang lebih konservatif saat transkrip tidak memisahkan pembicara
         keyakinan = Math.max(0.45, keyakinan - 0.12);
       }
@@ -766,12 +948,24 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
 
       const keyakinanFinal = Number(Math.min(0.98, Math.max(0.35, keyakinan)).toFixed(2));
       const ambangYakin = modelAktif ? modelAktif.thresholds.yakin : 0.75;
-      const needsCheck =
-        deteksi.isCandaanKondisional ||
-        Boolean(pj.needsCheck) ||
-        Boolean(hasilTanggal?.needsCheck) ||
-        keyakinanFinal < ambangYakin ||
-        (!parsed.has_speakers && jenisTerpilih === 'task' && !pj.assignee);
+      const jumlahKataJudul = judul.trim().split(/\s+/).length;
+      const layakYakinMonolog =
+        isMonolog &&
+        jumlahKataJudul >= 4 &&
+        !deteksi.isCandaanKondisional &&
+        !hasilTanggal?.needsCheck &&
+        (Boolean(hasilTanggal?.resolved) ||
+          jenisTerpilih === 'note' ||
+          jenisTerpilih === 'task' ||
+          jenisTerpilih === 'decision') &&
+        keyakinanFinal >= 0.78;
+      const needsCheck = isMonolog
+        ? !layakYakinMonolog
+        : deteksi.isCandaanKondisional ||
+          Boolean(pj.needsCheck) ||
+          Boolean(hasilTanggal?.needsCheck) ||
+          keyakinanFinal < ambangYakin ||
+          (!parsed.has_speakers && jenisTerpilih === 'task' && !pj.assignee);
 
       const deskripsiOtomatis = bangunDeskripsiOtomatis({
         teksKalimat: kal.text,
@@ -807,9 +1001,10 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
   }
 
   tandaiRevisiLintasItem(items, aturan);
+  const itemsFinal = isMonolog ? deduplikasiItemLintasSegmen(items, { aturan }) : items;
 
   return {
-    items,
+    items: itemsFinal,
     statusProposals,
     stats: {
       segments: parsed.segments.length,
