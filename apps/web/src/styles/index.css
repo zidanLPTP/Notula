@@ -167,6 +167,108 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@keyframes notula-hero-embun {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notula-kartu-fade-kf {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes notula-kursor-kedip {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.notula-hero-embun {
+  animation: notula-hero-embun 860ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-hero-masuk {
+  animation: notula-hero-embun 820ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-header-masuk {
+  animation: notula-fade-slide-up 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-scroll-siap {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.notula-scroll-tampil {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notula-scroll-siap .notula-kartu-fade {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.notula-scroll-tampil .notula-kartu-fade,
+.notula-kartu-fade-langsung {
+  animation: notula-kartu-fade-kf 680ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.notula-kursor-ketik {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background-color: var(--text);
+  animation: notula-kursor-kedip 850ms step-end infinite;
+}
+
+.notula-kartu-publik {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease-out;
+}
+
+.notula-kartu-publik:hover {
+  transform: translateY(-2px);
+}
+
+.notula-kartu-stagger {
+  animation: notula-fade-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 html.tema-transisi-tinta::view-transition-old(root),
 html.tema-transisi-tinta::view-transition-new(root) {
   animation: none;
@@ -182,6 +284,9 @@ html.tema-transisi-tinta::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .notula-konten-masuk,
   .notula-backdrop-masuk,
   .notula-panel-kanan-masuk,
@@ -189,16 +294,61 @@ html.tema-transisi-tinta::view-transition-new(root) {
   .notula-tooltip-masuk,
   .notula-toast-masuk,
   .notula-skeleton-kilau,
-  .notula-spinner {
+  .notula-spinner,
+  .notula-hero-embun,
+  .notula-hero-masuk,
+  .notula-header-masuk,
+  .notula-kartu-stagger,
+  .notula-kartu-fade,
+  .notula-kartu-fade-langsung,
+  .notula-kursor-ketik {
     animation: none !important;
+    filter: none !important;
+  }
+  .notula-kursor-ketik {
+    display: none !important;
   }
   .notula-toast-progres {
     animation: none !important;
+  }
+  .notula-scroll-siap,
+  .notula-scroll-tampil,
+  .notula-scroll-siap .notula-kartu-fade {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .notula-kartu-publik {
+    transition: none !important;
+  }
+  .notula-kartu-publik:hover {
+    transform: none !important;
   }
   .notula-ikon-tema,
   .notula-ikon-tema-mask,
   .notula-ikon-tema-inti,
   .notula-ikon-tema-sinar {
     transition: none !important;
+  }
+}
+
+@media print {
+  .notula-hero-embun,
+  .notula-hero-masuk,
+  .notula-header-masuk,
+  .notula-scroll-siap,
+  .notula-scroll-tampil,
+  .notula-scroll-siap .notula-kartu-fade,
+  .notula-kartu-fade,
+  .notula-kartu-fade-langsung,
+  .notula-kartu-stagger {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .notula-kursor-ketik {
+    display: none !important;
   }
 }

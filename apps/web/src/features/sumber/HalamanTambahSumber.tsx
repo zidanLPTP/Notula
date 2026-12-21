@@ -347,10 +347,17 @@ export function HalamanTambahSumber() {
               <input
                 id="sumber-tanggal"
                 type="date"
+                aria-describedby="sumber-tanggal-bantuan"
                 value={tanggalKejadian}
                 onChange={(e) => setTanggalKejadian(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
+              <p
+                id="sumber-tanggal-bantuan"
+                className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]"
+              >
+                {TEKS_UI.sumber.bantuanTanggalKejadian}
+              </p>
             </div>
 
             <div>

@@ -329,10 +329,11 @@ export function HalamanPapanTugas() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                      {isiTabAktif.map((item) => {
+                      {isiTabAktif.map((item, indeks) => {
                         const terlambat = Boolean(
                           item.due_at && item.due_at < sekarangIso && item.work_state !== 'done',
                         );
+                        const pakaiStagger = indeks < 6 && !draggedId;
 
                         return (
                           <article
@@ -344,9 +345,12 @@ export function HalamanPapanTugas() {
                               setDraggedId(null);
                               setDragOverKolom(null);
                             }}
+                            style={
+                              pakaiStagger ? { animationDelay: `${indeks * 24}ms` } : undefined
+                            }
                             className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,opacity] duration-150 hover:border-[var(--border-strong)] ${
-                              draggedId === item.id ? 'opacity-60' : ''
-                            }`}
+                              pakaiStagger ? 'notula-kartu-stagger' : ''
+                            } ${draggedId === item.id ? 'opacity-60' : ''}`}
                           >
                             <div className="flex flex-1 flex-col p-4 pb-3.5">
                               <div className="flex items-center justify-between gap-2">

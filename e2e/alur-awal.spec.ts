@@ -56,7 +56,7 @@ test.describe('Alur fondasi Notula', () => {
     await expect(
       page.getByRole('heading', { name: 'Dua Sumber Masukan, Satu Alur Kerja' }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Perbandingan yang Sepadan' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tiga Cara Bereskan Hasil Rapat' })).toBeVisible();
 
     await page.goto('/privacy');
     await expect(page.getByRole('heading', { name: 'Pemberitahuan Privasi' })).toBeVisible();
