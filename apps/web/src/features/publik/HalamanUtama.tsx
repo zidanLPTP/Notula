@@ -51,6 +51,7 @@ export function HalamanUtama() {
   const sAlurKerja = useMunculSaatScroll<HTMLElement>();
   const sSorotan = useMunculSaatScroll<HTMLElement>();
   const sBanding = useMunculSaatScroll<HTMLElement>();
+  const sFaq = useMunculSaatScroll<HTMLElement>();
   const sPenutup = useMunculSaatScroll<HTMLElement>();
   const sFooter = useMunculSaatScroll<HTMLElement>();
 
@@ -259,7 +260,51 @@ export function HalamanUtama() {
           </div>
         </section>
 
-        {/* 6. Penutup: Tombol CTA + Watermark Raksasa Notula. */}
+        {/* 6. Pertanyaan yang Sering Ditanyakan (FAQ) */}
+        <section
+          ref={sFaq.ref}
+          id="faq"
+          className={`border-t border-[var(--border)] bg-[var(--surface-2)] py-16 sm:py-20 ${sFaq.className}`}
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-3xl">
+                {TEKS_UI.publik.faqJudul}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+                {TEKS_UI.publik.faqSubjudul}
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {TEKS_UI.publik.faqDaftar.map((item, indeks) => (
+                <details
+                  key={item.tanya}
+                  open={indeks === 0}
+                  className="notula-kartu-fade group rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 transition-[border-color] duration-150 open:border-[var(--border-strong)]"
+                  style={{ animationDelay: `${Math.min(indeks, 4) * 80}ms` }}
+                >
+                  <summary className="cursor-pointer list-none text-sm font-medium text-[var(--text)] sm:text-base">
+                    <div className="flex items-center justify-between gap-4">
+                      <span>{item.tanya}</span>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 font-mono-notula text-xs text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-45"
+                      >
+                        +
+                      </span>
+                    </div>
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {item.jawab}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Penutup: Tombol CTA + Watermark Raksasa Notula. */}
         <section
           ref={sPenutup.ref}
           className={`overflow-hidden bg-[var(--bg)] pt-6 sm:pt-10 ${sPenutup.className}`}

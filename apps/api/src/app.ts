@@ -208,9 +208,61 @@ export function buatAplikasi(
 
   app.use('/api/v1', routerV1);
 
+  const awalanNoIndex = [
+    '/api',
+    '/dashboard',
+    '/sources',
+    '/review',
+    '/board',
+    '/items',
+    '/calendar',
+    '/reminders',
+    '/settings',
+    '/login',
+    '/register',
+    '/share',
+    '/s',
+  ];
+
+  // Cegah pengindeksan mesin pencari pada seluruh jalur API, autentikasi, dan ruang kerja privat.
+  app.use((req, res, next) => {
+    const p = req.path;
+    const perluNoIndex = awalanNoIndex.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+    if (perluNoIndex) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
+
   // Layani SPA statis di produksi setelah seluruh rute API & dokumentasi terdaftar.
   const folderWebDist = path.resolve(process.cwd(), '../web/dist');
   if (isProduksi && fs.existsSync(folderWebDist)) {
+    app.get(['/llms.txt', '/robots.txt'], (req, res, next) => {
+      const berkas = path.join(folderWebDist, req.path.replace(/^\/+/, ''));
+      if (fs.existsSync(berkas)) {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.sendFile(berkas);
+        return;
+      }
+      next();
+    });
+    app.get('/sitemap.xml', (_req, res, next) => {
+      const berkas = path.join(folderWebDist, 'sitemap.xml');
+      if (fs.existsSync(berkas)) {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.sendFile(berkas);
+        return;
+      }
+      next();
+    });
+    app.get(['/privacy', '/privacy/'], (_req, res, next) => {
+      const berkas = path.join(folderWebDist, 'privacy', 'index.html');
+      if (fs.existsSync(berkas)) {
+        res.sendFile(berkas);
+        return;
+      }
+      next();
+    });
     app.use(express.static(folderWebDist));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(folderWebDist, 'index.html'));

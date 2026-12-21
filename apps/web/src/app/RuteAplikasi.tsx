@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SkeletonLayar } from '../components/SkeletonLayar.js';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
@@ -7,6 +7,7 @@ import { LayoutAuth } from '../features/auth/LayoutAuth.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
 import { HalamanTidakDitemukan } from '../features/publik/HalamanTidakDitemukan.js';
 import { HalamanUtama } from '../features/publik/HalamanUtama.js';
+import { useMetaRute } from '../hooks/useMetaRute.js';
 import { useSesi } from '../hooks/useSesi.js';
 import { TEKS_UI } from '../strings/id.js';
 
@@ -137,6 +138,9 @@ function IndikatorOffline() {
 }
 
 export function RuteAplikasi() {
+  const lokasi = useLocation();
+  useMetaRute(lokasi.pathname);
+
   return (
     <>
       <IndikatorOffline />

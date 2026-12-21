@@ -1,0 +1,33 @@
+# Notula
+
+> Notula adalah ruang kerja komitmen berbasis proyek untuk mengubah diskusi panjang dan rekaman rapat berbahasa Indonesia menjadi daftar tugas, keputusan, pertanyaan, dan catatan yang tetap terhubung ke bukti kutipannya.
+
+## Untuk Siapa
+- Mahasiswa dan kelompok tugas akhir yang mengelola bimbingan serta proyek kolaborasi.
+- Panitia acara dan komunitas yang merapikan hasil rapat dari chat grup.
+- Tim kerja berbahasa Indonesia yang membutuhkan daftar tindak lanjut jelas tanpa kehilangan jejak bukti percakapan.
+
+## Alur Utama
+1. Tempel catatan teks atau unggah rekaman suara ke dalam satu proyek.
+2. Periksa seluruh temuan di Meja Koreksi (semuanya berupa draf lengkap dengan kutipan baris asal sampai diterima).
+3. Kelola item yang disetujui di Papan Tugas, Daftar, dan Kalender Universal.
+4. Bagikan tautan tamu (Hanya Lihat atau Dapat Menyunting) tanpa memaksa anggota tim mendaftar akun, dengan naskah obrolan mentah disembunyikan secara bawaan.
+
+## Sumber Teks & Format yang Didukung
+- Ekspor chat WhatsApp, Discord multi-baris, dan Telegram.
+- Transkrip rapat Zoom dan subtitle `.vtt` / `.srt`.
+- Notulen manual berheading (`Keputusan`, `Action Items`, `Catatan`) dan tabel Markdown.
+- Email formal maupun forward berantai (header dan tanda tangan diisolasi).
+- Transkrip monolog dan webinar panjang berbahasa Indonesia.
+
+## Pemrosesan Bawaan vs Pemeriksaan Lanjutan
+- **Pemrosesan bawaan (lokal):** berjalan cepat di ruang kerja sendiri tanpa biaya tambahan dan tanpa memerlukan kunci layanan eksternal. Mendukung penyaringan sapaan, tanggal relatif Indonesia, deduplikasi lintas segmen, dan penautan bukti baris.
+- **Pemeriksaan lanjutan (opsional):** dapat diaktifkan pengguna bila membutuhkan bantuan tambahan pada kalimat yang sangat bebas atau transkrip lisan yang panjang. Potongan catatan yang dikirim disamarkan lebih dulu (nomor telepon dan email) sesuai pengaturan privasi pengguna.
+
+## Privasi & Retensi Data
+- Naskah mentah dapat diatur agar terhapus otomatis setelah diproses atau dalam rentang 7 sampai 30 hari, sementara daftar tugas dan kutipan singkatnya tetap terjaga.
+- Kata sandi dan sesi akun terlindungi, dan setiap proyek terisolasi per ruang kerja pemilik.
+
+## Halaman Publik
+- [Beranda Notula](/)
+- [Kebijakan Privasi](/privacy)
