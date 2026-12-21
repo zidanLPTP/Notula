@@ -498,4 +498,38 @@ describe('extract() Lapis 0 - penanda, possiblyAnswered, judul, fixture, & anti-
     expect(itemSurat?.supersededBySegmentIdx).toBeUndefined();
     expect(itemProposal?.supersededBySegmentIdx).toBeUndefined();
   });
+
+  it('menjaga pertanyaan pilihan terbuka tetap question dan memprioritaskan tanggal tujuan pada ralat jadwal', () => {
+    const teks = [
+      '20/12/26 19.00 - Nadia: Untuk hosting akhir kita pakai server kampus atau layanan luar aja?',
+      '20/12/26 19.01 - Raka: Deal, kita pakai server kampus saja.',
+      '20/12/26 19.02 - Nadia: Update jadwal uji lapangan: awalnya Sabtu 26 Des pagi, tapi digeser ke Selasa 29 Des jam setengah 10 pagi.',
+      '20/12/26 19.03 - Raka: Ralat batas kirim berkas, bukan tanggal 10 tapi tanggal 14 Januari 2027.',
+    ].join('\n');
+
+    const parsed = parseSource({
+      rawText: teks,
+      type: 'text',
+      occurredAt: '2026-12-20T19:00:00+07:00',
+    });
+    const hasil = extract(parsed, {
+      people: [],
+      occurredAt: '2026-12-20T19:00:00+07:00',
+      tz: 'Asia/Jakarta',
+    });
+
+    const qHosting = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 1);
+    expect(qHosting?.kind).toBe('question');
+
+    const decHosting = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 2);
+    expect(decHosting?.kind).toBe('decision');
+
+    const decUji = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 3);
+    expect(decUji?.kind).toBe('decision');
+    expect(decUji?.due?.iso).toBe('2026-12-29T02:30:00.000Z');
+
+    const decBerkas = hasil.items.find((it) => it.evidence[0]?.segmentIdx === 4);
+    expect(decBerkas?.kind).toBe('decision');
+    expect(decBerkas?.due?.iso).toContain('2027-01-14');
+  });
 });

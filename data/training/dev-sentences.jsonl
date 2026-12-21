@@ -550,3 +550,57 @@
 {"conversation_id":"dev-edge-04","segment_idx":21,"text":"Paling sekitar tiga puluh menit kalau semua bagian sudah lengkap.","label":"other","origin":"manual"}
 {"conversation_id":"dev-edge-04","segment_idx":22,"text":"Catatan: jangan mengubah kolom baku pada templat utama.","label":"note","origin":"manual"}
 {"conversation_id":"dev-edge-04","segment_idx":23,"text":"Baik terima kasih pengingatnya, selamat beraktivitas semuanya.","label":"other","origin":"manual"}
+{"conversation_id":"synth-v3-01","segment_idx":1,"text":"Kita kunci cakupan rilis pertama pada fitur pendaftaran dan pelacakan status.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-01","segment_idx":2,"text":"Fitur notifikasi waktu nyata resmi kita tunda ke versi berikutnya.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-01","segment_idx":3,"text":"Oke sepakat semua, kita patungan Rp25.000 per anggota untuk sewa domain acara.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-01","segment_idx":4,"text":"Ralat jadwal rapat evaluasi, bukan Kamis pagi tapi digeser ke Jumat jam 14.00.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-01","segment_idx":5,"text":"Koreksi target peserta lokakarya menjadi 30 orang dari empat fakultas.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-01","segment_idx":6,"text":"Kita utamakan tampilan terang untuk presentasi proyektor, tampilan gelap opsional.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":1,"text":"Batas unggah lampiran foto kita tetapkan maksimal 4 MB format PNG atau JPG.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":2,"text":"Video cadangan presentasi wajib memakai data contoh saja agar aman.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":3,"text":"Durasi demo langsung dibatasi maksimal 8 menit per kelompok.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":4,"text":"Gladi bersih panitia dijadwalkan hari Rabu jam setengah 8 malam di aula.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":5,"text":"Pembekuan kode aplikasi dikunci tanggal 10 Februari pukul 20.00 WIB.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-02","segment_idx":6,"text":"Rilis tautan publik ditunda sampai perbaikan bug masuk akun selesai.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":1,"text":"Uji coba lapangan digeser dari Sabtu menjadi Selasa pukul 09.30 pagi.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":2,"text":"Pagu tabel katalog diubah menjadi 12 baris per halaman supaya rapi.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":3,"text":"Jika sistem kampus bermasalah saat unggah, kirim bukti via surel malam itu.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":4,"text":"Seminar akhir dan penyerahan berkas dilaksanakan hari Jumat minggu depan.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":5,"text":"Kita putuskan memakai satu repositori utama agar mudah dilacak.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-03","segment_idx":6,"text":"Pengambilan sampel kuesioner resmi ditambah jadi 40 responden.","label":"decision","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":1,"text":"Biar aku yang pegang formulir pendaftaran peserta sampai hari Kamis.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":2,"text":"Tenang, urusan cetak spanduk acara biar saya yang urus di percetakan Selasa.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":3,"text":"Untuk rekaman demo cadangan durasi 3 menit biar aku yang rekam akhir pekan.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":4,"text":"Aku lanjut merapikan diagram arsitektur dan alur kerja Bab 3 sebelum Selasa.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":5,"text":"Aku susun dokumentasi basis data dan panduan container paling lambat akhir bulan.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":6,"text":"Biar aku yang gantikan paparan progres ke pembina besok pagi.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":7,"text":"Kirim revisi proposal dan tautan progres ke pembina paling lambat awal bulan depan.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":8,"text":"Tolong cek ulang salah ketik daftar pustaka dan nomor induk sebelum dicetak.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":9,"text":"Pastikan urutan nama anggota di sampul laporan konsisten dengan surat tugas.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":10,"text":"Perlu ada yang memeriksa kabel proyektor dan jaringan cadangan sebelum acara.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":11,"text":"Aku kerjakan integrasi halaman ringkasan dan grafik statistik sampai Rabu.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-04","segment_idx":12,"text":"Siapkan panduan instalasi lengkap dan akun contoh untuk penguji eksternal.","label":"task","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":1,"text":"Jangan pernah membagikan kata sandi atau kunci rahasia di grup diskusi.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":2,"text":"Selalu simpan salinan cadangan basis data lokal sebelum sesi presentasi.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":3,"text":"Ini kontak narahubung mitra lapangan untuk keperluan administrasi surat izin.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":4,"text":"Catatan penting: seluruh foto uji wajib disamarkan wajah sebelum dilampirkan.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":5,"text":"Info: cuti bersama dimulai tanggal 25 sampai 3 Januari, layanan dibuka kembali Senin.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":6,"text":"Catatan desain: pastikan kontras teks tombol minimal 4,5 banding 1 agar jelas.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":7,"text":"Fokus pengujian antarmuka pada peramban desktop dan ponsel minimal lebar 360px.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-05","segment_idx":8,"text":"Catatan logistik: aturan jilid laporan rangkap tiga masih menunggu info admin.","label":"note","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":1,"text":"Malam semuanya, sudah pada kumpul untuk mulai rapat rutin?","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":2,"text":"Kalau besok aku menang undian sepeda baru aku traktir makan siang semua wkwk.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":3,"text":"Habis diskusi nanti ada yang mau nitip kopi susu nggak nih?","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":4,"text":"Maaf teman-teman, Selasa pagi aku berhalangan hadir karena bentrok praktikum.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":5,"text":"Wah mantap juga perkembangan minggu ini, semangat terus tim!","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":6,"text":"Sama-sama, selamat malam semuanya dan jangan lupa istirahat cukup.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":7,"text":"Pesan ini telah dihapus.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":8,"text":"Haha gas ngimpi dulu aja, aku aminin dari sini.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":9,"text":"Oke siap dicatat, untung tadi belum terlanjur tukar jadwal piket.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":10,"text":"Hadir juga nih, baru sampai rumah habis kehujanan.","label":"other","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":11,"text":"Persiapan repositori awal, skema dasar, dan rangka antarmuka sudah beres semua kemarin.","label":"done","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":12,"text":"Struktur routing halaman utama juga sudah aku unggah tadi sore.","label":"done","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":13,"text":"Berkas evaluasi awal kemarin sudah aku arsipkan rapi tanpa diubah.","label":"done","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":14,"text":"Notulen pertemuan minggu lalu sudah selesai aku salin ke dokumen bersama.","label":"done","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":15,"text":"Pembayaran tagihan bulan ini sudah aku lunasi tadi pagi.","label":"done","origin":"v3_multidomain"}
+{"conversation_id":"synth-v3-06","segment_idx":16,"text":"Draft undangan kegiatan sudah dikirim ke seluruh panitia kemarin malam.","label":"done","origin":"v3_multidomain"}

@@ -234,6 +234,29 @@ function buatBukti(
   };
 }
 
+const RE_KEPUTUSAN_FINAL_KUAT =
+  /\b(?:deal|sepakat|fix|kita\s+kunci|kita\s+putuskan|ralat|keputusan\s+final)\b/i;
+
+const RE_MARKER_TANGGAL_TUJUAN =
+  /\b(?:digeser\s+(?:ke|jadi)|diundur\s+(?:ke|jadi)|dipindah(?:kan)?\s+(?:ke|jadi)|diubah\s+(?:ke|jadi)|ganti\s+(?:ke|jadi)|ubah\s+jadi|revisi\s+jadwal\b[^,;.!?]{0,20}\b(?:ke|jadi)|bukan\b[^,;.!?]{1,40}\b(?:tapi|melainkan))\b/i;
+
+function resolveTanggalDenganPrioritasRalat(
+  teks: string,
+  opsi: Parameters<typeof resolveDates>[1],
+) {
+  const m = RE_MARKER_TANGGAL_TUJUAN.exec(teks);
+  if (m && m.index !== undefined) {
+    const ekor = teks.slice(m.index + m[0].length).trim();
+    if (ekor.length >= 3) {
+      const hasilEkor = resolveDates(ekor, opsi);
+      if (hasilEkor?.resolved) {
+        return hasilEkor;
+      }
+    }
+  }
+  return resolveDates(teks, opsi);
+}
+
 const RE_PENANDA_RALAT_KEPUTUSAN =
   /\b(?:ralat|koreksi\s+(?:jumlah|jadwal|tanggal|data|target)|bukan\s+[^,.!?]{1,25}\s+tapi|digeser\s+(?:ke|jadi)|dipindah\s+(?:ke|jadi)|ganti\s+jadi|ubah\s+jadi|tidak\s+jadi\s+rilis|kita\s+kunci|kita\s+putuskan|kita\s+sepakati?|wajib\s+pakai)\b/i;
 
@@ -392,6 +415,26 @@ function deteksiJenisDanPenanda(
     return { kind: 'task', statusProposal, triggers, skorDasar: 0.76, isCandaanKondisional };
   }
 
+  // Guard V3b: pertanyaan terbuka/pilihan dengan '?' tanpa penanda putusan eksplisit tetap menjadi question
+  // (tetap abaikan keluhan retoris seperti "siapa sih yang ga pusing??")
+  const adaTandaTanyaAwal = teksAsliKalimat.includes('?');
+  const adalahRetorisAwal =
+    /\b(?:siapa\s+sih\s+(?:yang|yg)\s+(?:tidak|ga|gk|gak)|masa\s+sih|apaan\s+sih|kok\s+gitu)\b/i.test(
+      teksNorm,
+    ) ||
+    (/\?\?+/.test(teksAsliKalimat) && domainCocok.length === 0 && tanyaCocok.length === 0);
+  const adalahPertanyaanTerbukaKuat =
+    adaTandaTanyaAwal &&
+    !adalahRetorisAwal &&
+    !RE_KEPUTUSAN_FINAL_KUAT.test(teksNorm) &&
+    (/\batau\b/i.test(teksNorm) ||
+      /\b(?:siapa|kapan|berapa|gimana|bagaimana|apakah|mana|kemana|dimana)\b/i.test(teksNorm));
+  if (adalahPertanyaanTerbukaKuat && direktifCocok.length === 0) {
+    triggers.push('tanda:?');
+    triggers.push(...tanyaCocok.map((t) => `tanya:${t}`));
+    return { kind: 'question', statusProposal, triggers, skorDasar: 0.84, isCandaanKondisional };
+  }
+
   // Keputusan ("disepakati", "kita pakai", "fix", "deal", "sepakat", "ralat", "diundur jadi")
   if (keputusanCocok.length > 0 || RE_PENANDA_RALAT_KEPUTUSAN.test(teksNorm)) {
     triggers.push(...keputusanCocok.map((t) => `keputusan:${t}`));
@@ -542,7 +585,7 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
       const adalahSapaanWaktu = RE_SAPAAN_WAKTU_MURNI.test(kal.text.trim());
       const hasilTanggal = adalahSapaanWaktu
         ? null
-        : resolveDates(kal.text, {
+        : resolveTanggalDenganPrioritasRalat(kal.text, {
             anchorIso: anchorSegmen,
             tz,
             projectStartDate: konteks.projectContext?.startDate ?? null,
@@ -691,8 +734,14 @@ export function extract(parsed: HasilUraiSumber, konteks: KonteksEkstraksi): Ext
             : 0;
 
         keyakinan = skorGabungan - penaltiOther;
+        // Pertahankan question eksplisit bertanda '?' agar tidak hilang oleh klasifier
+        const pertahankanTanyaEksplisit =
+          jenisTerpilih === 'question' && triggersFinal.includes('tanda:?');
         if (keyakinan < modelAktif.thresholds.ragu) {
-          continue;
+          if (!pertahankanTanyaEksplisit) {
+            continue;
+          }
+          keyakinan = modelAktif.thresholds.ragu;
         }
         if (tierItem === 'rules' && pKlas >= 0.55) {
           tierItem = 'classifier';
