@@ -190,7 +190,7 @@ export function HalamanPrivasi() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="border-b border-[var(--border)] bg-[var(--bg)]">
+      <header className="notula-header-masuk border-b border-[var(--border)] bg-[var(--bg)]">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link
             to="/"

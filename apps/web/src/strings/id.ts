@@ -12,6 +12,7 @@ export const TEKS_UI = {
     tautanMasuk: 'Masuk',
     ctaUtama: 'Mulai Buat Proyek',
     ctaCoba: 'Coba Gratis',
+    heroEyebrow: 'Ruang kerja tenang dari obrolan ke rencana',
     heroJudulSebelum: 'Ubah diskusi panjang jadi ',
     heroJudulAksen: 'rencana kerja',
     heroJudulSesudah: ' per proyek dengan ',
@@ -19,7 +20,7 @@ export const TEKS_UI = {
     heroSubjudul:
       'Kumpulkan catatan teks dan rekaman rapat, periksa draf lengkap dengan kutipan bukti, lalu kelola di papan tugas dan kalender bawaan tanpa perlu repot akun untuk tamu.',
     demoJudul: 'Dari obrolan panjang ke daftar tugas dalam empat langkah.',
-    demoSubjudul: 'Pilih langkah di bawah untuk melihat bagaimana Notula menyusun percakapan menjadi rencana kerja.',
+    demoSubjudul: 'Pilih langkah di bawah untuk melihat bagaimana Notula menyusun percakapan menjadi rencana kerja yang tenang dan gampang dicek ulang.',
     demoBabak: [
       { kode: '01', label: 'Masuk' },
       { kode: '02', label: 'Buat Proyek' },
@@ -28,12 +29,13 @@ export const TEKS_UI = {
     ],
     duaSumberJudul: 'Dua Sumber Masukan, Satu Alur Kerja',
     duaSumberSubjudul:
-      'Semua bahan diskusi masuk lewat satu jalur yang rapi tanpa perlu menyusun format manual.',
+      'Entah bahan rapatnya masih berupa tempelan chat grup yang panjang atau rekaman suara yang baru selesai direkam, semuanya masuk lewat satu jalur yang rapi tanpa perlu menyusun format manual.',
     sorotanJudul: 'Sorotan Fitur Utama',
     sorotanSubjudul:
-      'Setiap langkah dirancang agar kamu memegang kendali penuh atas tugas dan bukti asalnya.',
-    tabelBandingJudul: 'Perbandingan yang Sepadan',
-    tabelBandingSubjudul: 'Membandingkan 3 cara menangani hasil diskusi dan rapat:',
+      'Setiap langkah dirancang agar kamu memegang kendali penuh atas tugas, jadwal, dan bukti asalnya sebelum semuanya masuk ke papan proyek.',
+    tabelBandingJudul: 'Tiga Cara Bereskan Hasil Rapat',
+    tabelBandingSubjudul:
+      'Mulai dari scroll ratusan pesan sambil berharap tidak ada tugas yang nyelip, sampai pakai ruang kerja yang merapikan semuanya dalam satu tempat. Begini bedanya saat dipakai beneran:',
     tabelBandingKolom: [
       'Aspek',
       'Cara Manual (Scroll Chat & Ketik Ulang)',
@@ -43,33 +45,48 @@ export const TEKS_UI = {
     tabelBandingBaris: [
       {
         aspek: 'Cara mulai',
-        manual: 'Baca ulang ratusan baris chat dan salin manual ke dokumen',
-        bot: 'Wajib mengundang bot ke grup atau ruang rapat',
-        notula: 'Tempel teks atau unggah rekaman yang kamu pilih sendiri',
+        manual:
+          'Buka lagi grup dari atas, scroll ratusan pesan yang campur stiker dan kabar makan siang, lalu salin satu per satu ke dokumen. Baru selesai rapat, eh sudah capek duluan sebelum kerjaan dimulai.',
+        bot:
+          'Harus mengundang bot ke ruang rapat atau menghubungkan akun kalender tim. Cocok untuk sebagian tim, tapi terasa ribet kalau diskusinya cuma lewat chat grup atau rekaman biasa di HP.',
+        notula:
+          'Tinggal tempel teks chat, tabel notulen, atau unggah rekaman suara yang kamu pilih sendiri. Tidak perlu undang bot ke grup siapa pun, jadi rapat santai sampai bimbingan formal tetap langsung jalan.',
       },
       {
         aspek: 'Kendali hasil',
-        manual: 'Akurat, tetapi lambat dan melelahkan',
-        bot: 'Sering langsung membuat tugas tanpa penyaringan',
-        notula: 'Meja Koreksi: semua jadi draf sampai kamu terima',
+        manual:
+          'Biasanya cukup akurat karena kamu baca sendiri, tapi rawan kelewat pas lagi buru-buru. Apalagi kalau di tengah chat ada yang bilang "aku pegang ya" lalu dua jam kemudian tanggalnya digeser dua kali.',
+        bot:
+          'Ringkasannya sering langsung jadi daftar tugas tanpa banyak saringan. Akhirnya candaan, pertanyaan yang sudah terjawab, atau tugas minggu lalu malah ikut nongol dan bikin papan tugas cepat berantakan.',
+        notula:
+          'Semua temuan masuk ke Meja Koreksi dulu sebagai draf. Kamu tinggal terima yang tepat, sunting yang perlu diperhalus, atau buang yang tidak relevan sebelum pindah ke papan proyek.',
       },
       {
         aspek: 'Jejak bukti',
-        manual: 'Mudah hilang saat tugas dipindah ke daftar',
-        bot: 'Bergantung pada ringkasan mesin',
-        notula: 'Selalu ada bukti: tiap tugas menaut ke baris #001',
+        manual:
+          'Begitu tugas dipindah ke daftar to-do atau spreadsheet, konteks obrolan asalnya sering hilang. Minggu depan tim sudah lupa siapa yang setuju dan kenapa tenggatnya ditetapkan hari itu.',
+        bot:
+          'Mengandalkan rangkuman otomatis yang kadang terdengar meyakinkan, tapi susah dilacak balik ke kalimat aslinya ketika ada selisih paham soal nominal, jadwal, atau pembagian tugas.',
+        notula:
+          'Setiap item selalu menaut ke kutipan dan nomor baris sumber asalnya. Kalau ada yang ragu "emang bener segitu?", cukup klik satu kali untuk membuka potongan percakapan yang dimaksud.',
       },
       {
         aspek: 'Berbagi ke anggota',
-        manual: 'Kirim tangkapan layar atau paksa tim membuat akun',
-        bot: 'Anggota biasanya perlu akun di platform yang sama',
-        notula: 'Tautan tamu anonim (Hanya Lihat / Dapat Menyunting)',
+        manual:
+          'Ujung-ujungnya kirim tangkapan layar papan tugas atau copy-paste daftar ke grup lagi. Begitu ada satu perubahan tanggal, screenshot lama jadi basi dan memicu salah paham baru.',
+        bot:
+          'Sebagian besar fitur berbagi menuntut anggota tim ikut membuat akun atau bergabung ke workspace yang sama. Praktis untuk kantor besar, tapi bikin repot untuk kelompok kuliah atau panitia kecil.',
+        notula:
+          'Bagikan tautan tamu langsung ke tim tanpa memaksa mereka daftar akun. Kamu bebas mengatur akses Hanya Lihat atau Dapat Menyunting, sambil tetap menyembunyikan naskah obrolan mentah.',
       },
       {
-        aspek: 'Privasi naskah mentah',
-        manual: 'Teks tetap menumpuk di aplikasi chat',
-        bot: 'Seluruh rekaman dan teks dikirim ke server luar',
-        notula: 'Pemrosesan dasar di perangkat + opsi hapus naskah otomatis',
+        aspek: 'Privasi & biaya harian',
+        manual:
+          'Teks rapat memang tidak keluar ke layanan baru, tapi menumpuk tanpa aturan di aplikasi chat pribadi. Saat ada file lama yang harus dibersihkan, kamu harus mencarinya satu per satu.',
+        bot:
+          'Seluruh rekaman dan transkrip penuh biasanya dikirim ke server luar untuk diproses. Pemakaian rutin juga sering terikat kuota langganan atau biaya bulanan tambahan.',
+        notula:
+          'Pemrosesan bawaan berjalan lokal secara cepat tanpa biaya tambahan maupun kunci eksternal. Tersedia opsi Pemeriksaan lanjutan bila sesekali dibutuhkan, plus pilihan hapus naskah mentah otomatis.',
       },
     ],
     footerPrivasi: 'Privasi',
@@ -182,6 +199,8 @@ export const TEKS_UI = {
     placeholderJudulTeks: 'Contoh: Obrolan Rapat Sprint 14 Desember',
     placeholderJudulAudio: 'Contoh: Rekaman Diskusi Bab Metodologi',
     labelTanggalKejadian: 'Tanggal kejadian acuan (opsional)',
+    bantuanTanggalKejadian:
+      'Kosongkan bila memakai hari ini. Isi jika menempel transkrip atau chat tanpa tanggal agar tenggat terbaca tepat.',
     labelRetensi: 'Penyimpanan teks mentah',
     opsiRetensi: {
       keep: 'Simpan teks mentah selama sumber ada',
