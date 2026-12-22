@@ -12,6 +12,11 @@ const skemaEnv = z.object({
     .default('postgresql://postgres:postgres@127.0.0.1:5432/notula'),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1000).max(300000).default(30000),
+  DATABASE_SSL: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
+  DATABASE_SSL_CA: z.string().trim().optional().default(''),
   DB_SCHEMA: z
     .string()
     .regex(

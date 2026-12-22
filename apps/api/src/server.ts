@@ -8,6 +8,8 @@ const koneksiDb = await bukaBasisData({
   poolMax: env.DB_POOL_MAX,
   idleTimeoutMs: env.DB_IDLE_TIMEOUT_MS,
   schema: env.DB_SCHEMA,
+  ssl: env.DATABASE_SSL,
+  sslCa: env.DATABASE_SSL_CA,
 });
 const { app, pencatat, worker } = buatAplikasi(koneksiDb, env);
 

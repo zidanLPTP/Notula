@@ -65,3 +65,9 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notula_test
         run: npm run test:e2e
+
+      - name: Audit keamanan dependensi produksi
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Verifikasi build image Docker
+        run: docker build -f docker/Dockerfile --build-arg VITE_SITE_URL=https://example.invalid -t notula:ci-check .

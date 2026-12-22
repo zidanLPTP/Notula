@@ -15,6 +15,25 @@ export interface OpsiBasisData {
   poolMax?: number;
   idleTimeoutMs?: number;
   schema?: string;
+  ssl?: boolean;
+  sslCa?: string;
+}
+
+export function buatOpsiSslPg(cfg: {
+  ssl?: boolean;
+  sslCa?: string;
+}): pg.PoolConfig['ssl'] {
+  if (!cfg.ssl) {
+    return undefined;
+  }
+  const caBersih = cfg.sslCa?.trim();
+  if (caBersih) {
+    return {
+      rejectUnauthorized: true,
+      ca: caBersih.replaceAll('\\n', '\n'),
+    };
+  }
+  return { rejectUnauthorized: true };
 }
 
 export interface KoneksiBasisData {
@@ -41,11 +60,14 @@ export async function bukaBasisData(
     typeof masukan === 'string' ? { databaseUrl: masukan } : masukan;
   const schema = opsi.schema ? validasiNamaSchema(opsi.schema) : 'public';
 
+  const ssl = buatOpsiSslPg({ ssl: opsi.ssl, sslCa: opsi.sslCa });
+
   if (schema !== 'public') {
     const adminPool = new pg.Pool({
       connectionString: opsi.databaseUrl,
       max: 1,
       connectionTimeoutMillis: 5000,
+      ...(ssl ? { ssl } : {}),
     });
     try {
       await adminPool.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
@@ -60,6 +82,7 @@ export async function bukaBasisData(
     idleTimeoutMillis: opsi.idleTimeoutMs ?? 30_000,
     connectionTimeoutMillis: 5_000,
     options: schema === 'public' ? '-c timezone=UTC' : `-c search_path=${schema},public -c timezone=UTC`,
+    ...(ssl ? { ssl } : {}),
   });
 
   const db = drizzle(pool, { schema: skema });

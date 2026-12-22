@@ -43,6 +43,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-notula}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-notula}
       DB_POOL_MAX: ${DB_POOL_MAX:-10}
       DB_IDLE_TIMEOUT_MS: ${DB_IDLE_TIMEOUT_MS:-30000}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      DATABASE_SSL_CA: ${DATABASE_SSL_CA:-}
       TRUST_PROXY: ${TRUST_PROXY:-1}
       APP_URL: ${APP_URL:-http://localhost:3001}
       CORS_ORIGIN: ${CORS_ORIGIN:-}

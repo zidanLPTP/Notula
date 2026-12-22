@@ -44,9 +44,9 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
    - `TEST_DATABASE_URL` *(khusus pengujian)*: basis data terpisah untuk `npm test` / `npm run test:e2e`.
    - `SESSION_SECRET` dan `ENCRYPTION_KEY`: minimal 32 karakter acak.
 3. **Migrasi skema dari nol & data contoh awal:**
-   Skema PostgreSQL 16 berisi **20 tabel** (termasuk `llm_providers`, kolom `search_tsv` + indeks `GIN`, `TIMESTAMPTZ`, `JSONB`, dan antrean `FOR UPDATE SKIP LOCKED`) dimigrasi otomatis saat API/seed berjalan. Untuk mengisi 1 data contoh awal (opsional):
+   Skema PostgreSQL 16 berisi **21 tabel** (termasuk `auth_tokens`, `users.email_verified_at`, `llm_providers`, kolom `search_tsv` + indeks `GIN`, `TIMESTAMPTZ`, `JSONB`, dan antrean `FOR UPDATE SKIP LOCKED`) dimigrasi otomatis saat API/seed berjalan. Untuk mengisi 1 data contoh awal (khusus non-produksi, wajib mengisi `DEMO_SEED_PASSWORD`):
    ```bash
-   npm run seed:basic
+   DEMO_SEED_PASSWORD="ganti-sandi-lokal" npm run seed:basic
    ```
 4. **Jalankan mode pengembangan (API + Web):**
    ```bash
@@ -72,7 +72,16 @@ Notula membantu tim mahasiswa, panitia, komunitas, maupun pengembang mengubah pe
    export SESSION_SECRET="$(openssl rand -hex 32)"
    export ENCRYPTION_KEY="$(openssl rand -hex 32)"
    export APP_URL="https://notula.domain-anda.id"
+   export VITE_SITE_URL="https://notula.domain-anda.id"
+   export CORS_ORIGIN="https://notula.domain-anda.id"
+   # Opsional jika memakai managed PostgreSQL bertls:
+   # export DATABASE_SSL="true"
+   # Aktifkan setelah domain pengirim Resend terverifikasi (SPF/DKIM/DMARC):
+   # export RESEND_API_KEY="re_..."
+   # export EMAIL_FROM="Notula <noreply@domain-anda.id>"
+   # export AUTH_REQUIRE_EMAIL_VERIFICATION="true"
    ```
+   Catatan: `VITE_SITE_URL` adalah *build-time arg* Docker untuk menghasilkan `canonical`, `og:url`, dan `sitemap.xml`; `SESSION_SECRET` dan `ENCRYPTION_KEY` wajib diisi eksplisit saat `NODE_ENV=production`. Compose memetakan port API ke `127.0.0.1:3001` agar aman di belakang reverse proxy host.
 2. Bangun dan jalankan container produksi (satu container API melayani berkas statis web + endpoint API):
    ```bash
    docker compose -f docker/docker-compose.yml up -d --build
@@ -99,9 +108,12 @@ npm run build       # Build seluruh workspace (shared, nlp, api, web)
 npm run lint        # Pemeriksaan ESLint (--max-warnings=0)
 npm run typecheck   # Pemeriksaan tipe TypeScript ketat
 npm test            # Uji unit & integrasi Vitest
+npm run test:coverage # Laporan cakupan kode Vitest (v8) ke coverage/lcov.info
 npm run test:e2e    # Uji end-to-end Playwright (desktop & mobile)
 npm run nlp:eval    # Evaluasi pipeline ekstraksi pada set pengembangan
 ```
+
+Catatan mutu baseline terbaru: `Security A (0)`, `Reliability C (39)`, `Maintainability A (622)`, `Hotspots A (0)`, duplikasi `1.5%`, serta cakupan baris Vitest `62.31%` (`packages/nlp` `93.97%`, `packages/shared` `83.19%`, `apps/api` `76.49%`, `apps/web` `20.66%`; `SonarQube` gabungan line+branch `57.2%`).
 
 ---
 
