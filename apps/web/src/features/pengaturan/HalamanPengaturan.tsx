@@ -1,21 +1,39 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek } from '../../hooks/useProyek.js';
-import { useSesi, useSuntingProfil } from '../../hooks/useSesi.js';
+import { useKirimUlangVerifikasi, useSesi, useSuntingProfil } from '../../hooks/useSesi.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanPengaturan() {
   const { data: profil } = useSesi();
   const { data: daftarProyek = [] } = useDaftarProyek();
   const suntingProfil = useSuntingProfil();
+  const kirimUlangMutation = useKirimUlangVerifikasi();
 
   const [nama, setNama] = useState<string | null>(null);
   const [zona, setZona] = useState<string | null>(null);
   const [statusSimpan, setStatusSimpan] = useState('');
+  const [pesanVerifikasi, setPesanVerifikasi] = useState('');
+  const [cooldownDetik, setCooldownDetik] = useState(0);
+
+  useEffect(() => {
+    if (cooldownDetik <= 0) return;
+    const timer = window.setTimeout(() => setCooldownDetik((d) => Math.max(0, d - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldownDetik]);
 
   const namaTampil = nama ?? profil?.user.name ?? '';
   const zonaTampil = zona ?? profil?.user.tz ?? 'Asia/Jakarta';
+  const emailTerverifikasi = Boolean(profil?.user.emailVerified);
+
+  const tanganiKirimUlangVerifikasi = async () => {
+    const email = profil?.user.email;
+    if (!email || cooldownDetik > 0) return;
+    await kirimUlangMutation.mutateAsync({ email });
+    setPesanVerifikasi(TEKS_UI.auth.kirimUlangSukses);
+    setCooldownDetik(60);
+  };
 
   const tanganiSimpanProfil = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,6 +119,41 @@ export function HalamanPengaturan() {
                 <option value="Asia/Makassar">Asia/Makassar (WITA)</option>
                 <option value="Asia/Jayapura">Asia/Jayapura (WIT)</option>
               </select>
+            </div>
+
+            <div>
+              <span className="block text-sm font-medium">{TEKS_UI.auth.labelStatusEmail}</span>
+              <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                <span className="text-sm text-[var(--text-muted)]">{profil?.user.email ?? ''}</span>
+                <span
+                  className={
+                    emailTerverifikasi
+                      ? 'rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--success)]'
+                      : 'rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--warning)]'
+                  }
+                >
+                  {emailTerverifikasi
+                    ? TEKS_UI.auth.emailTerverifikasi
+                    : TEKS_UI.auth.emailBelumTerverifikasi}
+                </span>
+                {!emailTerverifikasi && profil?.user.email ? (
+                  <button
+                    type="button"
+                    disabled={cooldownDetik > 0 || kirimUlangMutation.isPending}
+                    onClick={() => void tanganiKirimUlangVerifikasi()}
+                    className="text-xs font-medium text-[var(--info)] hover:underline disabled:no-underline disabled:opacity-60"
+                  >
+                    {cooldownDetik > 0
+                      ? TEKS_UI.auth.kirimUlangCooldown.replace('{detik}', String(cooldownDetik))
+                      : TEKS_UI.auth.kirimUlangVerifikasi}
+                  </button>
+                ) : null}
+              </div>
+              {pesanVerifikasi ? (
+                <p role="status" className="mt-2 text-xs text-[var(--success)]">
+                  {pesanVerifikasi}
+                </p>
+              ) : null}
             </div>
 
             <button

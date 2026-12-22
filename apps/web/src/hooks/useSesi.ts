@@ -1,5 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { MasukanDaftar, MasukanMasuk, MasukanSuntingProfil, ProfilSaya } from '@notula/shared';
+import type {
+  HasilDaftar,
+  MasukanDaftar,
+  MasukanKirimUlangVerifikasi,
+  MasukanLupaSandi,
+  MasukanMasuk,
+  MasukanResetSandi,
+  MasukanSuntingProfil,
+  MasukanVerifikasiEmail,
+  ProfilSaya,
+} from '@notula/shared';
 import { GalatApi, panggilApi, resetCacheCsrf } from '../lib/klien-api.js';
 
 export const KUNCI_SESI = ['sesi-saya'] as const;
@@ -26,10 +36,12 @@ export function useDaftar() {
   const klien = useQueryClient();
   return useMutation({
     mutationFn: (masukan: MasukanDaftar) =>
-      panggilApi<ProfilSaya>('/api/v1/auth/register', { method: 'POST', body: masukan }),
+      panggilApi<HasilDaftar>('/api/v1/auth/register', { method: 'POST', body: masukan }),
     onSuccess: (data) => {
       resetCacheCsrf();
-      klien.setQueryData(KUNCI_SESI, data);
+      if (!data.requiresVerification) {
+        klien.setQueryData(KUNCI_SESI, { user: data.user, workspace: data.workspace });
+      }
     },
   });
 }
@@ -67,5 +79,57 @@ export function useSuntingProfil() {
     onSuccess: (data) => {
       klien.setQueryData(KUNCI_SESI, data);
     },
+  });
+}
+
+export function useLupaSandi() {
+  return useMutation({
+    mutationFn: (masukan: MasukanLupaSandi) =>
+      panggilApi<{ ok: boolean; message: string }>('/api/v1/auth/forgot-password', {
+        method: 'POST',
+        body: masukan,
+      }),
+  });
+}
+
+export function useResetSandi() {
+  const klien = useQueryClient();
+  return useMutation({
+    mutationFn: (masukan: MasukanResetSandi) =>
+      panggilApi<{ ok: boolean; message: string }>('/api/v1/auth/reset-password', {
+        method: 'POST',
+        body: masukan,
+      }),
+    onSuccess: () => {
+      resetCacheCsrf();
+      klien.setQueryData(KUNCI_SESI, null);
+    },
+  });
+}
+
+export function useVerifikasiEmail() {
+  const klien = useQueryClient();
+  return useMutation({
+    mutationFn: (masukan: MasukanVerifikasiEmail) =>
+      panggilApi<{ ok: boolean; emailVerified: boolean; message: string }>(
+        '/api/v1/auth/verify-email',
+        {
+          method: 'POST',
+          body: masukan,
+        },
+      ),
+    onSuccess: () => {
+      void klien.invalidateQueries({ queryKey: KUNCI_SESI });
+    },
+  });
+}
+
+export function useKirimUlangVerifikasi() {
+  return useMutation({
+    mutationFn: (masukan: MasukanKirimUlangVerifikasi) =>
+      panggilApi<{ ok: boolean; message: string }>('/api/v1/auth/resend-verification', {
+        method: 'POST',
+        body: masukan,
+      }),
   });
 }

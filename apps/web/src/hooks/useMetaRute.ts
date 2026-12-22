@@ -56,6 +56,27 @@ export function tentukanMetaRute(pathname: string): KonfigurasiMeta {
       robots: 'noindex, nofollow',
     };
   }
+  if (bersih === '/forgot-password') {
+    return {
+      title: 'Lupa Kata Sandi - Notula',
+      description: 'Minta tautan untuk mengatur ulang kata sandi akun Notula Anda.',
+      robots: 'noindex, nofollow',
+    };
+  }
+  if (bersih === '/reset-password') {
+    return {
+      title: 'Atur Ulang Kata Sandi - Notula',
+      description: 'Buat kata sandi baru untuk akun Notula Anda.',
+      robots: 'noindex, nofollow',
+    };
+  }
+  if (bersih === '/verify-email') {
+    return {
+      title: 'Verifikasi Email - Notula',
+      description: 'Verifikasi alamat email akun Notula Anda.',
+      robots: 'noindex, nofollow',
+    };
+  }
   if (bersih.startsWith('/share') || bersih.startsWith('/s/')) {
     return {
       title: 'Tautan Proyek - Notula',

@@ -1,21 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaMasuk, type MasukanMasuk } from '@notula/shared';
-import { useMasuk } from '../../hooks/useSesi.js';
+import { useKirimUlangVerifikasi, useMasuk } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanMasuk() {
   const navigasi = useNavigate();
   const masukMutation = useMasuk();
+  const kirimUlangMutation = useKirimUlangVerifikasi();
   const [lihatSandi, setLihatSandi] = useState(false);
+  const [cooldownDetik, setCooldownDetik] = useState(0);
+  const [pesanKirimUlang, setPesanKirimUlang] = useState('');
+
+  useEffect(() => {
+    if (cooldownDetik <= 0) return;
+    const timer = window.setTimeout(() => setCooldownDetik((d) => Math.max(0, d - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldownDetik]);
 
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<MasukanMasuk>({
     resolver: zodResolver(skemaMasuk) as never,
@@ -23,11 +33,28 @@ export function HalamanMasuk() {
   });
 
   const tanganiMasuk = async (data: MasukanMasuk) => {
+    setPesanKirimUlang('');
     try {
       await masukMutation.mutateAsync(data);
       navigasi('/dashboard', { replace: true });
     } catch {
       // Galat ditampilkan lewat masukMutation.error.
+    }
+  };
+
+  const belumTerverifikasi =
+    masukMutation.error instanceof GalatApi &&
+    masukMutation.error.kode === 'EMAIL_BELUM_TERVERIFIKASI';
+
+  const tanganiKirimUlang = async () => {
+    const email = getValues('email').trim();
+    if (!email || cooldownDetik > 0) return;
+    try {
+      await kirimUlangMutation.mutateAsync({ email });
+      setPesanKirimUlang(TEKS_UI.auth.kirimUlangSukses);
+      setCooldownDetik(60);
+    } catch {
+      // Biarkan user mencoba lagi setelah jeda.
     }
   };
 
@@ -49,10 +76,33 @@ export function HalamanMasuk() {
         {pesanGalat ? (
           <div
             role="alert"
-            className="rounded-lg border border-[var(--danger)] bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]"
+            className="space-y-2 rounded-lg border border-[var(--danger)] bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]"
           >
-            {pesanGalat}
+            <p>{pesanGalat}</p>
+            {belumTerverifikasi ? (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  disabled={cooldownDetik > 0 || kirimUlangMutation.isPending}
+                  onClick={() => void tanganiKirimUlang()}
+                  className="text-xs font-medium underline disabled:no-underline disabled:opacity-70"
+                >
+                  {cooldownDetik > 0
+                    ? TEKS_UI.auth.kirimUlangCooldown.replace('{detik}', String(cooldownDetik))
+                    : TEKS_UI.auth.kirimUlangVerifikasi}
+                </button>
+              </div>
+            ) : null}
           </div>
+        ) : null}
+
+        {pesanKirimUlang ? (
+          <p
+            role="status"
+            className="rounded-lg border border-[var(--border)] bg-[var(--success-soft)] px-3 py-2 text-xs text-[var(--success)]"
+          >
+            {pesanKirimUlang}
+          </p>
         ) : null}
 
         <div>
@@ -76,9 +126,14 @@ export function HalamanMasuk() {
         </div>
 
         <div>
-          <label htmlFor="masuk-sandi" className="block text-sm font-medium text-[var(--text)]">
-            {TEKS_UI.auth.labelSandi}
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="masuk-sandi" className="block text-sm font-medium text-[var(--text)]">
+              {TEKS_UI.auth.labelSandi}
+            </label>
+            <Link to="/forgot-password" className="text-xs font-medium text-[var(--info)] hover:underline">
+              {TEKS_UI.auth.tautanLupaSandi}
+            </Link>
+          </div>
           <div className="relative mt-1.5">
             <input
               id="masuk-sandi"

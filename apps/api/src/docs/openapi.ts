@@ -12,8 +12,11 @@ import {
   skemaEventKalender,
   skemaFilterItem,
   skemaGabungItem,
+  skemaHasilDaftar,
   skemaHasilTesPenyedia,
   skemaItem,
+  skemaKirimUlangVerifikasi,
+  skemaLupaSandi,
   skemaMasuk,
   skemaMutasiTamu,
   skemaOrang,
@@ -24,6 +27,7 @@ import {
   skemaProyek,
   skemaQueryCariGlobal,
   skemaQueryKalender,
+  skemaResetSandi,
   skemaResponBuatSumber,
   skemaResponShared,
   skemaShareLink,
@@ -41,6 +45,7 @@ import {
   skemaTanyaProyekRespon,
   skemaTerimaProposal,
   skemaUbahPenyediaPemeriksaan,
+  skemaVerifikasiEmail,
 } from '@notula/shared';
 import { z } from 'zod';
 
@@ -138,7 +143,7 @@ export function buatSpesifikasiOpenApi() {
     responses: {
       201: {
         description: 'Akun berhasil dibuat',
-        content: { 'application/json': { schema: skemaProfilSaya } },
+        content: { 'application/json': { schema: skemaHasilDaftar } },
       },
       400: responGalat[400],
     },
@@ -158,6 +163,95 @@ export function buatSpesifikasiOpenApi() {
         content: { 'application/json': { schema: skemaProfilSaya } },
       },
       401: responGalat[401],
+      403: responGalat[403],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/auth/forgot-password',
+    tags: ['Autentikasi'],
+    summary: 'Minta tautan atur ulang kata sandi melalui email (respons netral anti-enumerasi)',
+    request: {
+      body: { content: { 'application/json': { schema: skemaLupaSandi } } },
+    },
+    responses: {
+      200: {
+        description: 'Permintaan diproses secara netral',
+        content: {
+          'application/json': {
+            schema: z.object({ ok: z.boolean(), message: z.string() }),
+          },
+        },
+      },
+      400: responGalat[400],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/auth/reset-password',
+    tags: ['Autentikasi'],
+    summary: 'Atur ulang kata sandi dengan token satu kali pakai dan cabut semua sesi aktif',
+    request: {
+      body: { content: { 'application/json': { schema: skemaResetSandi } } },
+    },
+    responses: {
+      200: {
+        description: 'Kata sandi berhasil diperbarui',
+        content: {
+          'application/json': {
+            schema: z.object({ ok: z.boolean(), message: z.string() }),
+          },
+        },
+      },
+      400: responGalat[400],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/auth/verify-email',
+    tags: ['Autentikasi'],
+    summary: 'Verifikasi alamat email pemilik menggunakan token satu kali pakai',
+    request: {
+      body: { content: { 'application/json': { schema: skemaVerifikasiEmail } } },
+    },
+    responses: {
+      200: {
+        description: 'Alamat email berhasil diverifikasi',
+        content: {
+          'application/json': {
+            schema: z.object({
+              ok: z.boolean(),
+              emailVerified: z.boolean(),
+              message: z.string(),
+            }),
+          },
+        },
+      },
+      400: responGalat[400],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/auth/resend-verification',
+    tags: ['Autentikasi'],
+    summary: 'Kirim ulang tautan verifikasi email (respons netral dengan cooldown 60 detik)',
+    request: {
+      body: { content: { 'application/json': { schema: skemaKirimUlangVerifikasi } } },
+    },
+    responses: {
+      200: {
+        description: 'Permintaan diproses secara netral',
+        content: {
+          'application/json': {
+            schema: z.object({ ok: z.boolean(), message: z.string() }),
+          },
+        },
+      },
+      400: responGalat[400],
     },
   });
 

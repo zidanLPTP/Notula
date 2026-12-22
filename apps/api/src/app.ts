@@ -43,6 +43,7 @@ import { buatRouterProyek } from './modul/proyek/proyek.routes.js';
 import { SttService, type FungsiFetchStt } from './modul/stt/stt.service.js';
 import { buatRouterStt } from './modul/stt/stt.routes.js';
 import { BudgetLlmRepository } from './llm/budget.js';
+import type { FungsiFetchEmail } from './email/resend.js';
 import type { FetchLlmFn } from './llm/adapter.js';
 import { TanyaRepository } from './modul/tanya/tanya.repository.js';
 import { TanyaService } from './modul/tanya/tanya.service.js';
@@ -54,6 +55,7 @@ import { buatRouterSumber } from './modul/sumber/sumber.routes.js';
 export interface OpsiAplikasi {
   fetchStt?: FungsiFetchStt;
   fetchLlm?: FetchLlmFn;
+  fetchEmail?: FungsiFetchEmail;
 }
 
 export function buatAplikasi(
@@ -98,7 +100,19 @@ export function buatAplikasi(
   }
 
   const authRepo = new AuthRepository(koneksiDb.db, koneksiDb.pool, koneksiDb.schema);
-  const authService = new AuthService(authRepo);
+  const authService = new AuthService(authRepo, {
+    requireEmailVerification: env.AUTH_REQUIRE_EMAIL_VERIFICATION,
+    appUrl: env.APP_URL,
+    corsOrigin: env.CORS_ORIGIN,
+    emailConfig: {
+      nodeEnv: env.NODE_ENV,
+      resendApiKey: env.RESEND_API_KEY,
+      emailFrom: env.EMAIL_FROM,
+      emailReplyTo: env.EMAIL_REPLY_TO,
+    },
+    fetchEmail: opsi.fetchEmail,
+    logger: pencatat,
+  });
   const wajibAuth = buatMiddlewareAuth(authRepo);
   const rateLimiterAuth = buatRateLimiterAuth(env.NODE_ENV !== 'test');
 
@@ -220,6 +234,9 @@ export function buatAplikasi(
     '/settings',
     '/login',
     '/register',
+    '/forgot-password',
+    '/reset-password',
+    '/verify-email',
     '/share',
     '/s',
   ];

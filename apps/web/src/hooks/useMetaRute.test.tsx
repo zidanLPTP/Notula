@@ -23,6 +23,9 @@ describe('useMetaRute', () => {
     expect(tentukanMetaRute('/share/abc').robots).toBe('noindex, nofollow');
     expect(tentukanMetaRute('/s/token-rahasia').robots).toBe('noindex, nofollow');
     expect(tentukanMetaRute('/login').robots).toBe('noindex, nofollow');
+    expect(tentukanMetaRute('/forgot-password').robots).toBe('noindex, nofollow');
+    expect(tentukanMetaRute('/reset-password').robots).toBe('noindex, nofollow');
+    expect(tentukanMetaRute('/verify-email').robots).toBe('noindex, nofollow');
   });
 
   it('memperbarui document.title dan meta robots pada DOM', () => {

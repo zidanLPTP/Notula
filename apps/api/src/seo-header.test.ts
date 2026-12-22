@@ -22,8 +22,16 @@ describe('Header X-Robots-Tag untuk rute privat vs publik', () => {
     await ctxDb?.bersihkan();
   });
 
-  it('memasang X-Robots-Tag noindex, nofollow pada /dashboard, /share/token, /s/token, dan /login', async () => {
-    for (const p of ['/dashboard', '/share/token', '/s/token', '/login']) {
+  it('memasang X-Robots-Tag noindex, nofollow pada /dashboard, /share/token, /s/token, dan rute auth', async () => {
+    for (const p of [
+      '/dashboard',
+      '/share/token',
+      '/s/token',
+      '/login',
+      '/forgot-password',
+      '/reset-password',
+      '/verify-email',
+    ]) {
       const res = await request(app).get(p);
       expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
     }

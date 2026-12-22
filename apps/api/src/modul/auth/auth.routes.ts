@@ -1,5 +1,13 @@
 import { Router, type RequestHandler } from 'express';
-import { skemaDaftar, skemaMasuk, skemaSuntingProfil } from '@notula/shared';
+import {
+  skemaDaftar,
+  skemaKirimUlangVerifikasi,
+  skemaLupaSandi,
+  skemaMasuk,
+  skemaResetSandi,
+  skemaSuntingProfil,
+  skemaVerifikasiEmail,
+} from '@notula/shared';
 import { ambilSesiPemilik, NAMA_COOKIE_SESI } from '../../middleware/auth.js';
 import { validasiPayload } from '../../middleware/validate.js';
 import type { AuthService } from './auth.service.js';
@@ -28,9 +36,11 @@ export function buatRouterAuth(params: {
   router.post('/auth/register', rateLimiterAuth, async (req, res, next) => {
     try {
       const masukan = validasiPayload(skemaDaftar, req.body);
-      const { profil, tokenMentah } = await service.daftar(masukan);
-      aturCookieSesi(res, tokenMentah);
-      res.status(201).json(profil);
+      const { profil, tokenMentah, requiresVerification } = await service.daftar(masukan);
+      if (tokenMentah) {
+        aturCookieSesi(res, tokenMentah);
+      }
+      res.status(201).json({ ...profil, requiresVerification });
     } catch (err) {
       next(err);
     }
@@ -42,6 +52,44 @@ export function buatRouterAuth(params: {
       const { profil, tokenMentah } = await service.masuk(masukan);
       aturCookieSesi(res, tokenMentah);
       res.json(profil);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/auth/forgot-password', rateLimiterAuth, async (req, res, next) => {
+    try {
+      const masukan = validasiPayload(skemaLupaSandi, req.body);
+      res.json(await service.mintaResetSandi(masukan));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/auth/reset-password', rateLimiterAuth, async (req, res, next) => {
+    try {
+      const masukan = validasiPayload(skemaResetSandi, req.body);
+      const hasil = await service.resetSandi(masukan);
+      res.clearCookie(NAMA_COOKIE_SESI, { path: '/' });
+      res.json(hasil);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/auth/verify-email', rateLimiterAuth, async (req, res, next) => {
+    try {
+      const masukan = validasiPayload(skemaVerifikasiEmail, req.body);
+      res.json(await service.verifikasiEmail(masukan));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/auth/resend-verification', rateLimiterAuth, async (req, res, next) => {
+    try {
+      const masukan = validasiPayload(skemaKirimUlangVerifikasi, req.body);
+      res.json(await service.kirimUlangVerifikasi(masukan));
     } catch (err) {
       next(err);
     }

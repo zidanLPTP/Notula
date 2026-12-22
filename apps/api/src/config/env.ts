@@ -42,6 +42,14 @@ const skemaEnv = z.object({
   LLM_BASE_URL: z.string().trim().optional().default(''),
   LLM_MODEL: z.string().trim().optional().default(''),
   LLM_API_KEY: z.string().trim().optional().default(''),
+  RESEND_API_KEY: z.string().trim().optional().default(''),
+  EMAIL_FROM: z.string().trim().optional().default(''),
+  EMAIL_REPLY_TO: z.string().trim().optional().default(''),
+  APP_URL: z.string().trim().optional().default(''),
+  AUTH_REQUIRE_EMAIL_VERIFICATION: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   API_DOCS_ENABLED: z
     .string()
     .default('true')
