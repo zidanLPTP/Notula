@@ -154,7 +154,7 @@ export function SorotanFiturNotula() {
         el.style.setProperty('--tx', `${x + (idx - 1) * 18}px`);
         el.style.setProperty('--ty', `${y - 26}px`);
         el.classList.remove('aktif');
-        void el.offsetWidth;
+        el.getBoundingClientRect();
         el.classList.add('aktif');
       });
     };
@@ -191,7 +191,7 @@ export function SorotanFiturNotula() {
         const k = kartuRefs.current[seg];
         if (k) {
           k.classList.remove('mendarat');
-          void k.offsetWidth;
+          k.getBoundingClientRect();
           k.classList.add('mendarat');
         }
       }

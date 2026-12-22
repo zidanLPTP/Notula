@@ -30,7 +30,7 @@ export function buatOpsiSslPg(cfg: {
   if (caBersih) {
     return {
       rejectUnauthorized: true,
-      ca: caBersih.replaceAll('\\n', '\n'),
+      ca: caBersih.replaceAll(String.raw`\n`, '\n'),
     };
   }
   return { rejectUnauthorized: true };

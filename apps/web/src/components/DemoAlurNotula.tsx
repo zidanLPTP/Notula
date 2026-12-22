@@ -281,7 +281,7 @@ export function DemoAlurNotula() {
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     el.classList.remove('aktif');
-    void el.offsetWidth;
+    el.getBoundingClientRect();
     el.classList.add('aktif');
   };
 
