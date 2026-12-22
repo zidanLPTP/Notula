@@ -1,7 +1,8 @@
-import { and, count, eq, gt, isNull } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
 import type pg from 'pg';
 import { bersihkanFisikRetensi, type BasisDataNotula } from '../../db/client.js';
 import {
+  authTokens,
   itemMentions,
   items,
   labelSamples,
@@ -138,6 +139,7 @@ export class AuthRepository {
         name: user.name,
         email: user.email,
         tz: user.tz,
+        emailVerified: Boolean(user.email_verified_at),
         created_at: user.created_at,
       },
       workspace: {
@@ -229,5 +231,85 @@ export class AuthRepository {
     } catch {
       // Abaikan bila tidak diizinkan pada koneksi pool terbatas.
     }
+  }
+
+  async ambilWaktuTokenTerbaru(
+    userId: string,
+    type: 'verify_email' | 'reset_password',
+  ): Promise<string | null> {
+    const [baris] = await this.db
+      .select({ createdAt: authTokens.created_at })
+      .from(authTokens)
+      .where(and(eq(authTokens.user_id, userId), eq(authTokens.type, type)))
+      .orderBy(desc(authTokens.created_at))
+      .limit(1);
+    return baris?.createdAt ?? null;
+  }
+
+  async terbitkanTokenAuth(data: {
+    id: string;
+    userId: string;
+    type: 'verify_email' | 'reset_password';
+    tokenHash: string;
+    expiresAt: string;
+    nowIso: string;
+  }) {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(authTokens)
+        .set({ used_at: data.nowIso })
+        .where(
+          and(
+            eq(authTokens.user_id, data.userId),
+            eq(authTokens.type, data.type),
+            isNull(authTokens.used_at),
+          ),
+        );
+
+      await tx.insert(authTokens).values({
+        id: data.id,
+        user_id: data.userId,
+        type: data.type,
+        token_hash: data.tokenHash,
+        expires_at: data.expiresAt,
+        used_at: null,
+        created_at: data.nowIso,
+      });
+    });
+  }
+
+  async konsumsiTokenAuthAtomik(
+    tokenHash: string,
+    type: 'verify_email' | 'reset_password',
+    nowIso: string,
+  ): Promise<{ userId: string } | null> {
+    const [baris] = await this.db
+      .update(authTokens)
+      .set({ used_at: nowIso })
+      .where(
+        and(
+          eq(authTokens.token_hash, tokenHash),
+          eq(authTokens.type, type),
+          isNull(authTokens.used_at),
+          gt(authTokens.expires_at, nowIso),
+        ),
+      )
+      .returning({ userId: authTokens.user_id });
+
+    return baris ?? null;
+  }
+
+  async tandaiEmailTerverifikasi(userId: string, nowIso: string) {
+    await this.db
+      .update(users)
+      .set({ email_verified_at: nowIso })
+      .where(and(eq(users.id, userId), isNull(users.email_verified_at)));
+  }
+
+  async perbaruiSandiDanCabutSesi(userId: string, passwordHash: string) {
+    await this.db.transaction(async (tx) => {
+      await tx.update(users).set({ password_hash: passwordHash }).where(eq(users.id, userId));
+      await tx.delete(sessions).where(eq(sessions.user_id, userId));
+    });
   }
 }

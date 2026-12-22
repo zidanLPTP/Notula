@@ -26,6 +26,7 @@ export const users = pgTable('users', {
   password_hash: text('password_hash').notNull(),
   name: text('name').notNull(),
   tz: text('tz').notNull().default('Asia/Jakarta'),
+  email_verified_at: timestamptzIso('email_verified_at', { withTimezone: true, mode: 'string' }),
   created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
 
@@ -105,6 +106,25 @@ export const sessions = pgTable(
     created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
   },
   (tabel) => [index('idx_sessions_expires').on(tabel.expires_at)],
+);
+
+export const authTokens = pgTable(
+  'auth_tokens',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    token_hash: text('token_hash').notNull().unique(),
+    expires_at: timestamptzIso('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    used_at: timestamptzIso('used_at', { withTimezone: true, mode: 'string' }),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (tabel) => [
+    index('idx_auth_tokens_user_type_created').on(tabel.user_id, tabel.type, tabel.created_at),
+    index('idx_auth_tokens_expires').on(tabel.expires_at),
+  ],
 );
 
 export const sources = pgTable(

@@ -38,6 +38,7 @@ export const skemaPengguna = z.object({
   name: z.string(),
   email: z.string().email(),
   tz: z.string(),
+  emailVerified: z.boolean().default(false),
   created_at: z.string(),
 });
 
@@ -53,8 +54,47 @@ export const skemaProfilSaya = z.object({
   workspace: skemaRuangKerjaAktif,
 });
 
+export const skemaLupaSandi = z
+  .object({
+    email: z.string().trim().email('Alamat email tidak valid').max(180).toLowerCase(),
+  })
+  .strict();
+
+export const skemaResetSandi = z
+  .object({
+    token: z.string().trim().min(16, 'Tautan atur ulang tidak valid').max(256),
+    password: z
+      .string()
+      .min(8, 'Kata sandi minimal 8 karakter')
+      .max(128, 'Kata sandi maksimal 128 karakter'),
+  })
+  .strict();
+
+export const skemaVerifikasiEmail = z
+  .object({
+    token: z.string().trim().min(16, 'Tautan verifikasi tidak valid').max(256),
+  })
+  .strict();
+
+export const skemaKirimUlangVerifikasi = z
+  .object({
+    email: z.string().trim().email('Alamat email tidak valid').max(180).toLowerCase(),
+  })
+  .strict();
+
+export const skemaHasilDaftar = z.object({
+  user: skemaPengguna,
+  workspace: skemaRuangKerjaAktif,
+  requiresVerification: z.boolean().default(false),
+});
+
 export type MasukanDaftar = z.infer<typeof skemaDaftar>;
 export type MasukanMasuk = z.infer<typeof skemaMasuk>;
 export type MasukanSuntingProfil = z.infer<typeof skemaSuntingProfil>;
+export type MasukanLupaSandi = z.infer<typeof skemaLupaSandi>;
+export type MasukanResetSandi = z.infer<typeof skemaResetSandi>;
+export type MasukanVerifikasiEmail = z.infer<typeof skemaVerifikasiEmail>;
+export type MasukanKirimUlangVerifikasi = z.infer<typeof skemaKirimUlangVerifikasi>;
 export type PenggunaPublik = z.infer<typeof skemaPengguna>;
 export type ProfilSaya = z.infer<typeof skemaProfilSaya>;
+export type HasilDaftar = z.infer<typeof skemaHasilDaftar>;

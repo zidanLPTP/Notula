@@ -2,7 +2,10 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SkeletonLayar } from '../components/SkeletonLayar.js';
 import { HalamanDaftar } from '../features/auth/HalamanDaftar.js';
+import { HalamanLupaSandi } from '../features/auth/HalamanLupaSandi.js';
 import { HalamanMasuk } from '../features/auth/HalamanMasuk.js';
+import { HalamanResetSandi } from '../features/auth/HalamanResetSandi.js';
+import { HalamanVerifikasiEmail } from '../features/auth/HalamanVerifikasiEmail.js';
 import { LayoutAuth } from '../features/auth/LayoutAuth.js';
 import { HalamanPrivasi } from '../features/publik/HalamanPrivasi.js';
 import { HalamanTidakDitemukan } from '../features/publik/HalamanTidakDitemukan.js';
@@ -150,6 +153,9 @@ export function RuteAplikasi() {
         <Route element={<LayoutAuth />}>
           <Route path="/login" element={<HalamanMasuk />} />
           <Route path="/register" element={<HalamanDaftar />} />
+          <Route path="/forgot-password" element={<HalamanLupaSandi />} />
+          <Route path="/reset-password" element={<HalamanResetSandi />} />
+          <Route path="/verify-email" element={<HalamanVerifikasiEmail />} />
         </Route>
         <Route path="/privacy" element={<HalamanPrivasi />} />
         <Route path="/s/:token" element={<HalamanTamuBerbagi />} />

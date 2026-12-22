@@ -36,6 +36,13 @@
       "when": 1797760000000,
       "tag": "0004_llm_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797868800000,
+      "tag": "0005_auth_email_tokens",
+      "breakpoints": true
     }
   ]
 }

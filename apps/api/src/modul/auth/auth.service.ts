@@ -1,13 +1,138 @@
-import type { MasukanDaftar, MasukanMasuk, MasukanSuntingProfil } from '@notula/shared';
+import type {
+  MasukanDaftar,
+  MasukanKirimUlangVerifikasi,
+  MasukanLupaSandi,
+  MasukanMasuk,
+  MasukanResetSandi,
+  MasukanSuntingProfil,
+  MasukanVerifikasiEmail,
+} from '@notula/shared';
+import type { Logger } from 'pino';
+import {
+  kirimEmail,
+  type FungsiFetchEmail,
+  type KonfigurasiEmail,
+} from '../../email/resend.js';
+import {
+  buatEmailKonfirmasiSandiDiubah,
+  buatEmailResetSandi,
+  buatEmailVerifikasi,
+} from '../../email/template.js';
 import { GalatAplikasi } from '../../infra/error.js';
 import { hashKataSandi, verifikasiKataSandi } from '../../infra/sandi.js';
 import { buatIdUnik, buatTokenAcak, hashToken } from '../../infra/token.js';
 import type { AuthRepository } from './auth.repository.js';
 
 const MASA_BERLAKU_SESI_MS = 1000 * 60 * 60 * 24 * 7; // 7 hari
+const MASA_BERLAKU_VERIFIKASI_JAM = 24;
+const MASA_BERLAKU_VERIFIKASI_MS = 1000 * 60 * 60 * MASA_BERLAKU_VERIFIKASI_JAM;
+const MASA_BERLAKU_RESET_MENIT = 60;
+const MASA_BERLAKU_RESET_MS = 1000 * 60 * MASA_BERLAKU_RESET_MENIT;
+const COOLDOWN_KIRIM_EMAIL_MS = 60_000;
+
+export interface OpsiAuthService {
+  requireEmailVerification?: boolean;
+  appUrl?: string;
+  corsOrigin?: string;
+  emailConfig?: KonfigurasiEmail;
+  fetchEmail?: FungsiFetchEmail;
+  logger?: Logger;
+}
+
+export function tentukanOriginAplikasi(appUrl?: string, corsOrigin?: string): string {
+  const kandidat = [appUrl ?? '', ...(corsOrigin ?? '').split(',')];
+  for (const mentah of kandidat) {
+    const bersih = mentah.trim().replace(/\/+$/, '');
+    if (!bersih) continue;
+    try {
+      const parsed = new URL(bersih);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+      }
+    } catch {
+      // Abaikan kandidat URL yang tidak valid.
+    }
+  }
+  return 'http://127.0.0.1:5173';
+}
+
+function formatWaktuWib(iso: string): string {
+  try {
+    return (
+      new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'Asia/Jakarta',
+      }).format(new Date(iso)) + ' WIB'
+    );
+  } catch {
+    return iso;
+  }
+}
 
 export class AuthService {
-  constructor(private readonly repo: AuthRepository) {}
+  private readonly requireEmailVerification: boolean;
+  private readonly originAplikasi: string;
+  private readonly emailConfig: KonfigurasiEmail;
+  private readonly fetchEmail?: FungsiFetchEmail;
+  private readonly logger?: Logger;
+
+  constructor(
+    private readonly repo: AuthRepository,
+    opsi: OpsiAuthService = {},
+  ) {
+    this.requireEmailVerification = opsi.requireEmailVerification ?? false;
+    this.originAplikasi = tentukanOriginAplikasi(opsi.appUrl, opsi.corsOrigin);
+    this.emailConfig = opsi.emailConfig ?? {
+      nodeEnv: 'test',
+      resendApiKey: '',
+      emailFrom: '',
+    };
+    this.fetchEmail = opsi.fetchEmail;
+    this.logger = opsi.logger;
+  }
+
+  private async kirimEmailVerifikasiUntuk(pengguna: {
+    id: string;
+    name: string;
+    email: string;
+  }): Promise<boolean> {
+    const now = new Date();
+    const waktuTerakhir = await this.repo.ambilWaktuTokenTerbaru(pengguna.id, 'verify_email');
+    if (waktuTerakhir) {
+      const selisih = now.getTime() - new Date(waktuTerakhir).getTime();
+      if (selisih < COOLDOWN_KIRIM_EMAIL_MS) {
+        return false;
+      }
+    }
+
+    const tokenMentah = buatTokenAcak(32);
+    const tokenHash = hashToken(tokenMentah);
+    const expiresAt = new Date(now.getTime() + MASA_BERLAKU_VERIFIKASI_MS).toISOString();
+
+    await this.repo.terbitkanTokenAuth({
+      id: buatIdUnik(),
+      userId: pengguna.id,
+      type: 'verify_email',
+      tokenHash,
+      expiresAt,
+      nowIso: now.toISOString(),
+    });
+
+    const url = `${this.originAplikasi}/verify-email?token=${encodeURIComponent(tokenMentah)}`;
+    const pesan = buatEmailVerifikasi({
+      to: pengguna.email,
+      nama: pengguna.name,
+      url,
+      berlakuJam: MASA_BERLAKU_VERIFIKASI_JAM,
+    });
+
+    await kirimEmail(pesan, this.emailConfig, {
+      fetchFn: this.fetchEmail,
+      logger: this.logger,
+    });
+    return true;
+  }
 
   async daftar(masukan: MasukanDaftar) {
     const sudahAda = await this.repo.cariPenggunaDenganEmail(masukan.email);
@@ -36,12 +161,34 @@ export class AuthService {
       nowIso: now.toISOString(),
     });
 
+    // Bila verifikasi wajib aktif, cabut sesi awal agar pengguna memverifikasi email dulu.
+    if (this.requireEmailVerification) {
+      await this.repo.hapusSesiDenganId(sessionId);
+    }
+
+    try {
+      await this.kirimEmailVerifikasiUntuk({
+        id: userId,
+        name: masukan.name,
+        email: masukan.email,
+      });
+    } catch {
+      this.logger?.warn(
+        { event: 'email_verifikasi_gagal_saat_daftar' },
+        'Gagal mengirim email verifikasi awal setelah registrasi.',
+      );
+    }
+
     const profil = await this.repo.ambilProfilLengkap(userId, workspaceId);
     if (!profil) {
       throw new GalatAplikasi(500, 'GALAT_INTERNAL', 'Gagal menyiapkan profil baru.');
     }
 
-    return { profil, tokenMentah };
+    return {
+      profil,
+      tokenMentah: this.requireEmailVerification ? null : tokenMentah,
+      requiresVerification: this.requireEmailVerification,
+    };
   }
 
   async masuk(masukan: MasukanMasuk) {
@@ -53,6 +200,14 @@ export class AuthService {
     const cocok = await verifikasiKataSandi(masukan.password, pengguna.password_hash);
     if (!cocok) {
       throw new GalatAplikasi(401, 'KREDENSIAL_SALAH', 'Email atau kata sandi tidak sesuai.');
+    }
+
+    if (this.requireEmailVerification && !pengguna.email_verified_at) {
+      throw new GalatAplikasi(
+        403,
+        'EMAIL_BELUM_TERVERIFIKASI',
+        'Alamat email Anda belum diverifikasi. Silakan cek kotak masuk atau kirim ulang tautan verifikasi.',
+      );
     }
 
     const sessionId = buatIdUnik();
@@ -104,5 +259,143 @@ export class AuthService {
 
   async hapusAkun(userId: string) {
     await this.repo.hapusAkun(userId);
+  }
+
+  async mintaResetSandi(masukan: MasukanLupaSandi) {
+    const responsNetral = {
+      ok: true,
+      message:
+        'Jika alamat email tersebut terdaftar, kami telah mengirimkan tautan untuk mengatur ulang kata sandi.',
+    };
+
+    const pengguna = await this.repo.cariPenggunaDenganEmail(masukan.email);
+    if (!pengguna) {
+      return responsNetral;
+    }
+
+    const now = new Date();
+    const waktuTerakhir = await this.repo.ambilWaktuTokenTerbaru(pengguna.id, 'reset_password');
+    if (waktuTerakhir) {
+      const selisih = now.getTime() - new Date(waktuTerakhir).getTime();
+      if (selisih < COOLDOWN_KIRIM_EMAIL_MS) {
+        return responsNetral;
+      }
+    }
+
+    const tokenMentah = buatTokenAcak(32);
+    const tokenHash = hashToken(tokenMentah);
+    const expiresAt = new Date(now.getTime() + MASA_BERLAKU_RESET_MS).toISOString();
+
+    await this.repo.terbitkanTokenAuth({
+      id: buatIdUnik(),
+      userId: pengguna.id,
+      type: 'reset_password',
+      tokenHash,
+      expiresAt,
+      nowIso: now.toISOString(),
+    });
+
+    const url = `${this.originAplikasi}/reset-password?token=${encodeURIComponent(tokenMentah)}`;
+    const pesan = buatEmailResetSandi({
+      to: pengguna.email,
+      nama: pengguna.name,
+      url,
+      berlakuMenit: MASA_BERLAKU_RESET_MENIT,
+    });
+
+    await kirimEmail(pesan, this.emailConfig, {
+      fetchFn: this.fetchEmail,
+      logger: this.logger,
+    });
+
+    return responsNetral;
+  }
+
+  async resetSandi(masukan: MasukanResetSandi) {
+    const nowIso = new Date().toISOString();
+    const tokenHash = hashToken(masukan.token);
+    const hasil = await this.repo.konsumsiTokenAuthAtomik(tokenHash, 'reset_password', nowIso);
+
+    if (!hasil) {
+      throw new GalatAplikasi(
+        400,
+        'TOKEN_TIDAK_VALID',
+        'Tautan atur ulang kata sandi tidak valid atau sudah kedaluwarsa.',
+      );
+    }
+
+    const passwordHash = await hashKataSandi(masukan.password);
+    await this.repo.perbaruiSandiDanCabutSesi(hasil.userId, passwordHash);
+
+    const pengguna = await this.repo.cariPenggunaDenganId(hasil.userId);
+    if (pengguna) {
+      try {
+        await kirimEmail(
+          buatEmailKonfirmasiSandiDiubah({
+            to: pengguna.email,
+            nama: pengguna.name,
+            waktuTeks: formatWaktuWib(nowIso),
+          }),
+          this.emailConfig,
+          {
+            fetchFn: this.fetchEmail,
+            logger: this.logger,
+          },
+        );
+      } catch {
+        this.logger?.warn(
+          { event: 'email_konfirmasi_sandi_gagal' },
+          'Gagal mengirim email konfirmasi perubahan kata sandi.',
+        );
+      }
+    }
+
+    return {
+      ok: true,
+      message: 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.',
+    };
+  }
+
+  async verifikasiEmail(masukan: MasukanVerifikasiEmail) {
+    const nowIso = new Date().toISOString();
+    const tokenHash = hashToken(masukan.token);
+    const hasil = await this.repo.konsumsiTokenAuthAtomik(tokenHash, 'verify_email', nowIso);
+
+    if (!hasil) {
+      throw new GalatAplikasi(
+        400,
+        'TOKEN_TIDAK_VALID',
+        'Tautan verifikasi email tidak valid atau sudah kedaluwarsa.',
+      );
+    }
+
+    await this.repo.tandaiEmailTerverifikasi(hasil.userId, nowIso);
+
+    return {
+      ok: true,
+      emailVerified: true,
+      message: 'Alamat email Anda berhasil diverifikasi.',
+    };
+  }
+
+  async kirimUlangVerifikasi(masukan: MasukanKirimUlangVerifikasi) {
+    const responsNetral = {
+      ok: true,
+      message:
+        'Jika alamat email tersebut terdaftar dan belum diverifikasi, kami telah mengirimkan tautan verifikasi baru.',
+    };
+
+    const pengguna = await this.repo.cariPenggunaDenganEmail(masukan.email);
+    if (!pengguna || pengguna.email_verified_at) {
+      return responsNetral;
+    }
+
+    await this.kirimEmailVerifikasiUntuk({
+      id: pengguna.id,
+      name: pengguna.name,
+      email: pengguna.email,
+    });
+
+    return responsNetral;
   }
 }

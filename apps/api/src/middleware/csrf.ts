@@ -4,7 +4,14 @@ import { bandingkanAman, buatTokenAcak } from '../infra/token.js';
 
 export const NAMA_COOKIE_CSRF = 'notula_csrf';
 const METODE_AMAN = new Set(['GET', 'HEAD', 'OPTIONS']);
-const RUTE_BEBAS_CSRF = new Set(['/api/v1/auth/login', '/api/v1/auth/register']);
+const RUTE_BEBAS_CSRF = new Set([
+  '/api/v1/auth/login',
+  '/api/v1/auth/register',
+  '/api/v1/auth/forgot-password',
+  '/api/v1/auth/reset-password',
+  '/api/v1/auth/verify-email',
+  '/api/v1/auth/resend-verification',
+]);
 
 export function buatHandlerTokenCsrf(isProduksi: boolean) {
   return (_req: Request, res: Response) => {

@@ -1,17 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Eye, EyeSlash } from '@phosphor-icons/react';
+import { ArrowRight, EnvelopeSimple, Eye, EyeSlash } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { skemaDaftar, type MasukanDaftar } from '@notula/shared';
-import { useDaftar } from '../../hooks/useSesi.js';
+import { useDaftar, useKirimUlangVerifikasi } from '../../hooks/useSesi.js';
 import { GalatApi } from '../../lib/klien-api.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanDaftar() {
   const navigasi = useNavigate();
   const daftarMutation = useDaftar();
+  const kirimUlangMutation = useKirimUlangVerifikasi();
   const [lihatSandi, setLihatSandi] = useState(false);
+  const [emailMenunggu, setEmailMenunggu] = useState<string | null>(null);
+  const [cooldownDetik, setCooldownDetik] = useState(0);
+  const [pesanKirimUlang, setPesanKirimUlang] = useState('');
+
+  useEffect(() => {
+    if (cooldownDetik <= 0) return;
+    const timer = window.setTimeout(() => setCooldownDetik((d) => Math.max(0, d - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldownDetik]);
 
   const {
     register,
@@ -24,12 +34,70 @@ export function HalamanDaftar() {
 
   const tanganiDaftar = async (data: MasukanDaftar) => {
     try {
-      await daftarMutation.mutateAsync(data);
+      const hasil = await daftarMutation.mutateAsync(data);
+      if (hasil.requiresVerification) {
+        setEmailMenunggu(hasil.user.email);
+        setCooldownDetik(60);
+        return;
+      }
       navigasi('/dashboard', { replace: true });
     } catch {
       // Galat ditampilkan lewat daftarMutation.error.
     }
   };
+
+  const tanganiKirimUlang = async () => {
+    if (!emailMenunggu || cooldownDetik > 0) return;
+    try {
+      await kirimUlangMutation.mutateAsync({ email: emailMenunggu });
+      setPesanKirimUlang(TEKS_UI.auth.kirimUlangSukses);
+      setCooldownDetik(60);
+    } catch {
+      // Biarkan user mencoba ulang.
+    }
+  };
+
+  if (emailMenunggu) {
+    return (
+      <div className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--text)]">
+          <EnvelopeSimple size={24} />
+        </div>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-[var(--text)]">
+          {TEKS_UI.auth.cekEmailJudul}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--text-muted)]">
+          {TEKS_UI.auth.cekEmailIsi.replace('{email}', emailMenunggu)}
+        </p>
+
+        {pesanKirimUlang ? (
+          <p
+            role="status"
+            className="mt-4 rounded-lg bg-[var(--success-soft)] px-3 py-2 text-xs text-[var(--success)]"
+          >
+            {pesanKirimUlang}
+          </p>
+        ) : null}
+
+        <button
+          type="button"
+          disabled={cooldownDetik > 0 || kirimUlangMutation.isPending}
+          onClick={() => void tanganiKirimUlang()}
+          className="mt-5 flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+        >
+          {cooldownDetik > 0
+            ? TEKS_UI.auth.kirimUlangCooldown.replace('{detik}', String(cooldownDetik))
+            : TEKS_UI.auth.kirimUlangVerifikasi}
+        </button>
+
+        <p className="mt-5 border-t border-[var(--border)] pt-4 text-sm text-[var(--text-muted)]">
+          <Link to="/login" className="font-medium text-[var(--info)] hover:underline">
+            {TEKS_UI.auth.kembaliKeMasuk}
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   const pesanGalat =
     daftarMutation.error instanceof GalatApi
