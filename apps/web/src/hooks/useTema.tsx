@@ -22,7 +22,7 @@ export function PenyediaTema({ children }: { children: ReactNode }) {
   const [tema, setTema] = useState<TemaNotula>(bacaTemaAwal);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', tema);
+    document.documentElement.dataset.theme = tema;
     window.localStorage.setItem(KUNCI_PENYIMPANAN_TEMA, tema);
   }, [tema]);
 
@@ -31,7 +31,7 @@ export function PenyediaTema({ children }: { children: ReactNode }) {
     jalankanTransisiTemaTinta({
       asalEl,
       ubahTema: () => {
-        document.documentElement.setAttribute('data-theme', temaBaru);
+        document.documentElement.dataset.theme = temaBaru;
         window.localStorage.setItem(KUNCI_PENYIMPANAN_TEMA, temaBaru);
         setTema(temaBaru);
       },

@@ -83,7 +83,7 @@ export function HalamanPrivasi() {
       if (kilat && stiker) {
         kilat.classList.remove('jepret');
         stiker.classList.remove('muncul');
-        void kilat.offsetWidth;
+        kilat.getBoundingClientRect();
         kilat.classList.add('jepret');
         stiker.classList.add('muncul');
       }
@@ -131,12 +131,11 @@ export function HalamanPrivasi() {
         setIndeksAktif(indeksBaru);
         setStatusPapan('masuk-kanan');
 
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            setLirikan({ dx: 0, dy: 0 });
-            setStatusPapan('normal');
-          });
-        });
+        const tampilkanPapan = () => {
+          setLirikan({ dx: 0, dy: 0 });
+          setStatusPapan('normal');
+        };
+        requestAnimationFrame(() => requestAnimationFrame(tampilkanPapan));
 
         setStatusPutih(indeksBaru === 0 ? 'sapu-tumpukan' : 'sembunyi');
       }, 620);
