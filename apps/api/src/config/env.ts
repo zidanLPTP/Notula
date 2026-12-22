@@ -77,6 +77,18 @@ export function muatKonfigurasi(sumber: NodeJS.ProcessEnv = process.env): Konfig
       }
     }
   }
+  if (sumber.NODE_ENV === 'production') {
+    const kurang: string[] = [];
+    if (!sumber.SESSION_SECRET?.trim()) {
+      kurang.push('SESSION_SECRET wajib diisi eksplisit di produksi');
+    }
+    if (!sumber.ENCRYPTION_KEY?.trim()) {
+      kurang.push('ENCRYPTION_KEY wajib diisi eksplisit di produksi');
+    }
+    if (kurang.length > 0) {
+      throw new Error(`Konfigurasi lingkungan produksi tidak valid: ${kurang.join('; ')}`);
+    }
+  }
   const hasil = skemaEnv.safeParse(sumber);
   if (!hasil.success) {
     const rincian = hasil.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
