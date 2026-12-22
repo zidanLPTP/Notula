@@ -12,10 +12,11 @@ describe('useMetaRute', () => {
     document.head.querySelectorAll('meta[name="robots"], meta[name="description"], link[rel="canonical"]').forEach((n) => n.remove());
   });
 
-  it('mengembalikan index, follow untuk rute publik / dan /privacy', () => {
+  it('mengembalikan index, follow untuk rute publik / dan /privacy termasuk garis miring akhir ganda', () => {
     expect(tentukanMetaRute('/').robots).toBe('index, follow');
     expect(tentukanMetaRute('/privacy').robots).toBe('index, follow');
     expect(tentukanMetaRute('/privacy/').robots).toBe('index, follow');
+    expect(tentukanMetaRute('/privacy///').robots).toBe('index, follow');
   });
 
   it('mengembalikan noindex, nofollow untuk rute privat, auth, dan berbagi tamu', () => {
