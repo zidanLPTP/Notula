@@ -14,7 +14,7 @@ export function HalamanBuatProyek() {
 
   const tanganiSimpan = async (masukan: MasukanBuatProyek) => {
     const baru = await buatProyek.mutateAsync(masukan);
-    navigasi(`/projects/${baru.id}`);
+    void navigasi(`/projects/${baru.id}`);
   };
 
   const pesanGalat =

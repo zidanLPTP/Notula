@@ -25,7 +25,7 @@ export function HalamanPrivasiAkun() {
       await panggilApi<void>('/api/v1/account', { method: 'DELETE' });
       resetCacheCsrf();
       queryClient.clear();
-      navigasi('/', { replace: true });
+      void navigasi('/', { replace: true });
     } finally {
       setSedangHapus(false);
     }

@@ -73,7 +73,7 @@ export function PaletPerintah({
                       type="button"
                       onClick={() => {
                         onTutup();
-                        navigasi(`/projects/${item.project_id}/board`);
+                        void navigasi(`/projects/${item.project_id}/board`);
                       }}
                       className="flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-left text-xs hover:bg-[var(--surface-hover)]"
                     >
@@ -102,7 +102,7 @@ export function PaletPerintah({
                       type="button"
                       onClick={() => {
                         onTutup();
-                        navigasi(`/projects/${seg.project_id}/sources/${seg.source_id}`);
+                        void navigasi(`/projects/${seg.project_id}/sources/${seg.source_id}`);
                       }}
                       className="block w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-left text-xs hover:bg-[var(--surface-hover)]"
                     >
@@ -140,7 +140,7 @@ export function PaletPerintah({
                     type="button"
                     onClick={() => {
                       onTutup();
-                      navigasi(`/projects/${proyek.id}`);
+                      void navigasi(`/projects/${proyek.id}`);
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-[var(--text)] hover:bg-[var(--surface-hover)]"
                   >

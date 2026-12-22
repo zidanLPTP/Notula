@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
+import { hapusSlashAkhir } from '../infra/url.js';
 import {
   ATURAN_ID,
   deduplikasiItemLintasSegmen,
@@ -131,7 +132,11 @@ function formatWaktuAcuan(anchorIso: string, tz: string): string {
 function hashDaftarOrang(people: OrangKonteks[]): string {
   const ringkas = people
     .map((p) => `${p.id}:${p.displayName}:${(p.aliases ?? []).join(',')}`)
-    .sort()
+    .sort((a, b) => {
+      if (a < b) return -1;
+      if (a > b) return 1;
+      return 0;
+    })
     .join('|');
   return crypto.createHash('sha256').update(ringkas, 'utf8').digest('hex').slice(0, 12);
 }
@@ -157,7 +162,7 @@ async function panggilChunkLlmUtama(
     throw new GalatPanggilanLlm('unconfigured', false, 'URL layanan tidak valid.');
   }
 
-  const endpoint = `${urlValid.toString().replace(/\/+$/, '')}/chat/completions`;
+  const endpoint = `${hapusSlashAkhir(urlValid.toString())}/chat/completions`;
   const sistem = [
     'Kamu asisten ekstraksi catatan kerja dan notulen Bahasa Indonesia yang sangat teliti.',
     `Waktu acuan pesan: ${formatWaktuAcuan(params.anchorIso, params.tz)}.`,

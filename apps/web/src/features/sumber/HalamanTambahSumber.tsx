@@ -197,7 +197,7 @@ export function HalamanTambahSumber() {
         single_speaker_owner: false,
         ...(bisaPilihMesin ? { pilihanMesin } : {}),
       });
-      navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
+      void navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
         replace: true,
         state: { duplicateWarning: hasil.duplicate_warning },
       });
@@ -229,7 +229,7 @@ export function HalamanTambahSumber() {
         audio_meta: metaAudio,
         ...(bisaPilihMesin ? { pilihanMesin } : {}),
       });
-      navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
+      void navigasi(`/projects/${projectId}/sources/${hasil.source.id}`, {
         replace: true,
         state: { duplicateWarning: hasil.duplicate_warning },
       });
@@ -552,8 +552,12 @@ export function HalamanTambahSumber() {
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-sm">
+              <label
+                htmlFor="sumber-catatan-pribadi"
+                className="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-sm"
+              >
                 <input
+                  id="sumber-catatan-pribadi"
                   type="checkbox"
                   checked={catatanPribadi}
                   onChange={(e) => setCatatanPribadi(e.target.checked)}

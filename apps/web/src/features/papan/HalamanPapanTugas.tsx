@@ -9,7 +9,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { JENIS_ITEM, type ItemDto, type ItemKind, type WorkState } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
-import { IkonJenisItem } from '../../components/ikon/IkonNotula.js';
+import { KartuItemRingkas } from '../../components/KartuItemRingkas.js';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import {
   NILAI_FILTER_TANPA_PJ,
@@ -336,10 +336,16 @@ export function HalamanPapanTugas() {
                         const pakaiStagger = indeks < 6 && !draggedId;
 
                         return (
-                          <article
+                          <KartuItemRingkas
                             key={item.id}
+                            displayCode={item.display_code}
+                            kind={item.kind}
+                            title={item.title}
+                            assigneeName={item.assignee_name}
+                            dueAt={item.due_at}
+                            terlambat={terlambat}
                             draggable
-                            onClick={() => setItemTerbukaId(item.id)}
+                            onBuka={() => setItemTerbukaId(item.id)}
                             onDragStart={() => setDraggedId(item.id)}
                             onDragEnd={() => {
                               setDraggedId(null);
@@ -348,75 +354,27 @@ export function HalamanPapanTugas() {
                             style={
                               pakaiStagger ? { animationDelay: `${indeks * 24}ms` } : undefined
                             }
-                            className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color,opacity] duration-150 hover:border-[var(--border-strong)] ${
-                              pakaiStagger ? 'notula-kartu-stagger' : ''
-                            } ${draggedId === item.id ? 'opacity-60' : ''}`}
-                          >
-                            <div className="flex flex-1 flex-col p-4 pb-3.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono-notula text-xs text-[var(--text-muted)]">
-                                  {item.display_code}
-                                </span>
-                                <div className="flex flex-wrap items-center justify-end gap-2">
-                                  {terlambat ? (
-                                    <span className="rounded bg-[var(--danger-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--danger)]">
-                                      {TEKS_UI.papan.chipTerlambat}
-                                    </span>
-                                  ) : null}
-                                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                                    <IkonJenisItem
-                                      jenis={item.kind}
-                                      size={14}
-                                      className="text-[var(--text-muted)]"
-                                    />
-                                    <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
-                                  </span>
-                                </div>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setItemTerbukaId(item.id);
-                                }}
-                                className="mt-2.5 block w-full text-left text-sm leading-relaxed font-medium text-[var(--text)] hover:underline"
-                              >
-                                {item.title}
-                              </button>
-
-                              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-[var(--text-muted)]">
-                                <span>{item.assignee_name ?? TEKS_UI.papan.chipTanpaPj}</span>
-                                {item.due_at ? (
-                                  <span className="font-mono-notula">
-                                    {item.due_at.slice(0, 10)}
-                                  </span>
-                                ) : null}
-                              </div>
-                            </div>
-
-                            <div className="mt-auto grid grid-cols-2 divide-x divide-[var(--border)] border-t border-[var(--border)]">
-                              {KOLOM_PAPAN.filter((k) => k.key !== item.work_state).map(
-                                (tujuan) => {
-                                  const info = ambilInfoTombolStatus(item.work_state, tujuan.key);
-                                  return (
-                                    <button
-                                      key={tujuan.key}
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        void pindahStatus(item, tujuan.key);
-                                      }}
-                                      className={`inline-flex h-10 items-center justify-center gap-1.5 bg-transparent px-3 text-xs font-medium text-[var(--text-muted)] transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--border-strong)] sm:h-9 ${info.kelasHover}`}
-                                    >
-                                      {info.ikon}
-                                      <span className="truncate">{tujuan.label}</span>
-                                    </button>
-                                  );
-                                },
-                              )}
-                            </div>
-                          </article>
+                            classNameTambahan={`${pakaiStagger ? 'notula-kartu-stagger' : ''} ${draggedId === item.id ? 'opacity-60' : ''}`.trim()}
+                            footer={KOLOM_PAPAN.filter((k) => k.key !== item.work_state).map(
+                              (tujuan) => {
+                                const info = ambilInfoTombolStatus(item.work_state, tujuan.key);
+                                return (
+                                  <button
+                                    key={tujuan.key}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      void pindahStatus(item, tujuan.key);
+                                    }}
+                                    className={`inline-flex h-10 items-center justify-center gap-1.5 bg-transparent px-3 text-xs font-medium text-[var(--text-muted)] transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--border-strong)] sm:h-9 ${info.kelasHover}`}
+                                  >
+                                    {info.ikon}
+                                    <span className="truncate">{tujuan.label}</span>
+                                  </button>
+                                );
+                              },
+                            )}
+                          />
                         );
                       })}
                     </div>

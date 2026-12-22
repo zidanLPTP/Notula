@@ -68,10 +68,14 @@ export function ModalBagikan({
         </p>
 
         <div className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5">
-          <label className="block text-xs font-medium text-[var(--text-muted)]">
+          <label
+            htmlFor="bagikan-izin-tautan"
+            className="block text-xs font-medium text-[var(--text-muted)]"
+          >
             Izin akses tautan baru
           </label>
           <select
+            id="bagikan-izin-tautan"
             aria-label="Izin akses tautan"
             value={permission}
             onChange={(e) => setPermission(e.target.value as SharePermission)}

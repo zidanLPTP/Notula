@@ -97,18 +97,21 @@ export function SidePeekItem({
   };
 
   return createPortal(
-    <div
-      className="notula-backdrop-masuk fixed inset-0 z-40 flex justify-end bg-black/35"
-      role="dialog"
-      aria-modal="true"
-      aria-label={
-        detail?.item ? `${detail.item.display_code} ${detail.item.title}` : 'Rincian item'
-      }
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onTutup();
-      }}
-    >
-      <aside className="notula-panel-kanan-masuk flex h-full w-full max-w-[520px] flex-col overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] shadow-2xl">
+    <div className="notula-backdrop-masuk fixed inset-0 z-40 flex justify-end bg-black/35">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Tutup panel rincian"
+        onClick={onTutup}
+        className="absolute inset-0 cursor-default border-0 bg-transparent p-0"
+      />
+      <dialog
+        open
+        aria-label={
+          detail?.item ? `${detail.item.display_code} ${detail.item.title}` : 'Rincian item'
+        }
+        className="notula-panel-kanan-masuk relative z-10 m-0 flex h-full w-full max-w-[520px] flex-col overflow-y-auto border-0 border-l border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] shadow-2xl"
+      >
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
           <span className="font-mono-notula text-xs font-semibold text-[var(--text-muted)]">
             {detail?.item.display_code ?? '...'}
@@ -436,7 +439,7 @@ export function SidePeekItem({
             </section>
           </div>
         )}
-      </aside>
+      </dialog>
     </div>,
     document.body,
   );

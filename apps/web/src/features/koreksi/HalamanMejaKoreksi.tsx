@@ -336,7 +336,7 @@ export function HalamanMejaKoreksi() {
                 value={sourceId ?? ''}
                 onChange={(e) => {
                   const val = e.target.value;
-                  navigasi(
+                  void navigasi(
                     val ? `/projects/${projectId}/review/${val}` : `/projects/${projectId}/review`,
                   );
                 }}
@@ -416,35 +416,40 @@ export function HalamanMejaKoreksi() {
                     return (
                       <div
                         key={seg.id}
-                        onClick={() => {
-                          setSorotSegmenIdx(seg.idx);
-                          const idxCocok = daftarDraf.findIndex((d) =>
-                            (d.mentions ?? []).some(
-                              (m) => m.source_id === sumberAktifId && m.segment_idx === seg.idx,
-                            ),
-                          );
-                          if (idxCocok >= 0) {
-                            setIndeksAktif(idxCocok);
-                            const targetDraf = daftarDraf[idxCocok];
-                            if (targetDraf) gulirKeKartuDraf(targetDraf.id);
-                          }
-                        }}
-                        className={`flex items-start gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-[background-color,border-color] duration-150 ${adaDrafTerkait ? 'cursor-pointer' : ''} ${kelasSorot}`}
+                        className={`flex items-start gap-3 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-[background-color,border-color] duration-150 ${kelasSorot}`}
                       >
-                        <span className="font-mono-notula shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
-                          #{String(seg.idx).padStart(3, '0')}
-                        </span>
-                        <div
-                          data-segment-id={seg.id}
-                          data-source-id={detailSumber.source.id}
-                          data-segment-idx={seg.idx}
-                          className="min-w-0 flex-1"
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSorotSegmenIdx(seg.idx);
+                            const idxCocok = daftarDraf.findIndex((d) =>
+                              (d.mentions ?? []).some(
+                                (m) => m.source_id === sumberAktifId && m.segment_idx === seg.idx,
+                              ),
+                            );
+                            if (idxCocok >= 0) {
+                              setIndeksAktif(idxCocok);
+                              const targetDraf = daftarDraf[idxCocok];
+                              if (targetDraf) gulirKeKartuDraf(targetDraf.id);
+                            }
+                          }}
+                          className={`flex min-w-0 flex-1 items-start gap-3 border-0 bg-transparent p-0 text-left text-inherit ${adaDrafTerkait ? 'cursor-pointer' : ''}`}
                         >
-                          {seg.speaker_label ? (
-                            <span className="mr-1.5 font-semibold">{seg.speaker_label}:</span>
-                          ) : null}
-                          <span>{seg.text}</span>
-                        </div>
+                          <span className="font-mono-notula shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">
+                            #{String(seg.idx).padStart(3, '0')}
+                          </span>
+                          <span
+                            data-segment-id={seg.id}
+                            data-source-id={detailSumber.source.id}
+                            data-segment-idx={seg.idx}
+                            className="min-w-0 flex-1"
+                          >
+                            {seg.speaker_label ? (
+                              <span className="mr-1.5 font-semibold">{seg.speaker_label}:</span>
+                            ) : null}
+                            <span>{seg.text}</span>
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -542,11 +547,6 @@ export function HalamanMejaKoreksi() {
                       <article
                         key={draf.id}
                         data-draf-id={draf.id}
-                        onClick={() => {
-                          setIndeksAktif(idx);
-                          setSorotSegmenIdx(null);
-                          gulirKeSegmenBukti(draf);
-                        }}
                         onMouseEnter={() => {
                           setHoverDrafId(draf.id);
                           if (hoverTimerRef.current !== null) {
@@ -563,7 +563,7 @@ export function HalamanMejaKoreksi() {
                             hoverTimerRef.current = null;
                           }
                         }}
-                        className={`rounded-xl border bg-[var(--surface)] p-4 transition-[transform,background-color,border-color,box-shadow,opacity] duration-180 ${
+                        className={`relative rounded-xl border bg-[var(--surface)] p-4 transition-[transform,background-color,border-color,box-shadow,opacity] duration-180 ${
                           isKeluar
                             ? 'pointer-events-none translate-x-3 opacity-0'
                             : isAktif
@@ -571,7 +571,18 @@ export function HalamanMejaKoreksi() {
                               : 'border-[var(--border)] hover:border-[var(--text-muted)]'
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          aria-label={`Pilih draf ${draf.display_code}`}
+                          onClick={() => {
+                            setIndeksAktif(idx);
+                            setSorotSegmenIdx(null);
+                            gulirKeSegmenBukti(draf);
+                          }}
+                          className="absolute inset-0 cursor-pointer rounded-xl border-0 bg-transparent p-0"
+                        />
+                        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono-notula text-xs font-semibold text-[var(--text-muted)]">
                               {draf.display_code}
@@ -642,8 +653,7 @@ export function HalamanMejaKoreksi() {
                         {isSunting ? (
                           <form
                             onSubmit={(e) => void tanganiSimpanSunting(e, draf)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="mt-3 space-y-3 border-t border-[var(--border)] pt-3"
+                            className="relative z-10 mt-3 space-y-3 border-t border-[var(--border)] pt-3"
                           >
                             <input
                               type="text"
@@ -705,10 +715,10 @@ export function HalamanMejaKoreksi() {
                           </form>
                         ) : (
                           <>
-                            <h3 className="mt-2.5 text-sm font-semibold text-[var(--text)]">
+                            <h3 className="pointer-events-none relative z-10 mt-2.5 text-sm font-semibold text-[var(--text)]">
                               {draf.title}
                             </h3>
-                            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
+                            <div className="pointer-events-none relative z-10 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                               <span>
                                 PJ:{' '}
                                 <strong className="text-[var(--text)]">
@@ -730,12 +740,12 @@ export function HalamanMejaKoreksi() {
                               </span>
                             </div>
                             {draf.mentions?.[0] ? (
-                              <p className="mt-2 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-muted)]">
+                              <p className="pointer-events-none relative z-10 mt-2 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-muted)]">
                                 "{draf.mentions[0].quote}"
                               </p>
                             ) : null}
                             {usulanGabung ? (
-                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--info)] bg-[var(--info-soft)] px-3 py-2 text-xs text-[var(--info)]">
+                              <div className="relative z-10 mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--info)] bg-[var(--info-soft)] px-3 py-2 text-xs text-[var(--info)]">
                                 <span>
                                   Mirip dengan{' '}
                                   <strong className="font-mono-notula">
