@@ -182,7 +182,7 @@ export function HalamanPengaturanProyek() {
                 type="button"
                 onClick={async () => {
                   await arsipkanProyek.mutateAsync(proyek.id);
-                  navigasi('/dashboard', { replace: true });
+                  void navigasi('/dashboard', { replace: true });
                 }}
                 className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
               >
@@ -232,7 +232,7 @@ export function HalamanPengaturanProyek() {
               onClick={async () => {
                 if (!proyek) return;
                 await hapusPermanen.mutateAsync(proyek.id);
-                navigasi('/dashboard', { replace: true });
+                void navigasi('/dashboard', { replace: true });
               }}
               className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--danger)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:opacity-90 disabled:opacity-60"
             >

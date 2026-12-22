@@ -61,7 +61,7 @@ export function KerangkaSidebar({
 
   const tanganiKeluar = async () => {
     await keluarMutation.mutateAsync();
-    navigasi('/login', { replace: true });
+    void navigasi('/login', { replace: true });
   };
 
   return (

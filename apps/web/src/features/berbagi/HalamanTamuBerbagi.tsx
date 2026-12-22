@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { EventKalenderDto, ItemDto, WorkState } from '@notula/shared';
 import { ResponStatus } from '../../components/ilustrasi/ResponStatus.js';
 import { GridKalender } from '../../components/GridKalender.js';
-import { IkonJenisItem } from '../../components/ikon/IkonNotula.js';
+import { KartuItemRingkas } from '../../components/KartuItemRingkas.js';
 import { MerekNotula } from '../../components/MerekNotula.js';
 import { PenandaProyek } from '../../components/PenandaProyek.js';
 import { TombolTema } from '../../components/TombolTema.js';
@@ -244,80 +244,41 @@ export function HalamanTamuBerbagi() {
                         );
 
                         return (
-                          <article
+                          <KartuItemRingkas
                             key={item.id}
-                            onClick={() => setItemTerpilih(item)}
-                            className="flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-[border-color] duration-150 hover:border-[var(--border-strong)]"
-                          >
-                            <div className="flex flex-1 flex-col p-4 pb-3.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono-notula text-xs text-[var(--text-muted)]">
-                                  {item.display_code}
-                                </span>
-                                <div className="flex flex-wrap items-center justify-end gap-2">
-                                  {terlambat ? (
-                                    <span className="rounded bg-[var(--danger-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--danger)]">
-                                      {TEKS_UI.papan.chipTerlambat}
-                                    </span>
-                                  ) : null}
-                                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                                    <IkonJenisItem
-                                      jenis={item.kind}
-                                      size={14}
-                                      className="text-[var(--text-muted)]"
-                                    />
-                                    <span>{TEKS_UI.papan.jenisItem[item.kind]}</span>
-                                  </span>
-                                </div>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setItemTerpilih(item);
-                                }}
-                                className="mt-2.5 block w-full text-left text-sm leading-relaxed font-medium text-[var(--text)] hover:underline"
-                              >
-                                {item.title}
-                              </button>
-
-                              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-[var(--text-muted)]">
-                                <span>{item.assignee_name ?? TEKS_UI.papan.chipTanpaPj}</span>
-                                {item.due_at ? (
-                                  <span className="font-mono-notula">
-                                    {item.due_at.slice(0, 10)}
-                                  </span>
-                                ) : null}
-                              </div>
-                            </div>
-
-                            {bolehSunting ? (
-                              <div className="mt-auto grid grid-cols-2 divide-x divide-[var(--border)] border-t border-[var(--border)]">
-                                {KOLOM_TAMU.filter((t) => t.key !== item.work_state).map(
-                                  (tujuan) => {
-                                    const info = ambilInfoTombolStatus(tujuan.key);
-                                    const Ikon = info.ikon;
-                                    return (
-                                      <button
-                                        key={tujuan.key}
-                                        type="button"
-                                        disabled={mutasiTamu.isPending}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          void ubahStatus(item.id, tujuan.key);
-                                        }}
-                                        className={`inline-flex h-10 items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors disabled:opacity-50 sm:h-9 ${info.kelasHover}`}
-                                      >
-                                        <Ikon size={13} />
-                                        <span>{info.label}</span>
-                                      </button>
-                                    );
-                                  },
-                                )}
-                              </div>
-                            ) : null}
-                          </article>
+                            displayCode={item.display_code}
+                            kind={item.kind}
+                            title={item.title}
+                            assigneeName={item.assignee_name}
+                            dueAt={item.due_at}
+                            terlambat={terlambat}
+                            onBuka={() => setItemTerpilih(item)}
+                            footer={
+                              bolehSunting
+                                ? KOLOM_TAMU.filter((t) => t.key !== item.work_state).map(
+                                    (tujuan) => {
+                                      const info = ambilInfoTombolStatus(tujuan.key);
+                                      const Ikon = info.ikon;
+                                      return (
+                                        <button
+                                          key={tujuan.key}
+                                          type="button"
+                                          disabled={mutasiTamu.isPending}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            void ubahStatus(item.id, tujuan.key);
+                                          }}
+                                          className={`inline-flex h-10 items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors disabled:opacity-50 sm:h-9 ${info.kelasHover}`}
+                                        >
+                                          <Ikon size={13} />
+                                          <span>{info.label}</span>
+                                        </button>
+                                      );
+                                    },
+                                  )
+                                : undefined
+                            }
+                          />
                         );
                       })}
                     </div>

@@ -20,10 +20,11 @@ async function simpanKeIndexedDb(kunci: string, data: ArrayBuffer): Promise<void
       };
       tx.onerror = () => {
         req.result.close();
-        reject(tx.error);
+        reject(tx.error instanceof Error ? tx.error : new Error('Gagal menyimpan model audio ke IndexedDB.'));
       };
     };
-    req.onerror = () => reject(req.error);
+    req.onerror = () =>
+      reject(req.error instanceof Error ? req.error : new Error('Gagal membuka penyimpanan IndexedDB.'));
   });
 }
 

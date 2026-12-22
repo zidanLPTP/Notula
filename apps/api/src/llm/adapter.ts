@@ -1,5 +1,6 @@
 import { skemaKeluaranLapis1, type KeluaranLapis1 } from '@notula/shared';
 import { validasiBaseUrlLlm } from '../infra/validasi-ssrf.js';
+import { hapusSlashAkhir } from '../infra/url.js';
 
 export interface PermintaanLapis1 {
   baseUrl: string;
@@ -26,7 +27,7 @@ export async function panggilAdapterOpenAiCompatible(
 ): Promise<HasilAdapterLapis1> {
   // Validasi anti-SSRF tepat sebelum panggilan HTTP keluar.
   const urlValid = await validasiBaseUrlLlm(req.baseUrl, req.allowLocalLlmUrl);
-  const endpoint = `${urlValid.toString().replace(/\/+$/, '')}/chat/completions`;
+  const endpoint = `${hapusSlashAkhir(urlValid.toString())}/chat/completions`;
 
   const sistem = [
     'Kamu asisten ekstraksi notulen rapat Bahasa Indonesia.',

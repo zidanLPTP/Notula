@@ -5,6 +5,7 @@ import { dekripsiKunciApi } from '../../infra/enkripsi-kunci.js';
 import { GalatAplikasi } from '../../infra/error.js';
 import { sensorPiiTeks } from '../../infra/sensor-pii.js';
 import { validasiBaseUrlLlm } from '../../infra/validasi-ssrf.js';
+import { hapusSlashAkhir } from '../../infra/url.js';
 import type { FetchLlmFn } from '../../llm/adapter.js';
 import type { BudgetLlmRepository } from '../../llm/budget.js';
 import type { PengaturanRepository } from '../pengaturan/pengaturan.repository.js';
@@ -95,7 +96,7 @@ export class TanyaService {
 
     try {
       const urlAman = await validasiBaseUrlLlm(pengaturan.base_url, this.env.ALLOW_LOCAL_LLM_URL);
-      const endpoint = `${urlAman.toString().replace(/\/+$/, '')}/chat/completions`;
+      const endpoint = `${hapusSlashAkhir(urlAman.toString())}/chat/completions`;
       const apiKey = pengaturan.api_key_enc
         ? dekripsiKunciApi(pengaturan.api_key_enc, this.env.ENCRYPTION_KEY)
         : null;

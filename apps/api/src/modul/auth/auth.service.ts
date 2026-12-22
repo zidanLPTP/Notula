@@ -21,6 +21,7 @@ import {
 import { GalatAplikasi } from '../../infra/error.js';
 import { hashKataSandi, verifikasiKataSandi } from '../../infra/sandi.js';
 import { buatIdUnik, buatTokenAcak, hashToken } from '../../infra/token.js';
+import { hapusSlashAkhir } from '../../infra/url.js';
 import type { AuthRepository } from './auth.repository.js';
 
 const MASA_BERLAKU_SESI_MS = 1000 * 60 * 60 * 24 * 7; // 7 hari
@@ -42,12 +43,12 @@ export interface OpsiAuthService {
 export function tentukanOriginAplikasi(appUrl?: string, corsOrigin?: string): string {
   const kandidat = [appUrl ?? '', ...(corsOrigin ?? '').split(',')];
   for (const mentah of kandidat) {
-    const bersih = mentah.trim().replace(/\/+$/, '');
+    const bersih = hapusSlashAkhir(mentah.trim());
     if (!bersih) continue;
     try {
       const parsed = new URL(bersih);
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+        return `${parsed.origin}${hapusSlashAkhir(parsed.pathname)}`;
       }
     } catch {
       // Abaikan kandidat URL yang tidak valid.

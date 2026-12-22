@@ -12,20 +12,28 @@ const DESKRIPSI_UTAMA =
 const DESKRIPSI_PRIVASI =
   'Penjelasan ringkas mengenai pemrosesan data lokal, penghapusan naskah mentah otomatis, dan keamanan tautan berbagi tamu di Notula.';
 
+function hapusSlashAkhir(nilai: string): string {
+  let akhir = nilai.length;
+  while (akhir > 0 && nilai[akhir - 1] === '/') {
+    akhir -= 1;
+  }
+  return akhir === nilai.length ? nilai : nilai.slice(0, akhir);
+}
+
 function ambilSiteUrl(): string {
-  const raw = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim().replace(/\/+$/, '') ?? '';
+  const raw = hapusSlashAkhir((import.meta.env.VITE_SITE_URL as string | undefined)?.trim() ?? '');
   if (!raw) return '';
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+    return parsed.origin + hapusSlashAkhir(parsed.pathname);
   } catch {
     return '';
   }
 }
 
 export function tentukanMetaRute(pathname: string): KonfigurasiMeta {
-  const bersih = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
+  const bersih = pathname !== '/' ? hapusSlashAkhir(pathname) : '/';
   if (bersih === '/') {
     return {
       title: 'Notula - Ruang Kerja Komitmen Berbasis Proyek',

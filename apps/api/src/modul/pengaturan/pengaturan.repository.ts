@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
+import { hapusSlashAkhir } from '../../infra/url.js';
 import {
   MAKS_PENYEDIA_PEMERIKSAAN,
   type ExtractionStrategy,
@@ -123,7 +124,7 @@ export class PengaturanRepository {
     let baseUrlValid: string | null = masukan.base_url?.trim() || null;
     if (baseUrlValid) {
       const parsedUrl = await validasiBaseUrlLlm(baseUrlValid, env.ALLOW_LOCAL_LLM_URL);
-      baseUrlValid = parsedUrl.toString().replace(/\/+$/, '');
+      baseUrlValid = hapusSlashAkhir(parsedUrl.toString());
     }
 
     if (masukan.mode !== 'off' && !baseUrlValid && !env.LLM_BASE_URL) {
@@ -248,7 +249,7 @@ export class PengaturanRepository {
     }
 
     const parsedUrl = await validasiBaseUrlLlm(masukan.base_url.trim(), env.ALLOW_LOCAL_LLM_URL);
-    const baseUrlValid = parsedUrl.toString().replace(/\/+$/, '');
+    const baseUrlValid = hapusSlashAkhir(parsedUrl.toString());
     const apiKeyEnc =
       typeof masukan.api_key === 'string' && masukan.api_key.trim().length > 0
         ? enkripsiKunciApi(masukan.api_key.trim(), env.ENCRYPTION_KEY)
@@ -300,7 +301,7 @@ export class PengaturanRepository {
     let kredensialBerubah = false;
     if (masukan.base_url !== undefined) {
       const parsedUrl = await validasiBaseUrlLlm(masukan.base_url.trim(), env.ALLOW_LOCAL_LLM_URL);
-      baseUrlValid = parsedUrl.toString().replace(/\/+$/, '');
+      baseUrlValid = hapusSlashAkhir(parsedUrl.toString());
       if (baseUrlValid !== lama.base_url) kredensialBerubah = true;
     }
 
@@ -440,7 +441,7 @@ export class PengaturanRepository {
     }
 
     const urlValid = await validasiBaseUrlLlm(row.base_url, env.ALLOW_LOCAL_LLM_URL);
-    const endpoint = `${urlValid.toString().replace(/\/+$/, '')}/chat/completions`;
+    const endpoint = `${hapusSlashAkhir(urlValid.toString())}/chat/completions`;
     let apiKey: string | null = null;
     if (row.api_key_enc) {
       try {

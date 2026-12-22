@@ -69,7 +69,7 @@ export function HalamanBeranda() {
   const tanganiBuatProyek = async (masukan: MasukanBuatProyek) => {
     const baru = await buatProyek.mutateAsync(masukan);
     setModalBuka(false);
-    navigasi(`/projects/${baru.id}`);
+    void navigasi(`/projects/${baru.id}`);
   };
 
   const pesanGalat =
@@ -106,7 +106,7 @@ export function HalamanBeranda() {
                 type="button"
                 onClick={async () => {
                   await keluarMutation.mutateAsync();
-                  navigasi('/login', { replace: true });
+                  void navigasi('/login', { replace: true });
                 }}
                 className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
               >

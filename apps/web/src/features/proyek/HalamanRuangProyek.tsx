@@ -82,7 +82,7 @@ export function HalamanRuangProyek() {
               type="button"
               onClick={async () => {
                 await arsipkanProyek.mutateAsync(proyek.id);
-                navigasi('/dashboard', { replace: true });
+                void navigasi('/dashboard', { replace: true });
               }}
               className="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)]"
             >

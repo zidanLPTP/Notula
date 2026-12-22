@@ -13,7 +13,7 @@ export function ModalAksesibel({
   onTutup: () => void;
   children: ReactNode;
 }) {
-  const kotakRef = useRef<HTMLDivElement>(null);
+  const kotakRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!terbuka) return;
@@ -28,19 +28,20 @@ export function ModalAksesibel({
   if (!terbuka) return null;
 
   return createPortal(
-    <div
-      className="notula-backdrop-masuk fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-contrast)]/45 p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onTutup();
-      }}
-    >
-      <div
+    <div className="notula-backdrop-masuk fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-contrast)]/45 p-4">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Tutup dialog"
+        onClick={onTutup}
+        className="absolute inset-0 cursor-default border-0 bg-transparent p-0"
+      />
+      <dialog
         ref={kotakRef}
-        role="dialog"
-        aria-modal="true"
+        open
         aria-labelledby="modal-judul"
         tabIndex={-1}
-        className="notula-modal-masuk w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg"
+        className="notula-modal-masuk relative z-10 m-0 w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] shadow-lg"
       >
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
           <h2 id="modal-judul" className="text-lg font-semibold text-[var(--text)]">
@@ -56,7 +57,7 @@ export function ModalAksesibel({
           </button>
         </div>
         <div className="mt-4">{children}</div>
-      </div>
+      </dialog>
     </div>,
     document.body,
   );

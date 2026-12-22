@@ -36,7 +36,7 @@ export function HalamanMasuk() {
     setPesanKirimUlang('');
     try {
       await masukMutation.mutateAsync(data);
-      navigasi('/dashboard', { replace: true });
+      void navigasi('/dashboard', { replace: true });
     } catch {
       // Galat ditampilkan lewat masukMutation.error.
     }

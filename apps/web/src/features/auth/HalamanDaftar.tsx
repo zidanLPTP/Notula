@@ -40,7 +40,7 @@ export function HalamanDaftar() {
         setCooldownDetik(60);
         return;
       }
-      navigasi('/dashboard', { replace: true });
+      void navigasi('/dashboard', { replace: true });
     } catch {
       // Galat ditampilkan lewat daftarMutation.error.
     }

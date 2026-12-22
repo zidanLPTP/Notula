@@ -8,6 +8,16 @@ import { ProyekRepository } from '../modul/proyek/proyek.repository.js';
 import { ProyekService } from '../modul/proyek/proyek.service.js';
 
 async function jalankanSeedDasar() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('[seed] Skrip seed akun demo dilarang dijalankan pada lingkungan produksi.');
+  }
+  const kataSandiDemo = process.env.DEMO_SEED_PASSWORD?.trim();
+  if (!kataSandiDemo) {
+    throw new Error(
+      '[seed] DEMO_SEED_PASSWORD belum diisi. Set variabel lingkungan DEMO_SEED_PASSWORD sebelum menjalankan seed:basic.',
+    );
+  }
+
   const env = muatKonfigurasi();
   const koneksiDb = await bukaBasisData({
     databaseUrl: env.DATABASE_URL,
@@ -25,7 +35,7 @@ async function jalankanSeedDasar() {
 
     const sudahAda = await authRepo.cariPenggunaDenganEmail(emailDemo);
     if (sudahAda) {
-      const dataMasuk = await authService.masuk({ email: emailDemo, password: 'NotulaDemo123!' });
+      const dataMasuk = await authService.masuk({ email: emailDemo, password: kataSandiDemo });
       userId = dataMasuk.profil!.user.id;
       workspaceId = dataMasuk.profil!.workspace.id;
       console.info(`[seed] Akun demo sudah ada (${emailDemo}), melewati pembuatan akun.`);
@@ -33,11 +43,11 @@ async function jalankanSeedDasar() {
       const hasil = await authService.daftar({
         name: 'Pengguna Demo',
         email: emailDemo,
-        password: 'NotulaDemo123!',
+        password: kataSandiDemo,
       });
       userId = hasil.profil.user.id;
       workspaceId = hasil.profil.workspace.id;
-      console.info(`[seed] Akun demo dibuat (${emailDemo} / NotulaDemo123!).`);
+      console.info(`[seed] Akun demo dibuat (${emailDemo}).`);
     }
 
     const proyekRepo = new ProyekRepository(koneksiDb.db);
