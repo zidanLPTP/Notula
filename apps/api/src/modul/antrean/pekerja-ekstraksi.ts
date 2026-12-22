@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { and, asc, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import {
   AMBANG_USULAN_GABUNG,
   extract,
@@ -14,6 +14,7 @@ import { bersihkanFisikRetensi, type KoneksiBasisData } from '../../db/client.js
 import { bacaJsonKolom } from '../../db/json-kolom.js';
 import {
   aiSettings,
+  authTokens,
   guestSessions,
   itemEvents,
   itemMentions,
@@ -604,6 +605,8 @@ export async function jalankanSweepRetention(
   return disapu;
 }
 
+const MASA_TENGGANG_TOKEN_TERPAKAI_MS = 1000 * 60 * 60 * 24 * 7; // 7 hari
+
 export async function jalankanSweepSessions(
   koneksiDb: KoneksiBasisData,
   sekarangIso: string = new Date().toISOString(),
@@ -616,7 +619,19 @@ export async function jalankanSweepSessions(
     .delete(guestSessions)
     .where(lte(guestSessions.expires_at, sekarangIso))
     .returning({ id: guestSessions.id });
-  return resPemilik.length + resTamu.length;
+  const batasAuditIso = new Date(
+    new Date(sekarangIso).getTime() - MASA_TENGGANG_TOKEN_TERPAKAI_MS,
+  ).toISOString();
+  const resAuthTokens = await koneksiDb.db
+    .delete(authTokens)
+    .where(
+      or(
+        lte(authTokens.expires_at, sekarangIso),
+        and(isNotNull(authTokens.used_at), lte(authTokens.used_at, batasAuditIso)),
+      ),
+    )
+    .returning({ id: authTokens.id });
+  return resPemilik.length + resTamu.length + resAuthTokens.length;
 }
 
 export async function eksekusiJob(

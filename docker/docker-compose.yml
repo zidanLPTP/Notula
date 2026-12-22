@@ -28,13 +28,15 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
     container_name: notula-app
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     ports:
-      - "${PORT:-3001}:3001"
+      - "127.0.0.1:${PORT:-3001}:3001"
     environment:
       NODE_ENV: production
       PORT: 3001
@@ -43,12 +45,17 @@ services:
       DB_IDLE_TIMEOUT_MS: ${DB_IDLE_TIMEOUT_MS:-30000}
       TRUST_PROXY: ${TRUST_PROXY:-1}
       APP_URL: ${APP_URL:-http://localhost:3001}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
       SESSION_SECRET: ${SESSION_SECRET:?Wajib isi SESSION_SECRET minimal 32 karakter}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Wajib isi ENCRYPTION_KEY minimal 32 karakter}
       WORKER_ENABLED: "true"
       ALLOW_LOCAL_LLM_URL: ${ALLOW_LOCAL_LLM_URL:-false}
       UPLOAD_MAX_AUDIO_MB: ${UPLOAD_MAX_AUDIO_MB:-25}
-      RATE_LIMIT_MAX_PER_MIN: ${RATE_LIMIT_MAX_PER_MIN:-20}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      AUTH_REQUIRE_EMAIL_VERIFICATION: ${AUTH_REQUIRE_EMAIL_VERIFICATION:-false}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s

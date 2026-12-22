@@ -16,6 +16,9 @@ RUN npm ci
 COPY packages/ packages/
 COPY apps/ apps/
 
+ARG VITE_SITE_URL=
+ENV VITE_SITE_URL=${VITE_SITE_URL}
+
 RUN npm run build \
   && cp -r apps/api/src/db/migrations apps/api/dist/db/migrations \
   && npm prune --omit=dev
