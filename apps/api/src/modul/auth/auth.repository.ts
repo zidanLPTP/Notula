@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, isNull } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, ne } from 'drizzle-orm';
 import type pg from 'pg';
 import { bersihkanFisikRetensi, type BasisDataNotula } from '../../db/client.js';
 import {
@@ -310,6 +310,27 @@ export class AuthRepository {
     await this.db.transaction(async (tx) => {
       await tx.update(users).set({ password_hash: passwordHash }).where(eq(users.id, userId));
       await tx.delete(sessions).where(eq(sessions.user_id, userId));
+    });
+  }
+
+  async perbaruiSandi(userId: string, passwordHash: string) {
+    await this.db.update(users).set({ password_hash: passwordHash }).where(eq(users.id, userId));
+  }
+
+  async perbaruiSandiDanCabutSesiLain(
+    userId: string,
+    passwordHash: string,
+    keepSessionId: string | null,
+  ) {
+    await this.db.transaction(async (tx) => {
+      await tx.update(users).set({ password_hash: passwordHash }).where(eq(users.id, userId));
+      if (keepSessionId) {
+        await tx
+          .delete(sessions)
+          .where(and(eq(sessions.user_id, userId), ne(sessions.id, keepSessionId)));
+      } else {
+        await tx.delete(sessions).where(eq(sessions.user_id, userId));
+      }
     });
   }
 }

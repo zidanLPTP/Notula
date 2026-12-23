@@ -5,6 +5,7 @@ import type {
   MasukanMasuk,
   MasukanResetSandi,
   MasukanSuntingProfil,
+  MasukanUbahSandi,
   MasukanVerifikasiEmail,
 } from '@notula/shared';
 import type { Logger } from 'pino';
@@ -376,6 +377,53 @@ export class AuthService {
       ok: true,
       emailVerified: true,
       message: 'Alamat email Anda berhasil diverifikasi.',
+    };
+  }
+
+  async ubahSandi(userId: string, currentSessionId: string, masukan: MasukanUbahSandi) {
+    const pengguna = await this.repo.cariPenggunaDenganId(userId);
+    if (!pengguna) {
+      throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Akun pengguna tidak ditemukan.');
+    }
+
+    const cocok = await verifikasiKataSandi(masukan.current_password, pengguna.password_hash);
+    if (!cocok) {
+      throw new GalatAplikasi(400, 'SANDI_LAMA_SALAH', 'Kata sandi saat ini tidak sesuai.');
+    }
+
+    const passwordHash = await hashKataSandi(masukan.new_password);
+    if (masukan.revoke_other_sessions) {
+      await this.repo.perbaruiSandiDanCabutSesiLain(userId, passwordHash, currentSessionId);
+    } else {
+      await this.repo.perbaruiSandi(userId, passwordHash);
+    }
+
+    const nowIso = new Date().toISOString();
+    try {
+      await kirimEmail(
+        buatEmailKonfirmasiSandiDiubah({
+          to: pengguna.email,
+          nama: pengguna.name,
+          waktuTeks: formatWaktuWib(nowIso),
+        }),
+        this.emailConfig,
+        {
+          fetchFn: this.fetchEmail,
+          logger: this.logger,
+        },
+      );
+    } catch {
+      this.logger?.warn(
+        { event: 'email_konfirmasi_sandi_gagal' },
+        'Gagal mengirim email konfirmasi perubahan kata sandi.',
+      );
+    }
+
+    return {
+      ok: true,
+      message: masukan.revoke_other_sessions
+        ? 'Kata sandi berhasil diperbarui dan sesi di perangkat lain telah dikeluarkan.'
+        : 'Kata sandi berhasil diperbarui.',
     };
   }
 

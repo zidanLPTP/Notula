@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek } from '../../hooks/useProyek.js';
-import { useKirimUlangVerifikasi, useSesi, useSuntingProfil } from '../../hooks/useSesi.js';
+import { useKirimUlangVerifikasi, useSesi, useSuntingProfil, useUbahSandi } from '../../hooks/useSesi.js';
+import { GalatApi } from '../../lib/klien-api.js';
 import { TEKS_UI } from '../../strings/id.js';
 
 export function HalamanPengaturan() {
@@ -10,12 +11,20 @@ export function HalamanPengaturan() {
   const { data: daftarProyek = [] } = useDaftarProyek();
   const suntingProfil = useSuntingProfil();
   const kirimUlangMutation = useKirimUlangVerifikasi();
+  const ubahSandiMutation = useUbahSandi();
 
   const [nama, setNama] = useState<string | null>(null);
   const [zona, setZona] = useState<string | null>(null);
   const [statusSimpan, setStatusSimpan] = useState('');
   const [pesanVerifikasi, setPesanVerifikasi] = useState('');
   const [cooldownDetik, setCooldownDetik] = useState(0);
+
+  const [sandiLama, setSandiLama] = useState('');
+  const [sandiBaru, setSandiBaru] = useState('');
+  const [konfirmasiSandiBaru, setKonfirmasiSandiBaru] = useState('');
+  const [cabutSesiLain, setCabutSesiLain] = useState(true);
+  const [galatUbahSandi, setGalatUbahSandi] = useState('');
+  const [statusUbahSandi, setStatusUbahSandi] = useState('');
 
   useEffect(() => {
     if (cooldownDetik <= 0) return;
@@ -42,6 +51,41 @@ export function HalamanPengaturan() {
       tz: zonaTampil,
     });
     setStatusSimpan(TEKS_UI.pengaturan.profilTersimpan);
+  };
+
+  const tanganiUbahSandi = async (e: FormEvent) => {
+    e.preventDefault();
+    setGalatUbahSandi('');
+    setStatusUbahSandi('');
+
+    if (sandiBaru.length < 8) {
+      setGalatUbahSandi(TEKS_UI.pengaturan.ubahSandiMinPanjang);
+      return;
+    }
+    if (sandiBaru !== konfirmasiSandiBaru) {
+      setGalatUbahSandi(TEKS_UI.pengaturan.ubahSandiKonfirmasiBeda);
+      return;
+    }
+    if (sandiBaru === sandiLama) {
+      setGalatUbahSandi(TEKS_UI.pengaturan.ubahSandiSamaDenganLama);
+      return;
+    }
+
+    try {
+      const hasil = await ubahSandiMutation.mutateAsync({
+        current_password: sandiLama,
+        new_password: sandiBaru,
+        revoke_other_sessions: cabutSesiLain,
+      });
+      setSandiLama('');
+      setSandiBaru('');
+      setKonfirmasiSandiBaru('');
+      setStatusUbahSandi(hasil.message || TEKS_UI.pengaturan.ubahSandiSukses);
+    } catch (err) {
+      setGalatUbahSandi(
+        err instanceof GalatApi ? err.message : 'Gagal memperbarui kata sandi. Silakan coba lagi.',
+      );
+    }
   };
 
   return (
@@ -162,6 +206,108 @@ export function HalamanPengaturan() {
               className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]"
             >
               {TEKS_UI.pengaturan.tombolSimpanProfil}
+            </button>
+          </form>
+
+          <form
+            onSubmit={(e) => void tanganiUbahSandi(e)}
+            className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
+          >
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text)]">
+                {TEKS_UI.pengaturan.ubahSandiJudul}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                {TEKS_UI.pengaturan.ubahSandiSubjudul}
+              </p>
+            </div>
+
+            {galatUbahSandi ? (
+              <p
+                role="alert"
+                className="rounded-lg bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]"
+              >
+                {galatUbahSandi}
+              </p>
+            ) : null}
+
+            {statusUbahSandi ? (
+              <p
+                role="status"
+                className="rounded-lg bg-[var(--success-soft)] px-3 py-2 text-sm text-[var(--success)]"
+              >
+                {statusUbahSandi}
+              </p>
+            ) : null}
+
+            <div>
+              <label htmlFor="sandi-lama" className="block text-sm font-medium">
+                {TEKS_UI.pengaturan.labelSandiLama}
+              </label>
+              <input
+                id="sandi-lama"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={sandiLama}
+                onChange={(e) => setSandiLama(e.target.value)}
+                placeholder={TEKS_UI.pengaturan.placeholderSandiLama}
+                className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="sandi-baru" className="block text-sm font-medium">
+                  {TEKS_UI.pengaturan.labelSandiBaru}
+                </label>
+                <input
+                  id="sandi-baru"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={sandiBaru}
+                  onChange={(e) => setSandiBaru(e.target.value)}
+                  placeholder={TEKS_UI.pengaturan.placeholderSandiBaru}
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="konfirmasi-sandi-baru" className="block text-sm font-medium">
+                  {TEKS_UI.pengaturan.labelKonfirmasiSandiBaru}
+                </label>
+                <input
+                  id="konfirmasi-sandi-baru"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={konfirmasiSandiBaru}
+                  onChange={(e) => setKonfirmasiSandiBaru(e.target.value)}
+                  placeholder={TEKS_UI.pengaturan.placeholderKonfirmasiSandiBaru}
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-start gap-2.5 text-sm text-[var(--text)]">
+              <input
+                type="checkbox"
+                checked={cabutSesiLain}
+                onChange={(e) => setCabutSesiLain(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-[var(--border)]"
+              />
+              <span>{TEKS_UI.pengaturan.labelCabutSesiLain}</span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={ubahSandiMutation.isPending}
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)] disabled:opacity-60"
+            >
+              {ubahSandiMutation.isPending
+                ? TEKS_UI.pengaturan.ubahSandiSedangMenyimpan
+                : TEKS_UI.pengaturan.tombolUbahSandi}
             </button>
           </form>
         </div>

@@ -178,6 +178,81 @@ describe('Alur email auth (AUTH_REQUIRE_EMAIL_VERIFICATION=false)', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('TOKEN_TIDAK_VALID');
   });
+
+  it('change-password wajib login + CSRF, menolak sandi lama salah/sama, dan mencabut sesi perangkat lain', async () => {
+    const agen1 = request.agent(app);
+    const agen2 = request.agent(app);
+    const email = 'ubah-sandi@contoh.id';
+
+    await agen1.post('/api/v1/auth/register').send({
+      name: 'Rina Ubah',
+      email,
+      password: 'PasswordLama123!',
+    });
+    await agen2.post('/api/v1/auth/login').send({
+      email,
+      password: 'PasswordLama123!',
+    });
+    resetStubEmail();
+
+    const csrf1 = (await agen1.get('/api/v1/csrf-token')).body.csrfToken as string;
+
+    // Tanpa login ditolak (setelah CSRF valid).
+    const anon = request.agent(app);
+    const csrfAnon = (await anon.get('/api/v1/csrf-token')).body.csrfToken as string;
+    const resAnon = await anon
+      .post('/api/v1/auth/change-password')
+      .set('x-csrf-token', csrfAnon)
+      .send({
+        current_password: 'PasswordLama123!',
+        new_password: 'PasswordBaru123!',
+      });
+    expect(resAnon.status).toBe(401);
+
+    // Sandi baru sama dengan sandi lama ditolak 400.
+    const resSama = await agen1
+      .post('/api/v1/auth/change-password')
+      .set('x-csrf-token', csrf1)
+      .send({
+        current_password: 'PasswordLama123!',
+        new_password: 'PasswordLama123!',
+      });
+    expect(resSama.status).toBe(400);
+
+    // Sandi lama salah ditolak 400 SANDI_LAMA_SALAH.
+    const resSalah = await agen1
+      .post('/api/v1/auth/change-password')
+      .set('x-csrf-token', csrf1)
+      .send({
+        current_password: 'BukanSandiIni123!',
+        new_password: 'PasswordBaru123!',
+      });
+    expect(resSalah.status).toBe(400);
+    expect(resSalah.body.error.code).toBe('SANDI_LAMA_SALAH');
+
+    // Berhasil mengubah sandi: sesi aktif bertahan, sesi perangkat lain dicabut.
+    const resOk = await agen1
+      .post('/api/v1/auth/change-password')
+      .set('x-csrf-token', csrf1)
+      .send({
+        current_password: 'PasswordLama123!',
+        new_password: 'PasswordBaru123!',
+        revoke_other_sessions: true,
+      });
+    expect(resOk.status).toBe(200);
+    expect(resOk.body.ok).toBe(true);
+    expect(ambilStubEmail()).toHaveLength(1);
+    expect(ambilStubEmail()[0]?.subject).toContain('telah diubah');
+
+    expect((await agen1.get('/api/v1/me')).status).toBe(200);
+    expect((await agen2.get('/api/v1/me')).status).toBe(401);
+
+    // Login ulang dengan sandi baru berhasil.
+    const loginBaru = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email, password: 'PasswordBaru123!' });
+    expect(loginBaru.status).toBe(200);
+  });
 });
 
 describe('Alur email auth (AUTH_REQUIRE_EMAIL_VERIFICATION=true)', () => {

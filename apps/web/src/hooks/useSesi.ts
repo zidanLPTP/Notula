@@ -7,6 +7,7 @@ import type {
   MasukanMasuk,
   MasukanResetSandi,
   MasukanSuntingProfil,
+  MasukanUbahSandi,
   MasukanVerifikasiEmail,
   ProfilSaya,
 } from '@notula/shared';
@@ -128,6 +129,16 @@ export function useKirimUlangVerifikasi() {
   return useMutation({
     mutationFn: (masukan: MasukanKirimUlangVerifikasi) =>
       panggilApi<{ ok: boolean; message: string }>('/api/v1/auth/resend-verification', {
+        method: 'POST',
+        body: masukan,
+      }),
+  });
+}
+
+export function useUbahSandi() {
+  return useMutation({
+    mutationFn: (masukan: MasukanUbahSandi) =>
+      panggilApi<{ ok: boolean; message: string }>('/api/v1/auth/change-password', {
         method: 'POST',
         body: masukan,
       }),

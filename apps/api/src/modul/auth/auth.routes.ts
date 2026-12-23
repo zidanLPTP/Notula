@@ -6,6 +6,7 @@ import {
   skemaMasuk,
   skemaResetSandi,
   skemaSuntingProfil,
+  skemaUbahSandi,
   skemaVerifikasiEmail,
 } from '@notula/shared';
 import { ambilSesiPemilik, NAMA_COOKIE_SESI } from '../../middleware/auth.js';
@@ -90,6 +91,16 @@ export function buatRouterAuth(params: {
     try {
       const masukan = validasiPayload(skemaKirimUlangVerifikasi, req.body);
       res.json(await service.kirimUlangVerifikasi(masukan));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/auth/change-password', wajibAuth, rateLimiterAuth, async (req, res, next) => {
+    try {
+      const sesi = ambilSesiPemilik(req);
+      const masukan = validasiPayload(skemaUbahSandi, req.body);
+      res.json(await service.ubahSandi(sesi.userId, sesi.sessionId, masukan));
     } catch (err) {
       next(err);
     }

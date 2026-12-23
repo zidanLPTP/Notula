@@ -45,6 +45,7 @@ import {
   skemaTanyaProyekRespon,
   skemaTerimaProposal,
   skemaUbahPenyediaPemeriksaan,
+  skemaUbahSandi,
   skemaVerifikasiEmail,
 } from '@notula/shared';
 import { z } from 'zod';
@@ -66,9 +67,17 @@ export function buatSpesifikasiOpenApi() {
     name: 'notula_session',
   });
 
+  registry.registerComponent('securitySchemes', 'csrfHeader', {
+    type: 'apiKey',
+    in: 'header',
+    name: 'X-CSRF-Token',
+    description:
+      'Token Double-Submit Cookie dari GET /api/v1/csrf-token (wajib untuk seluruh mutasi pemilik selain rute login/register/email token publik).',
+  });
+
   const responGalat = {
     400: {
-      description: 'Validasi gagal',
+      description: 'Validasi gagal atau permintaan tidak valid',
       content: { 'application/json': { schema: skemaGalatStandar } },
     },
     401: {
@@ -76,11 +85,19 @@ export function buatSpesifikasiOpenApi() {
       content: { 'application/json': { schema: skemaGalatStandar } },
     },
     403: {
-      description: 'Token CSRF tidak valid',
+      description: 'Token CSRF tidak valid atau akses ditolak',
       content: { 'application/json': { schema: skemaGalatStandar } },
     },
     404: {
       description: 'Data tidak ditemukan',
+      content: { 'application/json': { schema: skemaGalatStandar } },
+    },
+    409: {
+      description: 'Konflik data (mis. email atau anggota sudah terdaftar)',
+      content: { 'application/json': { schema: skemaGalatStandar } },
+    },
+    429: {
+      description: 'Terlalu banyak permintaan (rate limit)',
       content: { 'application/json': { schema: skemaGalatStandar } },
     },
   };
@@ -121,6 +138,21 @@ export function buatSpesifikasiOpenApi() {
 
   registry.registerPath({
     method: 'get',
+    path: '/api/v1/openapi.json',
+    tags: ['Sistem'],
+    summary: 'Unduh spesifikasi OpenAPI 3.1 dalam format JSON',
+    responses: {
+      200: {
+        description: 'Dokumen OpenAPI JSON',
+        content: {
+          'application/json': { schema: z.record(z.string(), z.unknown()) },
+        },
+      },
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
     path: '/api/v1/csrf-token',
     tags: ['Keamanan'],
     summary: 'Ambil token CSRF Double-Submit Cookie',
@@ -146,6 +178,8 @@ export function buatSpesifikasiOpenApi() {
         content: { 'application/json': { schema: skemaHasilDaftar } },
       },
       400: responGalat[400],
+      409: responGalat[409],
+      429: responGalat[429],
     },
   });
 
@@ -164,6 +198,7 @@ export function buatSpesifikasiOpenApi() {
       },
       401: responGalat[401],
       403: responGalat[403],
+      429: responGalat[429],
     },
   });
 
@@ -185,6 +220,7 @@ export function buatSpesifikasiOpenApi() {
         },
       },
       400: responGalat[400],
+      429: responGalat[429],
     },
   });
 
@@ -206,6 +242,7 @@ export function buatSpesifikasiOpenApi() {
         },
       },
       400: responGalat[400],
+      429: responGalat[429],
     },
   });
 
@@ -231,6 +268,7 @@ export function buatSpesifikasiOpenApi() {
         },
       },
       400: responGalat[400],
+      429: responGalat[429],
     },
   });
 
@@ -252,6 +290,32 @@ export function buatSpesifikasiOpenApi() {
         },
       },
       400: responGalat[400],
+      429: responGalat[429],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/auth/change-password',
+    tags: ['Autentikasi'],
+    summary: 'Ubah kata sandi pemilik yang sedang masuk (opsional cabut sesi perangkat lain)',
+    security: [{ cookieSesi: [], csrfHeader: [] }],
+    request: {
+      body: { content: { 'application/json': { schema: skemaUbahSandi } } },
+    },
+    responses: {
+      200: {
+        description: 'Kata sandi berhasil diperbarui',
+        content: {
+          'application/json': {
+            schema: z.object({ ok: z.boolean(), message: z.string() }),
+          },
+        },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      429: responGalat[429],
     },
   });
 
@@ -555,6 +619,8 @@ export function buatSpesifikasiOpenApi() {
       400: responGalat[400],
       401: responGalat[401],
       403: responGalat[403],
+      404: responGalat[404],
+      429: responGalat[429],
     },
   });
 
@@ -614,7 +680,7 @@ export function buatSpesifikasiOpenApi() {
     method: 'get',
     path: '/api/v1/items',
     tags: ['Item'],
-    summary: 'Daftar dan cari item komitmen (FTS5) dengan filter proyek dan status',
+    summary: 'Daftar dan cari item komitmen (PostgreSQL tsvector GIN) dengan filter proyek dan status',
     security: [{ cookieSesi: [] }],
     request: { query: skemaFilterItem },
     responses: {
@@ -815,7 +881,7 @@ export function buatSpesifikasiOpenApi() {
     method: 'get',
     path: '/api/v1/search',
     tags: ['Pencarian'],
-    summary: 'Pencarian cepat lintas proyek (Ctrl K) lewat FTS5 item dan segmen',
+    summary: 'Pencarian cepat lintas proyek (Ctrl K) lewat indeks PostgreSQL tsvector GIN',
     security: [{ cookieSesi: [] }],
     request: { query: skemaQueryCariGlobal },
     responses: {
@@ -913,6 +979,8 @@ export function buatSpesifikasiOpenApi() {
         description: 'Data proyek atau sumber yang dibagikan',
         content: { 'application/json': { schema: skemaResponShared } },
       },
+      404: responGalat[404],
+      429: responGalat[429],
     },
   });
 
@@ -934,6 +1002,8 @@ export function buatSpesifikasiOpenApi() {
       },
       400: responGalat[400],
       403: responGalat[403],
+      404: responGalat[404],
+      429: responGalat[429],
     },
   });
 
@@ -1153,8 +1223,9 @@ export function buatSpesifikasiOpenApi() {
     method: 'post',
     path: '/api/v1/stt/transcribe',
     tags: ['Sumber'],
-    summary: 'Transkripsi rekaman audio melalui layanan STT eksternal berdiarisasi',
-    security: [{ cookieSesi: [] }],
+    summary:
+      'Transkripsi rekaman audio (JSON base64, bukan multipart) melalui layanan STT eksternal berdiarisasi',
+    security: [{ cookieSesi: [], csrfHeader: [] }],
     request: {
       body: {
         content: {
@@ -1173,6 +1244,7 @@ export function buatSpesifikasiOpenApi() {
       401: responGalat[401],
       403: responGalat[403],
       413: responGalat[400],
+      429: responGalat[429],
     },
   });
 
@@ -1181,7 +1253,7 @@ export function buatSpesifikasiOpenApi() {
     path: '/api/v1/projects/{projectId}/ask',
     tags: ['Proyek'],
     summary: 'Tanya jawab konteks proyek berdasarkan segmen terindeks beserta sitasi bukti',
-    security: [{ cookieSesi: [] }],
+    security: [{ cookieSesi: [], csrfHeader: [] }],
     request: {
       params: z.object({ projectId: z.string() }),
       body: {
@@ -1200,7 +1272,8 @@ export function buatSpesifikasiOpenApi() {
       400: responGalat[400],
       401: responGalat[401],
       403: responGalat[403],
-      404: { description: 'Proyek tidak ditemukan' },
+      404: responGalat[404],
+      429: responGalat[429],
     },
   });
 
