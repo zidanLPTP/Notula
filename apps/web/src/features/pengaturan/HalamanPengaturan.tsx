@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
 import { useDaftarProyek } from '../../hooks/useProyek.js';
@@ -44,7 +44,7 @@ export function HalamanPengaturan() {
     setCooldownDetik(60);
   };
 
-  const tanganiSimpanProfil = async (e: FormEvent) => {
+  const tanganiSimpanProfil = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     await suntingProfil.mutateAsync({
       name: namaTampil,
@@ -53,7 +53,7 @@ export function HalamanPengaturan() {
     setStatusSimpan(TEKS_UI.pengaturan.profilTersimpan);
   };
 
-  const tanganiUbahSandi = async (e: FormEvent) => {
+  const tanganiUbahSandi = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setGalatUbahSandi('');
     setStatusUbahSandi('');
@@ -232,12 +232,9 @@ export function HalamanPengaturan() {
             ) : null}
 
             {statusUbahSandi ? (
-              <p
-                role="status"
-                className="rounded-lg bg-[var(--success-soft)] px-3 py-2 text-sm text-[var(--success)]"
-              >
+              <output className="block rounded-lg bg-[var(--success-soft)] px-3 py-2 text-sm text-[var(--success)]">
                 {statusUbahSandi}
-              </p>
+              </output>
             ) : null}
 
             <div>
