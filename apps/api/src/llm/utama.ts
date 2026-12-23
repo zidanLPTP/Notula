@@ -152,6 +152,7 @@ async function panggilChunkLlmUtama(
     tz: string;
     daftarAnggota: string[];
     konteksProyek: string;
+    konteksDokumen?: string;
   },
   fetchFn: FetchLlmFn,
 ): Promise<{ keluaran: KeluaranLlmUtama; tokensIn: number; tokensOut: number }> {
@@ -184,11 +185,21 @@ async function panggilChunkLlmUtama(
     '- Jangan mengarang item atau ID segmen yang tidak ada.',
     'Jawab HANYA JSON valid berbentuk:',
     '{"items":[{"kind":"task|decision|question|note","title":"ringkas <=80 kar","description":"detail singkat <=240 kar atau null","assignee_name":string|null,"due_text":string|null,"confidence":0.0-1.0,"evidenceSegmentIds":[number],"evidenceQuote":"kutipan singkat <=180 kar"}]}',
+    ...(params.konteksDokumen
+      ? [
+          'RUJUKAN DOKUMEN PENDUKUNG PROYEK (gunakan bila relevan untuk memperkaya bukti 4 jenis item, jangan mengarang fakta di luar dokumen):',
+          '- task: rujuk spesifikasi/TOR/tenggat resmi bila tercantum.',
+          '- decision: cek kesesuaian aturan/anggaran/target dokumen.',
+          '- question: catat bila jawaban sebenarnya sudah tersedia di dokumen beserta halaman.',
+          '- note: perkaya konteks tabel/gambar/chart bila relevan.',
+        ]
+      : []),
   ].join('\n');
 
   const pengguna = JSON.stringify({
     konteks_proyek: params.konteksProyek,
     anggota_proyek: params.daftarAnggota,
+    ...(params.konteksDokumen ? { dokumen_pendukung: params.konteksDokumen } : {}),
     segmen: params.teksChunk,
   });
 
@@ -744,6 +755,7 @@ export async function jalankanEkstraksiLlmUtama(params: {
   tz: string;
   anchorIso: string;
   projectContext?: KonteksProyekNlp;
+  konteksDokumen?: string;
   fetchFn?: FetchLlmFn;
 }): Promise<HasilLlmUtama> {
   const mulai = performance.now();
@@ -833,8 +845,11 @@ export async function jalankanEkstraksiLlmUtama(params: {
         })
         .join('\n');
 
+      const konteksDokumenAman = params.konteksDokumen
+        ? siapkanTeksAmanLlm(params.konteksDokumen.slice(0, 4000), redactPii)
+        : '';
       const kunciCache = buatKunciCacheLlm(
-        `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}\n${teksChunk}`,
+        `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}${konteksDokumenAman ? `\n${konteksDokumenAman}` : ''}\n${teksChunk}`,
         kandidat.model,
         'llm_first:v2.3',
       );
@@ -864,6 +879,7 @@ export async function jalankanEkstraksiLlmUtama(params: {
               tz: params.tz,
               daftarAnggota,
               konteksProyek,
+              ...(konteksDokumenAman ? { konteksDokumen: konteksDokumenAman } : {}),
             },
             fetchFn,
           );

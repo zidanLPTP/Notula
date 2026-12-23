@@ -43,7 +43,7 @@ COPY --from=builder /app/apps/web/dist ./apps/web/dist
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 
-RUN mkdir -p /app/data && chown -R notula:notula /app/data
+RUN mkdir -p /app/data/documents && chown -R notula:notula /app/data
 
 USER notula
 WORKDIR /app/apps/api

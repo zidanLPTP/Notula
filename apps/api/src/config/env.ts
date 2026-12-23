@@ -40,6 +40,10 @@ const skemaEnv = z.object({
     .transform((v) => v !== 'false'),
   UPLOAD_MAX_TEXT_KB: z.coerce.number().int().min(1).max(10240).default(1024),
   UPLOAD_MAX_AUDIO_MB: z.coerce.number().int().min(1).max(100).default(25),
+  UPLOAD_MAX_DOC_MB: z.coerce.number().int().min(1).max(50).default(10),
+  UPLOAD_MAX_PDF_PAGES: z.coerce.number().int().min(1).max(500).default(100),
+  DOCUMENTS_STORAGE_DIR: z.string().trim().optional().default('./data/documents'),
+  RAG_SERVICE_URL: z.string().trim().optional().default(''),
   ALLOW_LOCAL_LLM_URL: z
     .string()
     .default('false')

@@ -1,10 +1,14 @@
 import type { MasukanBuatProyek, MasukanSuntingProyek } from '@notula/shared';
 import { GalatAplikasi } from '../../infra/error.js';
 import { buatIdUnik } from '../../infra/token.js';
+import { hapusDaftarBerkasDokumen } from '../dokumen/validasi-file.js';
 import type { ProyekRepository } from './proyek.repository.js';
 
 export class ProyekService {
-  constructor(private readonly repo: ProyekRepository) {}
+  constructor(
+    private readonly repo: ProyekRepository,
+    private readonly documentsStorageDir: string = './data/documents',
+  ) {}
 
   daftar(workspaceId: string) {
     return this.repo.daftarAktif(workspaceId);
@@ -72,9 +76,10 @@ export class ProyekService {
   }
 
   async hapusPermanen(workspaceId: string, projectId: string) {
-    const berhasil = await this.repo.hapusPermanen(workspaceId, projectId);
-    if (!berhasil) {
+    const hasil = await this.repo.hapusPermanen(workspaceId, projectId);
+    if (!hasil.terhapus) {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
+    await hapusDaftarBerkasDokumen(this.documentsStorageDir, hasil.storagePaths);
   }
 }

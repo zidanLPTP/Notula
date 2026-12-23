@@ -15,12 +15,14 @@ import { bacaJsonKolom } from '../../db/json-kolom.js';
 import {
   aiSettings,
   authTokens,
+  documentChunks,
   guestSessions,
   itemEvents,
   itemMentions,
   itemProposals,
   items,
   people,
+  projectDocuments,
   projects,
   segments,
   sessions,
@@ -220,6 +222,34 @@ export async function jalankanEkstraksiSumber(
 
     if (!paksaLokal && opsiLapis1 && modeAi !== 'off' && strategiAi === 'llm_first') {
       modeEkstraksiMeta = 'llm_first';
+      const chunksDok = await db
+        .select({
+          filename: projectDocuments.filename,
+          page_number: documentChunks.page_number,
+          element_type: documentChunks.element_type,
+          content_text: documentChunks.content_text,
+        })
+        .from(documentChunks)
+        .innerJoin(projectDocuments, eq(documentChunks.document_id, projectDocuments.id))
+        .where(
+          and(
+            eq(documentChunks.workspace_id, sourceRow.workspace_id),
+            eq(documentChunks.project_id, sourceRow.project_id),
+          ),
+        )
+        .limit(8);
+
+      const konteksDokumen =
+        chunksDok.length > 0
+          ? chunksDok
+              .map((c) => {
+                const hal = c.page_number ? `Hal. ${c.page_number}` : c.element_type;
+                return `[Dokumen: ${c.filename} | ${hal}] ${c.content_text.slice(0, 450)}`;
+              })
+              .join('\n')
+              .slice(0, 4000)
+          : undefined;
+
       const hasilUtama = await jalankanEkstraksiLlmUtama({
         db,
         workspaceId: sourceRow.workspace_id,
@@ -231,6 +261,7 @@ export async function jalankanEkstraksiSumber(
         tz: tzPemilik,
         anchorIso: anchorIsoSumber,
         projectContext: proyekKonteks,
+        ...(konteksDokumen ? { konteksDokumen } : {}),
       });
 
       if (hasilUtama.berhasil) {

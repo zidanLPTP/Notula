@@ -23,6 +23,7 @@ import { GalatAplikasi } from '../../infra/error.js';
 import { hashKataSandi, verifikasiKataSandi } from '../../infra/sandi.js';
 import { buatIdUnik, buatTokenAcak, hashToken } from '../../infra/token.js';
 import { hapusSlashAkhir } from '../../infra/url.js';
+import { hapusDaftarBerkasDokumen } from '../dokumen/validasi-file.js';
 import type { AuthRepository } from './auth.repository.js';
 
 const MASA_BERLAKU_SESI_MS = 1000 * 60 * 60 * 24 * 7; // 7 hari
@@ -36,6 +37,7 @@ export interface OpsiAuthService {
   requireEmailVerification?: boolean;
   appUrl?: string;
   corsOrigin?: string;
+  documentsStorageDir?: string;
   emailConfig?: KonfigurasiEmail;
   fetchEmail?: FungsiFetchEmail;
   logger?: Logger;
@@ -75,6 +77,7 @@ function formatWaktuWib(iso: string): string {
 export class AuthService {
   private readonly requireEmailVerification: boolean;
   private readonly originAplikasi: string;
+  private readonly documentsStorageDir: string;
   private readonly emailConfig: KonfigurasiEmail;
   private readonly fetchEmail?: FungsiFetchEmail;
   private readonly logger?: Logger;
@@ -85,6 +88,7 @@ export class AuthService {
   ) {
     this.requireEmailVerification = opsi.requireEmailVerification ?? false;
     this.originAplikasi = tentukanOriginAplikasi(opsi.appUrl, opsi.corsOrigin);
+    this.documentsStorageDir = opsi.documentsStorageDir ?? './data/documents';
     this.emailConfig = opsi.emailConfig ?? {
       nodeEnv: 'test',
       resendApiKey: '',
@@ -260,7 +264,8 @@ export class AuthService {
   }
 
   async hapusAkun(userId: string) {
-    await this.repo.hapusAkun(userId);
+    const storagePaths = await this.repo.hapusAkun(userId);
+    await hapusDaftarBerkasDokumen(this.documentsStorageDir, storagePaths);
   }
 
   async mintaResetSandi(masukan: MasukanLupaSandi) {

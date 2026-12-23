@@ -82,6 +82,11 @@ const HalamanRuangProyek = lazy(() =>
     default: m.HalamanRuangProyek,
   })),
 );
+const HalamanDokumenProyek = lazy(() =>
+  import('../features/dokumen/HalamanDokumenProyek.js').then((m) => ({
+    default: m.HalamanDokumenProyek,
+  })),
+);
 const HalamanTanyaProyek = lazy(() =>
   import('../features/proyek/HalamanTanyaProyek.js').then((m) => ({
     default: m.HalamanTanyaProyek,
@@ -245,6 +250,14 @@ export function RuteAplikasi() {
           element={
             <RuteTerlindungi>
               <HalamanKalenderProyek />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/projects/:id/documents"
+          element={
+            <RuteTerlindungi>
+              <HalamanDokumenProyek />
             </RuteTerlindungi>
           }
         />

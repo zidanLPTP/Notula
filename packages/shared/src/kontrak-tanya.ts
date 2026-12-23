@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { skemaSitasiDokumen } from './kontrak-dokumen.js';
 
 export const skemaTanyaProyekInput = z.object({
   question: z.string().trim().min(2).max(500),
@@ -22,6 +23,7 @@ export const skemaTanyaProyekRespon = z.object({
   answer: z.string(),
   mode: z.enum(['extractive', 'assisted']),
   citations: z.array(skemaSitasiSegmen),
+  document_citations: z.array(skemaSitasiDokumen).optional().default([]),
   total_matched: z.number().int().nonnegative(),
 });
 

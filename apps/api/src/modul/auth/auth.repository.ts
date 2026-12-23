@@ -8,6 +8,7 @@ import {
   labelSamples,
   memberships,
   people,
+  projectDocuments,
   projects,
   sessions,
   shareLinks,
@@ -224,13 +225,20 @@ export class AuthRepository {
     };
   }
 
-  async hapusAkun(userId: string) {
+  async hapusAkun(userId: string): Promise<Array<string | null>> {
+    const dokUser = await this.db
+      .select({ storagePath: projectDocuments.storage_path })
+      .from(projectDocuments)
+      .innerJoin(workspaces, eq(projectDocuments.workspace_id, workspaces.id))
+      .where(eq(workspaces.owner_id, userId));
+
     await this.db.delete(users).where(eq(users.id, userId));
     try {
       await bersihkanFisikRetensi(this.pool, this.schema, ['segments', 'sources', 'items']);
     } catch {
       // Abaikan bila tidak diizinkan pada koneksi pool terbatas.
     }
+    return dokUser.map((d) => d.storagePath);
   }
 
   async ambilWaktuTokenTerbaru(
