@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
-import { ArrowRight, ChatCircleText, FileText, MagnifyingGlass } from '@phosphor-icons/react';
+import { ArrowRightIcon, ChatCircleText, FileTextIcon, MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import type { TanyaProyekResponDto } from '@notula/shared';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
@@ -154,7 +154,7 @@ export function HalamanTanyaProyek() {
                             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text)] underline-offset-4 hover:underline"
                           >
                             <span>{TEKS_UI.tanyaProyek.labelSumber}</span>
-                            <ArrowRight size={13} />
+                            <ArrowRightIcon size={13} />
                           </Link>
                         </div>
                         <p className="mt-2 text-sm leading-relaxed text-[var(--text)]">
@@ -180,7 +180,7 @@ export function HalamanTanyaProyek() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                          <FileText size={14} />
+                          <FileTextIcon size={14} />
                           <span className="font-medium text-[var(--text)]">{dok.filename}</span>
                           {dok.page_number ? <span>· Hal. {dok.page_number}</span> : null}
                           <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 uppercase">
@@ -192,7 +192,7 @@ export function HalamanTanyaProyek() {
                           className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text)] underline-offset-4 hover:underline"
                         >
                           <span>{TEKS_UI.tanyaProyek.labelBukaDokumen}</span>
-                          <ArrowRight size={13} />
+                          <ArrowRightIcon size={13} />
                         </Link>
                       </div>
                       <p className="mt-2 text-sm leading-relaxed text-[var(--text)]">
