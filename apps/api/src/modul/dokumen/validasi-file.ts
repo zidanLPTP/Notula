@@ -75,6 +75,23 @@ export function decodeBase64Berkas(dataBase64: string, maxBytes: number): Buffer
   return buffer;
 }
 
+function bacaDimensiJpeg(buffer: Buffer): DimensiGambar | null {
+  let i = 2;
+  while (i + 9 < buffer.length && buffer[i] === 0xff) {
+    const marker = buffer[i + 1]!;
+    const len = buffer.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return {
+        height: buffer.readUInt16BE(i + 5),
+        width: buffer.readUInt16BE(i + 7),
+      };
+    }
+    if (len < 2) break;
+    i += 2 + len;
+  }
+  return null;
+}
+
 export function bacaDimensiGambar(buffer: Buffer, mime: MimeDokumenDiizinkan): DimensiGambar | null {
   if (mime === 'image/png' && buffer.length >= 24) {
     return {
@@ -83,29 +100,13 @@ export function bacaDimensiGambar(buffer: Buffer, mime: MimeDokumenDiizinkan): D
     };
   }
   if (mime === 'image/jpeg' && buffer.length >= 4) {
-    let i = 2;
-    while (i + 9 < buffer.length) {
-      if (buffer[i] !== 0xff) break;
-      const marker = buffer[i + 1]!;
-      const len = buffer.readUInt16BE(i + 2);
-      if (marker >= 0xc0 && marker <= 0xc3) {
-        return {
-          height: buffer.readUInt16BE(i + 5),
-          width: buffer.readUInt16BE(i + 7),
-        };
-      }
-      if (len < 2) break;
-      i += 2 + len;
-    }
+    return bacaDimensiJpeg(buffer);
   }
-  if (mime === 'image/webp' && buffer.length >= 30) {
-    const chunkType = buffer.subarray(12, 16).toString('ascii');
-    if (chunkType === 'VP8X') {
-      return {
-        width: 1 + buffer.readUIntLE(24, 3),
-        height: 1 + buffer.readUIntLE(27, 3),
-      };
-    }
+  if (mime === 'image/webp' && buffer.length >= 30 && buffer.subarray(12, 16).toString('ascii') === 'VP8X') {
+    return {
+      width: 1 + buffer.readUIntLE(24, 3),
+      height: 1 + buffer.readUIntLE(27, 3),
+    };
   }
   return null;
 }

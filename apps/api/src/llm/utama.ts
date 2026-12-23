@@ -848,8 +848,9 @@ export async function jalankanEkstraksiLlmUtama(params: {
       const konteksDokumenAman = params.konteksDokumen
         ? siapkanTeksAmanLlm(params.konteksDokumen.slice(0, 4000), redactPii)
         : '';
+      const bagianKonteksDokumen = konteksDokumenAman ? `\n${konteksDokumenAman}` : '';
       const kunciCache = buatKunciCacheLlm(
-        `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}${konteksDokumenAman ? `\n${konteksDokumenAman}` : ''}\n${teksChunk}`,
+        `${params.anchorIso.slice(0, 10)}\n${params.tz}\n${hashOrang}${bagianKonteksDokumen}\n${teksChunk}`,
         kandidat.model,
         'llm_first:v2.3',
       );
