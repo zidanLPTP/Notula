@@ -283,77 +283,83 @@ export function HalamanDokumenProyek() {
         ) : null}
 
         <section className="space-y-3">
-          {isLoading ? (
-            <p className="text-sm text-[var(--text-muted)]">{TEKS_UI.sedangMemuat}</p>
-          ) : daftarDokumen.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
-              <p className="text-sm font-medium text-[var(--text)]">
-                {TEKS_UI.dokumenProyek.kosongJudul}
-              </p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                {TEKS_UI.dokumenProyek.kosongIsi}
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-3">
-              {daftarDokumen.map((doc) => {
-                const badge = labelStatusDokumen(doc.extraction_status);
-                return (
-                  <article
-                    key={doc.id}
-                    className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-sm font-semibold text-[var(--text)]">
-                          {doc.filename}
-                        </span>
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.kelas}`}>
-                          {badge.teks}
-                        </span>
+          {(() => {
+            if (isLoading) {
+              return <p className="text-sm text-[var(--text-muted)]">{TEKS_UI.sedangMemuat}</p>;
+            }
+            if (daftarDokumen.length === 0) {
+              return (
+                <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
+                  <p className="text-sm font-medium text-[var(--text)]">
+                    {TEKS_UI.dokumenProyek.kosongJudul}
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
+                    {TEKS_UI.dokumenProyek.kosongIsi}
+                  </p>
+                </div>
+              );
+            }
+            return (
+              <div className="grid gap-3">
+                {daftarDokumen.map((doc) => {
+                  const badge = labelStatusDokumen(doc.extraction_status);
+                  return (
+                    <article
+                      key={doc.id}
+                      className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-semibold text-[var(--text)]">
+                            {doc.filename}
+                          </span>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.kelas}`}>
+                            {badge.teks}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          {formatUkuran(doc.byte_size)}
+                          {doc.page_count ? ` · ${doc.page_count} halaman` : ''}
+                          {` · ${doc.chunk_count ?? 0} potongan`}
+                          {(doc.needs_vlm_count ?? 0) > 0
+                            ? ` · ${doc.needs_vlm_count} perlu VLM`
+                            : ''}
+                        </p>
                       </div>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        {formatUkuran(doc.byte_size)}
-                        {doc.page_count ? ` · ${doc.page_count} halaman` : ''}
-                        {` · ${doc.chunk_count ?? 0} potongan`}
-                        {(doc.needs_vlm_count ?? 0) > 0
-                          ? ` · ${doc.needs_vlm_count} perlu VLM`
-                          : ''}
-                      </p>
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDokTerpilih(doc.id)}
-                        className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                      >
-                        {TEKS_UI.dokumenProyek.tombolLihatPotongan}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={prosesUlangMutation.isPending}
-                        onClick={() => void tanganiProsesUlang(doc.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
-                      >
-                        <ArrowsClockwise size={13} />
-                        <span>{TEKS_UI.dokumenProyek.tombolProsesUlang}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={hapusMutation.isPending}
-                        onClick={() => void tanganiHapus(doc.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--danger)] px-3 py-1.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] disabled:opacity-60"
-                      >
-                        <Trash size={13} />
-                        <span>{TEKS_UI.dokumenProyek.tombolHapus}</span>
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDokTerpilih(doc.id)}
+                          className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                        >
+                          {TEKS_UI.dokumenProyek.tombolLihatPotongan}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={prosesUlangMutation.isPending}
+                          onClick={() => void tanganiProsesUlang(doc.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+                        >
+                          <ArrowsClockwise size={13} />
+                          <span>{TEKS_UI.dokumenProyek.tombolProsesUlang}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={hapusMutation.isPending}
+                          onClick={() => void tanganiHapus(doc.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--danger)] px-3 py-1.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] disabled:opacity-60"
+                        >
+                          <Trash size={13} />
+                          <span>{TEKS_UI.dokumenProyek.tombolHapus}</span>
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </section>
       </div>
     </KerangkaSidebar>

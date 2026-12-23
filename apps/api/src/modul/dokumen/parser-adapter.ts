@@ -46,12 +46,26 @@ export interface DocumentParserAdapter {
 
 const MAKS_CHUNK_TEKS = 1800;
 
+function adaPemisahSpasiLebar(baris: string): boolean {
+  let spasiBerurutan = 0;
+  for (const ch of baris) {
+    if (ch === ' ') {
+      spasiBerurutan += 1;
+    } else if (spasiBerurutan >= 3) {
+      return true;
+    } else {
+      spasiBerurutan = 0;
+    }
+  }
+  return false;
+}
+
 function apakahBarisTabelHeuristik(teks: string): boolean {
   const baris = teks.split(/\r?\n/).filter((b) => b.trim().length > 0);
   if (baris.length < 2) return false;
   let jumlahKandidat = 0;
   for (const b of baris) {
-    if (b.includes('|') || b.includes('\t') || /\s{3,}\S+/.test(b)) {
+    if (b.includes('|') || b.includes('\t') || adaPemisahSpasiLebar(b)) {
       jumlahKandidat += 1;
     }
   }
@@ -105,18 +119,47 @@ function ekstrakCsvKeChunk(teks: string, filename: string): ChunkEkstraksi[] {
   return chunks;
 }
 
+function ambilHeadingMarkdown(blok: string): string | null {
+  for (const baris of blok.split(/\r?\n/)) {
+    const trimmed = baris.trim();
+    if (!trimmed.startsWith('#')) continue;
+    let level = 0;
+    while (level < trimmed.length && trimmed[level] === '#') {
+      level += 1;
+    }
+    if (level >= 1 && level <= 4 && trimmed[level] === ' ') {
+      const judul = trimmed.slice(level + 1).trim();
+      if (judul) return judul.slice(0, 120);
+    }
+  }
+  return null;
+}
+
+function adaSeparatorTabelMarkdown(blok: string): boolean {
+  if (!blok.includes('|')) return false;
+  for (const baris of blok.split(/\r?\n/)) {
+    const trimmed = baris.trim();
+    if (!trimmed.includes('|')) continue;
+    const tanpaBatas = trimmed.replaceAll('|', '').replaceAll(':', '').replaceAll('-', '').replaceAll(' ', '');
+    if (tanpaBatas.length === 0 && trimmed.includes('-')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function ekstrakMarkdownKeChunk(teks: string): ChunkEkstraksi[] {
   const blok = teks.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   const chunks: ChunkEkstraksi[] = [];
   let headingAktif: string | null = null;
 
   for (const b of blok) {
-    const matchHeading = /^#{1,4}\s+(.+)$/m.exec(b);
-    if (matchHeading?.[1]) {
-      headingAktif = matchHeading[1].trim().slice(0, 120);
+    const heading = ambilHeadingMarkdown(b);
+    if (heading) {
+      headingAktif = heading;
     }
 
-    const adalahTabel = b.includes('|') && /^\|?[\s:-]+\|[\s|:-]+$/m.test(b);
+    const adalahTabel = adaSeparatorTabelMarkdown(b);
     for (const potongan of pecahParagrafPanjang(b, MAKS_CHUNK_TEKS)) {
       chunks.push({
         pageNumber: null,
