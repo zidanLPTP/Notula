@@ -60,5 +60,21 @@ test.describe('Alur halaman email autentikasi', () => {
     await expect(page.getByText('Status email')).toBeVisible();
     await expect(page.getByText('Belum terverifikasi')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Kirim ulang email verifikasi' })).toBeVisible();
+
+    // 5. /settings/general: form Ubah Kata Sandi (validasi, sandi lama salah, dan sukses).
+    await expect(page.getByRole('heading', { name: 'Ubah kata sandi' })).toBeVisible();
+    await page.getByLabel('Kata sandi saat ini').fill('SalahTotal123!');
+    await page.getByLabel('Kata sandi baru', { exact: true }).fill('SandiBaruAman456!');
+    await page.getByLabel('Konfirmasi kata sandi baru').fill('BedaSendiri456!');
+    await page.getByRole('button', { name: 'Simpan kata sandi baru' }).click();
+    await expect(page.getByText('Konfirmasi kata sandi baru belum sama.')).toBeVisible();
+
+    await page.getByLabel('Konfirmasi kata sandi baru').fill('SandiBaruAman456!');
+    await page.getByRole('button', { name: 'Simpan kata sandi baru' }).click();
+    await expect(page.getByRole('alert')).toContainText(/tidak sesuai/i);
+
+    await page.getByLabel('Kata sandi saat ini').fill('SandiAman123!');
+    await page.getByRole('button', { name: 'Simpan kata sandi baru' }).click();
+    await expect(page.getByText(/Kata sandi berhasil diperbarui/i)).toBeVisible();
   });
 });

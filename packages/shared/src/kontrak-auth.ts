@@ -82,6 +82,21 @@ export const skemaKirimUlangVerifikasi = z
   })
   .strict();
 
+export const skemaUbahSandi = z
+  .object({
+    current_password: z.string().min(1, 'Kata sandi saat ini wajib diisi').max(128),
+    new_password: z
+      .string()
+      .min(8, 'Kata sandi baru minimal 8 karakter')
+      .max(128, 'Kata sandi baru maksimal 128 karakter'),
+    revoke_other_sessions: z.boolean().optional().default(true),
+  })
+  .strict()
+  .refine((nilai) => nilai.new_password !== nilai.current_password, {
+    message: 'Kata sandi baru harus berbeda dari kata sandi saat ini',
+    path: ['new_password'],
+  });
+
 export const skemaHasilDaftar = z.object({
   user: skemaPengguna,
   workspace: skemaRuangKerjaAktif,
@@ -95,6 +110,7 @@ export type MasukanLupaSandi = z.infer<typeof skemaLupaSandi>;
 export type MasukanResetSandi = z.infer<typeof skemaResetSandi>;
 export type MasukanVerifikasiEmail = z.infer<typeof skemaVerifikasiEmail>;
 export type MasukanKirimUlangVerifikasi = z.infer<typeof skemaKirimUlangVerifikasi>;
+export type MasukanUbahSandi = z.infer<typeof skemaUbahSandi>;
 export type PenggunaPublik = z.infer<typeof skemaPengguna>;
 export type ProfilSaya = z.infer<typeof skemaProfilSaya>;
 export type HasilDaftar = z.infer<typeof skemaHasilDaftar>;

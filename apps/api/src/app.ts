@@ -281,7 +281,21 @@ export function buatAplikasi(
       next();
     });
     app.use(express.static(folderWebDist));
-    app.get('*', (_req, res) => {
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      if (req.path === '/api' || req.path.startsWith('/api/')) {
+        res.status(404).json({
+          error: { code: 'TIDAK_DITEMUKAN', message: 'Rute API tidak ditemukan.' },
+        });
+        return;
+      }
+      if (req.path.startsWith('/assets/')) {
+        res.status(404).end();
+        return;
+      }
       res.sendFile(path.join(folderWebDist, 'index.html'));
     });
   }
