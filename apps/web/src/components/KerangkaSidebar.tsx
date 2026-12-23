@@ -3,7 +3,7 @@ import {
   CalendarBlank,
   ChatCircleText,
   CheckSquareOffset,
-  FileText,
+  FileTextIcon,
   FolderSimple,
   Gear,
   House,
@@ -206,7 +206,7 @@ export function KerangkaSidebar({
                       : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
                   }`}
                 >
-                  <FileText size={17} />
+                  <FileTextIcon size={17} />
                   <span>{TEKS_UI.ruangProyek.menuDokumen}</span>
                 </Link>
                 <Link

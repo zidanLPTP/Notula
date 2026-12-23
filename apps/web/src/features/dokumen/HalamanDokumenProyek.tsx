@@ -1,5 +1,10 @@
 import { useState, type ChangeEvent } from 'react';
-import { ArrowsClockwise, FileText, Trash, UploadSimple } from '@phosphor-icons/react';
+import {
+  ArrowsClockwiseIcon,
+  FileTextIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+} from '@phosphor-icons/react';
 import { useParams } from 'react-router-dom';
 import type { DokumenDto, MIME_DOKUMEN_DIIZINKAN } from '@notula/shared';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
@@ -219,7 +224,7 @@ export function HalamanDokumenProyek() {
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="border-b border-[var(--border)] pb-5">
           <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
-            <FileText size={18} />
+            <FileTextIcon size={18} />
             <span>{proyek?.name ?? TEKS_UI.sedangMemuat}</span>
           </div>
           <h1 className="mt-1 text-2xl font-semibold text-[var(--text)]">
@@ -232,7 +237,7 @@ export function HalamanDokumenProyek() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-[var(--text-muted)]">{TEKS_UI.dokumenProyek.batasFormat}</p>
             <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--action)] px-4 text-sm font-medium text-[var(--action-contrast)] hover:bg-[var(--action-hover)]">
-              <UploadSimple size={16} />
+              <UploadSimpleIcon size={16} />
               <span>
                 {unggahMutation.isPending
                   ? TEKS_UI.dokumenProyek.sedangMengunggah
@@ -341,7 +346,7 @@ export function HalamanDokumenProyek() {
                           onClick={() => void tanganiProsesUlang(doc.id)}
                           className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
                         >
-                          <ArrowsClockwise size={13} />
+                          <ArrowsClockwiseIcon size={13} />
                           <span>{TEKS_UI.dokumenProyek.tombolProsesUlang}</span>
                         </button>
                         <button
@@ -350,7 +355,7 @@ export function HalamanDokumenProyek() {
                           onClick={() => void tanganiHapus(doc.id)}
                           className="inline-flex items-center gap-1 rounded-lg border border-[var(--danger)] px-3 py-1.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] disabled:opacity-60"
                         >
-                          <Trash size={13} />
+                          <TrashIcon size={13} />
                           <span>{TEKS_UI.dokumenProyek.tombolHapus}</span>
                         </button>
                       </div>
