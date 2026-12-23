@@ -12,6 +12,17 @@ export interface BarisSegmenCocok {
   text: string;
 }
 
+export interface BarisChunkDokumenTanya {
+  document_id: string;
+  filename: string;
+  chunk_id: string;
+  page_number: number | null;
+  element_type: 'text' | 'table' | 'image' | 'chart' | 'equation';
+  caption_or_heading: string | null;
+  visual_summary_status: 'not_needed' | 'described' | 'needs_vlm';
+  content_text: string;
+}
+
 const STOPWORDS_TANYA = new Set([
   'apa',
   'apakah',
@@ -104,6 +115,41 @@ export class TanyaRepository {
            AND src.project_id = $2
            AND seg.search_tsv @@ to_tsquery('simple', $3)
          ORDER BY ts_rank_cd(seg.search_tsv, to_tsquery('simple', $3)) DESC, seg.idx ASC
+         LIMIT $4`,
+        [workspaceId, projectId, queryTsv, batas],
+      );
+      return hasil.rows;
+    } catch {
+      return [];
+    }
+  }
+
+  async cariChunkDokumenRelevan(
+    workspaceId: string,
+    projectId: string,
+    pertanyaan: string,
+    batas: number,
+  ): Promise<BarisChunkDokumenTanya[]> {
+    const queryTsv = bersihkanQueryFts5Tanya(pertanyaan);
+    if (!queryTsv) return [];
+
+    try {
+      const hasil = await this.pool.query<BarisChunkDokumenTanya>(
+        `SELECT
+           doc.id AS document_id,
+           doc.filename AS filename,
+           dc.id AS chunk_id,
+           dc.page_number AS page_number,
+           dc.element_type AS element_type,
+           dc.caption_or_heading AS caption_or_heading,
+           dc.visual_summary_status AS visual_summary_status,
+           dc.content_text AS content_text
+         FROM document_chunks dc
+         JOIN project_documents doc ON doc.id = dc.document_id
+         WHERE dc.workspace_id = $1
+           AND dc.project_id = $2
+           AND dc.search_tsv @@ to_tsquery('simple', $3)
+         ORDER BY ts_rank_cd(dc.search_tsv, to_tsquery('simple', $3)) DESC, dc.chunk_index ASC
          LIMIT $4`,
         [workspaceId, projectId, queryTsv, batas],
       );

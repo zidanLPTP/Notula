@@ -7,8 +7,10 @@ import {
   skemaBuatShareLink,
   skemaBuatSumber,
   skemaDaftar,
+  skemaDetailDokumenDto,
   skemaDetailItem,
   skemaDetailSumber,
+  skemaDokumenDto,
   skemaEventKalender,
   skemaFilterItem,
   skemaGabungItem,
@@ -46,6 +48,7 @@ import {
   skemaTerimaProposal,
   skemaUbahPenyediaPemeriksaan,
   skemaUbahSandi,
+  skemaUnggahDokumen,
   skemaVerifikasiEmail,
 } from '@notula/shared';
 import { z } from 'zod';
@@ -1245,6 +1248,103 @@ export function buatSpesifikasiOpenApi() {
       403: responGalat[403],
       413: responGalat[400],
       429: responGalat[429],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/projects/{projectId}/documents',
+    tags: ['Dokumen'],
+    summary: 'Daftar dokumen pendukung proyek beserta status ekstraksi dan jumlah potongan',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ projectId: z.string() }) },
+    responses: {
+      200: {
+        description: 'Daftar dokumen pendukung',
+        content: {
+          'application/json': { schema: z.object({ documents: z.array(skemaDokumenDto) }) },
+        },
+      },
+      401: responGalat[401],
+      404: responGalat[404],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/projects/{projectId}/documents',
+    tags: ['Dokumen'],
+    summary:
+      'Unggah dokumen pendukung proyek (PDF, PNG/JPG/WebP, TXT/MD/CSV dalam JSON base64 dengan validasi magic bytes)',
+    security: [{ cookieSesi: [], csrfHeader: [] }],
+    request: {
+      params: z.object({ projectId: z.string() }),
+      body: { content: { 'application/json': { schema: skemaUnggahDokumen } } },
+    },
+    responses: {
+      201: {
+        description: 'Dokumen berhasil diunggah dan diekstrak menjadi potongan terindeks',
+        content: { 'application/json': { schema: skemaDetailDokumenDto } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
+      409: responGalat[409],
+      413: responGalat[400],
+      429: responGalat[429],
+    },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/api/v1/projects/{projectId}/documents/{docId}',
+    tags: ['Dokumen'],
+    summary: 'Detail dokumen pendukung beserta seluruh potongan teks/tabel/gambar per halaman',
+    security: [{ cookieSesi: [] }],
+    request: { params: z.object({ projectId: z.string(), docId: z.string() }) },
+    responses: {
+      200: {
+        description: 'Detail dokumen pendukung',
+        content: { 'application/json': { schema: skemaDetailDokumenDto } },
+      },
+      401: responGalat[401],
+      404: responGalat[404],
+    },
+  });
+
+  registry.registerPath({
+    method: 'post',
+    path: '/api/v1/projects/{projectId}/documents/{docId}/reprocess',
+    tags: ['Dokumen'],
+    summary: 'Proses ulang dokumen pendukung (mis. setelah VLM atau sidecar diaktifkan)',
+    security: [{ cookieSesi: [], csrfHeader: [] }],
+    request: { params: z.object({ projectId: z.string(), docId: z.string() }) },
+    responses: {
+      200: {
+        description: 'Dokumen berhasil diproses ulang',
+        content: { 'application/json': { schema: skemaDetailDokumenDto } },
+      },
+      400: responGalat[400],
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
+      429: responGalat[429],
+    },
+  });
+
+  registry.registerPath({
+    method: 'delete',
+    path: '/api/v1/projects/{projectId}/documents/{docId}',
+    tags: ['Dokumen'],
+    summary: 'Hapus dokumen pendukung beserta seluruh potongan dan berkas fisiknya',
+    security: [{ cookieSesi: [], csrfHeader: [] }],
+    request: { params: z.object({ projectId: z.string(), docId: z.string() }) },
+    responses: {
+      204: { description: 'Dokumen berhasil dihapus' },
+      401: responGalat[401],
+      403: responGalat[403],
+      404: responGalat[404],
     },
   });
 

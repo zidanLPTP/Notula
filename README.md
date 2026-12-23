@@ -13,7 +13,7 @@ Notula adalah ruang kerja komitmen berbasis proyek untuk mengubah obrolan rapat 
 | **Stack Utama** | TypeScript, React 19, Vite, Tailwind CSS, Express 5, Drizzle ORM, PostgreSQL 16 |
 | **Runtime** | Node.js `22.x` (lihat `.nvmrc`) |
 | **Arsitektur** | Monorepo npm workspaces (`apps/web`, `apps/api`, `packages/nlp`, `packages/shared`) |
-| **Skema Basis Data** | PostgreSQL 16 (`21` tabel, `tsvector` + `GIN`, `TIMESTAMPTZ`, `JSONB`, antrean `FOR UPDATE SKIP LOCKED`) |
+| **Skema Basis Data** | PostgreSQL 16 (`23` tabel, `tsvector` + `GIN`, `TIMESTAMPTZ`, `JSONB`, antrean `FOR UPDATE SKIP LOCKED`) |
 | **Keamanan & Mutu** | `npm audit --omit=dev`: `0` kerentanan, SonarQube Security `A (0)`, Maintainability `A (615)`, Hotspots `A (0)` |
 | **Pengujian** | Vitest (`v8` coverage `63.68%` Lines) + Playwright E2E (`16/16` skenario desktop & mobile) |
 
@@ -23,6 +23,7 @@ Notula adalah ruang kerja komitmen berbasis proyek untuk mengubah obrolan rapat 
 
 - **Ekstraksi Terstruktur Lapis 0 (Lokal & Deterministik):** Mendukung ekspor chat WhatsApp (Android/iOS), Discord, Telegram, transkrip Zoom, subtitel `.srt`/`.vtt`, notulen berheading, tabel Markdown, email formal/berantai, hingga transkrip monolog/webinar panjang. Dilengkapi penyelesai tanggal relatif Bahasa Indonesia, pelacak penanggung jawab, deduplikasi lintas segmen, dan klasifier lokal tanpa ketergantungan jaringan.
 - **Pemeriksaan Lanjutan Opsional (Lapis 1):** Kelola hingga 3 penyedia model kompatibel OpenAI (lokal seperti Ollama maupun cloud) langsung dari halaman **Pengaturan > Pemeriksaan Lanjutan**, lengkap dengan enkripsi kunci `AES-256-GCM`, penyensoran PII, validasi anti-SSRF, *failover* berurutan, dan *circuit breaker* otomatis ke mesin lokal bawaan.
+- **Dokumen Pendukung Proyek Multimodal (Opsi B):** Unggah PDF, gambar (`PNG`/`JPG`/`WebP`), tabel `CSV`, Markdown, dan teks di halaman **Dokumen Pendukung** (`/projects/:id/documents`). Menggunakan `unpdf` pure-JS (tanpa native `canvas`), validasi *magic bytes*, deduplikasi `content_hash`, indeks **`tsvector` GIN** untuk sitasi dokumen di **Tanya Proyek** serta konteks tambahan ke 4 jenis item saat Pemeriksaan Lanjutan aktif. Mendukung pengayaan VLM opsional (dengan status jujur `partial_no_vlm` bila tidak aktif) dan titik sambung `RAG_SERVICE_URL` opsional untuk *sidecar* Python `HKUDS/RAG-Anything`.
 - **Meja Koreksi & Side Peek:** Tinjau draf hasil ekstraksi berdampingan dengan naskah sumber bernomor segmen (`#001`), sorotan dua arah, usulan gabung lintas sumber, dan riwayat perubahan item.
 - **Multi-View Proyek & Kalender Universal:** Tampilan **Papan Tugas** (Tab Status Penuh dengan *drag-and-drop*), **Daftar**, **Kalender Proyek**, dan **Kalender Universal** lintas proyek di `/calendar`.
 - **Berbagi Tautan Tamu Tanpa Akun:** Bagikan proyek melalui tautan `/s/:token` dengan izin *Hanya Lihat* atau *Dapat Menyunting*, nama samaran tamu otomatis, penyembunyian naskah mentah bawaan, dan pencabutan akses instan.
@@ -69,7 +70,7 @@ Notula/
    ```
    Sesuaikan minimal `DATABASE_URL`, `SESSION_SECRET`, dan `ENCRYPTION_KEY`.
 3. **Migrasi & data contoh (opsional):**
-   Migrasi skema (`0000` sampai `0005`, total **21 tabel**) berjalan otomatis secara idempoten saat API dijalankan. Untuk mengisi 1 akun dan proyek demo lokal (ditolak otomatis saat `NODE_ENV=production`):
+   Migrasi skema (`0000` sampai `0006`, total **23 tabel**) berjalan otomatis secara idempoten saat API dijalankan. Untuk mengisi 1 akun dan proyek demo lokal (ditolak otomatis saat `NODE_ENV=production`):
    ```bash
    DEMO_SEED_PASSWORD="ganti-sandi-lokal" npm run seed:basic
    ```
@@ -101,6 +102,9 @@ Lihat [.env.example](.env.example) untuk daftar lengkap. Variabel penting untuk 
 | `API_DOCS_ENABLED` | Opsional | Bawaan `false` pada Docker Compose produksi. |
 | `RESEND_API_KEY` / `EMAIL_FROM` / `EMAIL_REPLY_TO` | Opsional | Kredensial Resend (jangan pernah gunakan prefix `VITE_`). |
 | `AUTH_REQUIRE_EMAIL_VERIFICATION` | Opsional | Bawaan `false`; set `true` setelah domain pengirim Resend terverifikasi (`SPF`/`DKIM`/`DMARC`). |
+| `DOCUMENTS_STORAGE_DIR` | Opsional | Direktori penyimpanan berkas dokumen pendukung (bawaan `./data/documents`, volume Docker `notula_docsdata`). |
+| `UPLOAD_MAX_DOC_MB` / `UPLOAD_MAX_PDF_PAGES` | Opsional | Batas unggahan dokumen pendukung (bawaan `10` MB dan `100` halaman PDF). |
+| `RAG_SERVICE_URL` | Opsional | URL opsional *sidecar* Python `HKUDS/RAG-Anything` (`POST /parse`); dibiarkan kosong secara bawaan. |
 | `DEMO_SEED_PASSWORD` | Khusus lokal | Hanya untuk `npm run seed:basic` (ditolak saat `NODE_ENV=production`). |
 
 ---

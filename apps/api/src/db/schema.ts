@@ -427,3 +427,59 @@ export const llmCache = pgTable('llm_cache', {
   response: jsonb('response').$type<Record<string, unknown>>().notNull(),
   created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
 });
+
+export const projectDocuments = pgTable(
+  'project_documents',
+  {
+    id: text('id').primaryKey(),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    filename: text('filename').notNull(),
+    mime_type: text('mime_type').notNull(),
+    byte_size: integer('byte_size').notNull(),
+    content_hash: text('content_hash').notNull(),
+    page_count: integer('page_count'),
+    extraction_status: text('extraction_status').notNull().default('pending'),
+    parser_mode: text('parser_mode').notNull().default('local_text'),
+    storage_path: text('storage_path'),
+    error_message: text('error_message'),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+    updated_at: timestamptzIso('updated_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (tabel) => [
+    index('idx_project_documents_workspace_project').on(tabel.workspace_id, tabel.project_id),
+    uniqueIndex('uq_project_documents_project_hash').on(tabel.project_id, tabel.content_hash),
+  ],
+);
+
+export const documentChunks = pgTable(
+  'document_chunks',
+  {
+    id: text('id').primaryKey(),
+    document_id: text('document_id')
+      .notNull()
+      .references(() => projectDocuments.id, { onDelete: 'cascade' }),
+    workspace_id: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    project_id: text('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    page_number: integer('page_number'),
+    chunk_index: integer('chunk_index').notNull(),
+    element_type: text('element_type').notNull().default('text'),
+    caption_or_heading: text('caption_or_heading'),
+    content_text: text('content_text').notNull(),
+    visual_summary_status: text('visual_summary_status').notNull().default('not_needed'),
+    metadata_json: jsonb('metadata_json').$type<Record<string, unknown>>().notNull().default({}),
+    created_at: timestamptzIso('created_at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (tabel) => [
+    index('idx_document_chunks_document').on(tabel.document_id, tabel.chunk_index),
+    index('idx_document_chunks_workspace_project').on(tabel.workspace_id, tabel.project_id),
+  ],
+);

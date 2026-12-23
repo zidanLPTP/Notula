@@ -3,6 +3,7 @@ import {
   CalendarBlank,
   ChatCircleText,
   CheckSquareOffset,
+  FileText,
   FolderSimple,
   Gear,
   House,
@@ -196,6 +197,17 @@ export function KerangkaSidebar({
                 >
                   <CalendarBlank size={17} />
                   <span>{TEKS_UI.ruangProyek.menuKalender}</span>
+                </Link>
+                <Link
+                  to={`/projects/${proyekAktif.id}/documents`}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-sm font-medium ${
+                    lokasi.pathname.startsWith(`/projects/${proyekAktif.id}/documents`)
+                      ? 'bg-[var(--surface-active)] text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <FileText size={17} />
+                  <span>{TEKS_UI.ruangProyek.menuDokumen}</span>
                 </Link>
                 <Link
                   to={`/projects/${proyekAktif.id}/ask`}

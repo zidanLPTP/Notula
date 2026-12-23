@@ -45,6 +45,9 @@ import { buatRouterStt } from './modul/stt/stt.routes.js';
 import { BudgetLlmRepository } from './llm/budget.js';
 import type { FungsiFetchEmail } from './email/resend.js';
 import type { FetchLlmFn } from './llm/adapter.js';
+import { DokumenRepository } from './modul/dokumen/dokumen.repository.js';
+import { DokumenService } from './modul/dokumen/dokumen.service.js';
+import { buatRouterDokumen } from './modul/dokumen/dokumen.routes.js';
 import { TanyaRepository } from './modul/tanya/tanya.repository.js';
 import { TanyaService } from './modul/tanya/tanya.service.js';
 import { buatRouterTanya } from './modul/tanya/tanya.routes.js';
@@ -104,6 +107,7 @@ export function buatAplikasi(
     requireEmailVerification: env.AUTH_REQUIRE_EMAIL_VERIFICATION,
     appUrl: env.APP_URL,
     corsOrigin: env.CORS_ORIGIN,
+    documentsStorageDir: env.DOCUMENTS_STORAGE_DIR,
     emailConfig: {
       nodeEnv: env.NODE_ENV,
       resendApiKey: env.RESEND_API_KEY,
@@ -140,7 +144,7 @@ export function buatAplikasi(
   const cacheLru = new CacheLruMemori();
 
   const proyekRepo = new ProyekRepository(koneksiDb.db);
-  const proyekService = new ProyekService(proyekRepo);
+  const proyekService = new ProyekService(proyekRepo, env.DOCUMENTS_STORAGE_DIR);
 
   const orangRepo = new OrangRepository(koneksiDb.db);
   const orangService = new OrangService(orangRepo, proyekRepo);
@@ -160,6 +164,14 @@ export function buatAplikasi(
   const pengaturanRepo = new PengaturanRepository(koneksiDb.db);
   const sttService = new SttService(pengaturanRepo, env, opsi.fetchStt);
   const budgetRepo = new BudgetLlmRepository(koneksiDb.db);
+  const dokumenRepo = new DokumenRepository(koneksiDb.db, koneksiDb.pool);
+  const dokumenService = new DokumenService(
+    dokumenRepo,
+    pengaturanRepo,
+    budgetRepo,
+    env,
+    opsi.fetchLlm,
+  );
   const tanyaRepo = new TanyaRepository(koneksiDb.db, koneksiDb.pool);
   const tanyaService = new TanyaService(tanyaRepo, pengaturanRepo, budgetRepo, env, opsi.fetchLlm);
 
@@ -218,6 +230,14 @@ export function buatAplikasi(
     }),
   );
   routerV1.use(buatRouterStt(sttService, wajibAuth, rateLimiterSumber, env.UPLOAD_MAX_AUDIO_MB));
+  routerV1.use(
+    buatRouterDokumen({
+      service: dokumenService,
+      wajibAuth,
+      rateLimiterSumber,
+      maxDocMb: env.UPLOAD_MAX_DOC_MB,
+    }),
+  );
   routerV1.use(buatRouterTanya({ service: tanyaService, wajibAuth, rateLimiterSumber }));
 
   app.use('/api/v1', routerV1);

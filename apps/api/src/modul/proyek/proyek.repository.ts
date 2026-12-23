@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import type { ProyekDto } from '@notula/shared';
 import type { BasisDataNotula } from '../../db/client.js';
-import { projects, shareLinks, sources } from '../../db/schema.js';
+import { projectDocuments, projects, shareLinks, sources } from '../../db/schema.js';
 
 export class ProyekRepository {
   constructor(private readonly db: BasisDataNotula) {}
@@ -97,8 +97,21 @@ export class ProyekRepository {
     return (hasil as ProyekDto | undefined) ?? null;
   }
 
-  async hapusPermanen(workspaceId: string, projectId: string): Promise<boolean> {
+  async hapusPermanen(
+    workspaceId: string,
+    projectId: string,
+  ): Promise<{ terhapus: boolean; storagePaths: Array<string | null> }> {
     return this.db.transaction(async (tx) => {
+      const dokProyek = await tx
+        .select({ storagePath: projectDocuments.storage_path })
+        .from(projectDocuments)
+        .where(
+          and(
+            eq(projectDocuments.project_id, projectId),
+            eq(projectDocuments.workspace_id, workspaceId),
+          ),
+        );
+
       const sumberProyek = await tx
         .select({ id: sources.id })
         .from(sources)
@@ -125,7 +138,10 @@ export class ProyekRepository {
         .where(and(eq(projects.id, projectId), eq(projects.workspace_id, workspaceId)))
         .returning({ id: projects.id });
 
-      return Boolean(hasil);
+      return {
+        terhapus: Boolean(hasil),
+        storagePaths: hasil ? dokProyek.map((d) => d.storagePath) : [],
+      };
     });
   }
 }

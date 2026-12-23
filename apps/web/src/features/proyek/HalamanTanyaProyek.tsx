@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, ChatCircleText, MagnifyingGlass } from '@phosphor-icons/react';
+import { useState, type SyntheticEvent } from 'react';
+import { ArrowRight, ChatCircleText, FileText, MagnifyingGlass } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router-dom';
 import type { TanyaProyekResponDto } from '@notula/shared';
 import { KerangkaSidebar } from '../../components/KerangkaSidebar.js';
@@ -43,7 +43,7 @@ export function HalamanTanyaProyek() {
     }
   };
 
-  const tanganiSubmit = (e: FormEvent) => {
+  const tanganiSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     void kirimPertanyaan(pertanyaan);
   };
@@ -163,6 +163,43 @@ export function HalamanTanyaProyek() {
                       </article>
                     );
                   })}
+                </div>
+              </section>
+            ) : null}
+
+            {(hasil.document_citations?.length ?? 0) > 0 ? (
+              <section className="space-y-3">
+                <h2 className="text-sm font-semibold text-[var(--text)]">
+                  {TEKS_UI.tanyaProyek.judulKutipanDokumen} ({hasil.document_citations?.length ?? 0})
+                </h2>
+                <div className="grid gap-3">
+                  {(hasil.document_citations ?? []).map((dok) => (
+                    <article
+                      key={dok.chunk_id}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                          <FileText size={14} />
+                          <span className="font-medium text-[var(--text)]">{dok.filename}</span>
+                          {dok.page_number ? <span>· Hal. {dok.page_number}</span> : null}
+                          <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 uppercase">
+                            {dok.element_type}
+                          </span>
+                        </div>
+                        <Link
+                          to={`/projects/${projectId}/documents`}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text)] underline-offset-4 hover:underline"
+                        >
+                          <span>{TEKS_UI.tanyaProyek.labelBukaDokumen}</span>
+                          <ArrowRight size={13} />
+                        </Link>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text)]">
+                        &ldquo;{dok.quote}&rdquo;
+                      </p>
+                    </article>
+                  ))}
                 </div>
               </section>
             ) : null}

@@ -54,10 +54,16 @@ services:
       WORKER_ENABLED: "true"
       ALLOW_LOCAL_LLM_URL: ${ALLOW_LOCAL_LLM_URL:-false}
       UPLOAD_MAX_AUDIO_MB: ${UPLOAD_MAX_AUDIO_MB:-25}
+      UPLOAD_MAX_DOC_MB: ${UPLOAD_MAX_DOC_MB:-10}
+      UPLOAD_MAX_PDF_PAGES: ${UPLOAD_MAX_PDF_PAGES:-100}
+      DOCUMENTS_STORAGE_DIR: /app/data/documents
+      RAG_SERVICE_URL: ${RAG_SERVICE_URL:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
       EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
       AUTH_REQUIRE_EMAIL_VERIFICATION: ${AUTH_REQUIRE_EMAIL_VERIFICATION:-false}
+    volumes:
+      - notula_docsdata:/app/data/documents
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
@@ -67,3 +73,4 @@ services:
 
 volumes:
   notula_pgdata:
+  notula_docsdata:

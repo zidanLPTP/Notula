@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { SitasiSegmenDto, TanyaProyekInput, TanyaProyekResponDto } from '@notula/shared';
+import type {
+  SitasiDokumenDto,
+  SitasiSegmenDto,
+  TanyaProyekInput,
+  TanyaProyekResponDto,
+} from '@notula/shared';
 import type { KonfigurasiEnv } from '../../config/env.js';
 import { dekripsiKunciApi } from '../../infra/enkripsi-kunci.js';
 import { GalatAplikasi } from '../../infra/error.js';
@@ -9,7 +14,11 @@ import { hapusSlashAkhir } from '../../infra/url.js';
 import type { FetchLlmFn } from '../../llm/adapter.js';
 import type { BudgetLlmRepository } from '../../llm/budget.js';
 import type { PengaturanRepository } from '../pengaturan/pengaturan.repository.js';
-import type { BarisSegmenCocok, TanyaRepository } from './tanya.repository.js';
+import type {
+  BarisChunkDokumenTanya,
+  BarisSegmenCocok,
+  TanyaRepository,
+} from './tanya.repository.js';
 
 const skemaResponLlmTanya = z.object({
   answer: z.string().trim().min(1),
@@ -22,14 +31,22 @@ function potongKutipan(teks: string, maks = 240): string {
   return `${bersih.slice(0, maks - 3)}...`;
 }
 
-function susunJawabanEkstraktif(sitasi: SitasiSegmenDto[]): string {
-  const teratas = sitasi.slice(0, 3);
-  const bagian = teratas.map((s) => {
+function susunJawabanEkstraktif(
+  sitasi: SitasiSegmenDto[],
+  sitasiDokumen: SitasiDokumenDto[],
+): string {
+  const bagian: string[] = [];
+  for (const s of sitasi.slice(0, 3)) {
     const nomor = `#${String(s.segment_idx).padStart(3, '0')}`;
     const pembicara = s.speaker_label ? `${s.speaker_label}: ` : '';
-    return `[${nomor} · ${s.source_title}] ${pembicara}"${s.quote}"`;
-  });
-  return `Ditemukan ${sitasi.length} kutipan catatan yang relevan:\n${bagian.join('\n')}`;
+    bagian.push(`[${nomor} · ${s.source_title}] ${pembicara}"${s.quote}"`);
+  }
+  for (const d of sitasiDokumen.slice(0, 3)) {
+    const hal = d.page_number ? `hal. ${d.page_number}` : d.element_type;
+    bagian.push(`[Dokumen · ${d.filename} (${hal})] "${d.quote}"`);
+  }
+  const total = sitasi.length + sitasiDokumen.length;
+  return `Ditemukan ${total} kutipan catatan & dokumen yang relevan:\n${bagian.join('\n')}`;
 }
 
 export class TanyaService {
@@ -51,19 +68,29 @@ export class TanyaService {
       throw new GalatAplikasi(404, 'TIDAK_DITEMUKAN', 'Proyek tidak ditemukan.');
     }
 
-    const barisCocok: BarisSegmenCocok[] = await this.tanyaRepo.cariSegmenRelevan(
-      workspaceId,
-      projectId,
-      input.question,
-      input.max_sources,
-    );
+    const [barisCocok, barisDokumen]: [BarisSegmenCocok[], BarisChunkDokumenTanya[]] =
+      await Promise.all([
+        this.tanyaRepo.cariSegmenRelevan(
+          workspaceId,
+          projectId,
+          input.question,
+          input.max_sources,
+        ),
+        this.tanyaRepo.cariChunkDokumenRelevan(
+          workspaceId,
+          projectId,
+          input.question,
+          Math.min(4, input.max_sources),
+        ),
+      ]);
 
-    if (barisCocok.length === 0) {
+    if (barisCocok.length === 0 && barisDokumen.length === 0) {
       return {
         answer:
-          'Belum ditemukan catatan atau kutipan yang cocok di proyek ini. Pastikan sumber masih menyimpan segmen atau coba kata kunci lain.',
+          'Belum ditemukan catatan atau kutipan dokumen yang cocok di proyek ini. Pastikan sumber atau dokumen pendukung sudah terindeks, atau coba kata kunci lain.',
         mode: 'extractive',
         citations: [],
+        document_citations: [],
         total_matched: 0,
       };
     }
@@ -77,7 +104,19 @@ export class TanyaService {
       quote: potongKutipan(b.text),
     }));
 
-    const jawabanEkstraktif = susunJawabanEkstraktif(sitasi);
+    const sitasiDokumen: SitasiDokumenDto[] = barisDokumen.map((d) => ({
+      document_id: d.document_id,
+      filename: d.filename,
+      chunk_id: d.chunk_id,
+      page_number: d.page_number,
+      element_type: d.element_type,
+      caption_or_heading: d.caption_or_heading,
+      visual_summary_status: d.visual_summary_status,
+      quote: potongKutipan(d.content_text),
+    }));
+
+    const totalCocok = sitasi.length + sitasiDokumen.length;
+    const jawabanEkstraktif = susunJawabanEkstraktif(sitasi, sitasiDokumen);
     const pengaturan = await this.pengaturanRepo.ambilPengaturanMentah(workspaceId);
 
     if (
@@ -90,7 +129,8 @@ export class TanyaService {
         answer: jawabanEkstraktif,
         mode: 'extractive',
         citations: sitasi,
-        total_matched: sitasi.length,
+        document_citations: sitasiDokumen,
+        total_matched: totalCocok,
       };
     }
 
@@ -112,8 +152,15 @@ export class TanyaService {
         };
       });
 
+      const dokumenTerkirim = sitasiDokumen.map((d) => ({
+        filename: d.filename,
+        page_number: d.page_number,
+        element_type: d.element_type,
+        text: redactPii ? sensorPiiTeks(d.quote) : d.quote,
+      }));
+
       const sistem = [
-        'Kamu merangkum jawaban ringkas Bahasa Indonesia HANYA dari daftar cuplikan segmen proyek.',
+        'Kamu merangkum jawaban ringkas Bahasa Indonesia HANYA dari daftar cuplikan segmen rapat dan potongan dokumen pendukung proyek.',
         'Dilarang mengarang fakta di luar cuplikan.',
         'Jawab HANYA JSON valid: {"answer":string,"cited_indices":number[]}.',
         'cited_indices berisi segment_idx yang benar-benar dipakai.',
@@ -138,6 +185,7 @@ export class TanyaService {
                 proyek: proyek.name,
                 pertanyaan: input.question,
                 cuplikan: cuplikanTerkirim,
+                dokumen_pendukung: dokumenTerkirim,
               }),
             },
           ],
@@ -174,14 +222,16 @@ export class TanyaService {
         answer: parsed.answer,
         mode: 'assisted',
         citations: sitasiTerpilih.length > 0 ? sitasiTerpilih : sitasi,
-        total_matched: sitasi.length,
+        document_citations: sitasiDokumen,
+        total_matched: totalCocok,
       };
     } catch {
       return {
         answer: jawabanEkstraktif,
         mode: 'extractive',
         citations: sitasi,
-        total_matched: sitasi.length,
+        document_citations: sitasiDokumen,
+        total_matched: totalCocok,
       };
     }
   }
