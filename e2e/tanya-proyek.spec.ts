@@ -26,6 +26,9 @@ test.describe('Tanya Proyek dengan Sitasi Segmen', () => {
     await page.getByRole('button', { name: 'Lanjut Ekstrak' }).click();
 
     await expect(page).toHaveURL(/\/sources\/[a-zA-Z0-9-]+$/);
+    // Tunggu pekerja ekstraksi latar belakang selesai agar transaksi ganti segmen tidak berlomba dengan FTS Tanya Proyek.
+    await expect(page.getByText('Selesai diurai', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#seg-1')).toBeVisible();
 
     await page.getByRole('link', { name: 'Tanya Proyek' }).click();
     await expect(page).toHaveURL(/\/projects\/[a-zA-Z0-9-]+\/ask$/);
